@@ -1,0 +1,134 @@
+import React from 'react';
+import { useWaitingRoomStore } from '../../../store/useWaitingRoomStore';
+
+const ControlBar: React.FC = () => {
+  const {
+    micOn,
+    camOn,
+    translationOn,
+    sidebarOpen,
+    setMicOn,
+    setCamOn,
+    setTranslationOn,
+    setSidebarOpen,
+    setPhotoModeOpen,
+    toggleCamera
+  } = useWaitingRoomStore();
+
+  return (
+    <div style={{
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '10px 20px',
+      backgroundColor: '#e9e9e9',
+      borderTop: '2px solid #ddd',
+      height: '75px',
+      flexShrink: 0
+    }}>
+      
+      {/* 좌측 컨트롤 */}
+      <div style={{ display: 'flex', gap: '10px' }}>
+        <button 
+          onClick={() => setMicOn(!micOn)}
+          style={{
+            border: '2px solid #000',
+            padding: '6px 12px',
+            backgroundColor: micOn ? '#4CAF50' : 'white',
+            color: micOn ? 'white' : 'black',
+            cursor: 'pointer',
+            fontSize: '12px',
+            fontWeight: 'bold',
+            minWidth: '60px'
+          }}
+        >
+          MIC<br />{micOn ? 'On' : 'Off'}
+        </button>
+        
+        <button 
+          onClick={toggleCamera}
+          style={{
+            border: '2px solid #000',
+            padding: '6px 12px',
+            backgroundColor: camOn ? '#4CAF50' : 'white',
+            color: camOn ? 'white' : 'black',
+            cursor: 'pointer',
+            fontSize: '12px',
+            fontWeight: 'bold',
+            minWidth: '60px'
+          }}
+        >
+          CAM<br />{camOn ? 'On' : 'Off'}
+        </button>
+      </div>
+
+      {/* 중앙 번역 컨트롤 */}
+      <div style={{ display: 'flex', gap: '10px' }}>
+        <button 
+          onClick={() => setTranslationOn(!translationOn)}
+          style={{
+            border: '1px solid #666',
+            padding: '8px 12px',
+            backgroundColor: translationOn ? '#2196F3' : 'white',
+            color: translationOn ? 'white' : 'black',
+            cursor: 'pointer',
+            fontSize: '11px',
+            textAlign: 'center',
+            minWidth: '70px'
+          }}
+        >
+          실시간<br />번역 자막<br />{translationOn ? 'On' : 'Off'}
+        </button>
+        
+        <button 
+          onClick={() => setPhotoModeOpen(true)}
+          style={{
+            border: '1px solid #666',
+            padding: '8px 12px',
+            backgroundColor: 'white',
+            cursor: 'pointer',
+            fontSize: '11px',
+            textAlign: 'center',
+            minWidth: '70px'
+          }}
+        >
+          실시간<br />인생네컷<br />촬영 모드
+        </button>
+      </div>
+
+      {/* 우측 서비스 */}
+      <div style={{ display: 'flex', gap: '10px' }}>
+        <button style={{
+          border: '1px solid #666',
+          padding: '8px 12px',
+          backgroundColor: 'white',
+          cursor: 'pointer',
+          fontSize: '11px',
+          textAlign: 'center',
+          minWidth: '60px'
+        }}>
+          서비스<br />설명
+        </button>
+        
+        <button 
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          style={{
+            border: '1px solid #666',
+            padding: '8px 12px',
+            backgroundColor: sidebarOpen ? '#ff9800' : '#4CAF50',
+            color: 'white',
+            cursor: 'pointer',
+            fontSize: '11px',
+            textAlign: 'center',
+            minWidth: '60px',
+            fontWeight: 'bold'
+          }}
+        >
+          Sidebar<br />{sidebarOpen ? '닫기' : '열기'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default ControlBar;
