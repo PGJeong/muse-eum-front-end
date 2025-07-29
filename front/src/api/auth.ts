@@ -2,19 +2,26 @@ import { apiClient } from './axios'
 import type { 
   LoginCredentials, 
   AuthResponse, 
-  SignupRequest, 
+  FanSignupRequest,
+  ManagerSignupRequest,
   RefreshTokenRequest,
+  EmailVerificationRequest,
+  EmailVerificationResponse,
+  VerifyEmailCodeRequest,
   User 
 } from '@/types/auth'
 
 // Authentication API endpoints
 const AUTH_ENDPOINTS = {
   LOGIN: '/auth/login',
-  SIGNUP: '/auth/signup',
+  FAN_SIGNUP: '/auth/signup/fan',
+  MANAGER_SIGNUP: '/auth/signup/manager',
   REFRESH: '/auth/refresh',
   VERIFY: '/auth/verify',
   LOGOUT: '/auth/logout',
-  VERIFY_IDENTIFICATION: '/auth/verify-identification'
+  VERIFY_IDENTIFICATION: '/auth/verify-identification',
+  SEND_EMAIL_VERIFICATION: '/auth/send-email-verification',
+  VERIFY_EMAIL_CODE: '/auth/verify-email-code'
 }
 
 // Authentication API service
@@ -24,16 +31,26 @@ export const authAPI = {
    * 팬, 매니저, 아티스트 계정 모두 지원
    */
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
+    console.log(apiClient.defaults.baseURL)
     const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.LOGIN, credentials)
     return response.data
   },
 
   /**
-   * 회원가입 API
-   * 팬과 매니저 계정 생성 지원
+   * 팬 회원가입 API
+   * 개인정보 + 본인인증 필수
    */
-  async signup(signupData: SignupRequest): Promise<AuthResponse> {
-    const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.SIGNUP, signupData)
+  async signupFan(signupData: FanSignupRequest): Promise<AuthResponse> {
+    const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.FAN_SIGNUP, signupData)
+    return response.data
+  },
+
+  /**
+   * 매니저 회원가입 API
+   * 기업정보 + 권한 설정
+   */
+  async signupManager(signupData: ManagerSignupRequest): Promise<AuthResponse> {
+    const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.MANAGER_SIGNUP, signupData)
     return response.data
   },
 
@@ -74,6 +91,28 @@ export const authAPI = {
       identificationData
     )
     return response.data
+  },
+
+  /**
+   * 이메일 인증 코드 발송 API
+   */
+  async sendEmailVerification(email: string): Promise<EmailVerificationResponse> {
+    const response = await apiClient.post<EmailVerificationResponse>(
+      AUTH_ENDPOINTS.SEND_EMAIL_VERIFICATION,
+      { email }
+    )
+    return response.data
+  },
+
+  /**
+   * 이메일 인증 코드 확인 API
+   */
+  async verifyEmailCode(email: string, code: string): Promise<EmailVerificationResponse> {
+    const response = await apiClient.post<EmailVerificationResponse>(
+      AUTH_ENDPOINTS.VERIFY_EMAIL_CODE,
+      { email, code }
+    )
+    return response.data
   }
 }
 
@@ -98,7 +137,13 @@ export const AUTH_ERROR_CODES = {
   TOKEN_EXPIRED: 'TOKEN_EXPIRED',
   INSUFFICIENT_PERMISSIONS: 'INSUFFICIENT_PERMISSIONS',
   IDENTIFICATION_REQUIRED: 'IDENTIFICATION_REQUIRED',
-  IDENTIFICATION_FAILED: 'IDENTIFICATION_FAILED'
+  IDENTIFICATION_FAILED: 'IDENTIFICATION_FAILED',
+  // Fan specific errors
+  AGE_VERIFICATION_FAILED: 'AGE_VERIFICATION_FAILED',
+  IDENTIFICATION_NOT_VERIFIED: 'IDENTIFICATION_NOT_VERIFIED',
+  // Manager specific errors
+  COMPANY_VERIFICATION_FAILED: 'COMPANY_VERIFICATION_FAILED',
+  POSITION_VERIFICATION_FAILED: 'POSITION_VERIFICATION_FAILED'
 }
 
 export type AuthErrorCode = 
@@ -109,4 +154,8 @@ export type AuthErrorCode =
   | 'TOKEN_EXPIRED'
   | 'INSUFFICIENT_PERMISSIONS'
   | 'IDENTIFICATION_REQUIRED'
-  | 'IDENTIFICATION_FAILED' 
+  | 'IDENTIFICATION_FAILED'
+  | 'AGE_VERIFICATION_FAILED'
+  | 'IDENTIFICATION_NOT_VERIFIED'
+  | 'COMPANY_VERIFICATION_FAILED'
+  | 'POSITION_VERIFICATION_FAILED' 

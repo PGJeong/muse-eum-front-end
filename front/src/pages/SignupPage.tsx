@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuthStore } from '@/store/useAuthStore'
+import type { FanSignupRequest, ManagerSignupRequest } from '@/types/auth'
 
 type UserType = 'fan' | 'manager'
 
@@ -10,15 +12,17 @@ interface SignupFormData {
   password: string
   confirmPassword: string
   birthDate: string
-  phoneNumber: string
+  phone: string
   // Fan specific fields
   identificationVerified?: boolean
+  language: string
   // Manager specific fields
   companyName?: string
   position?: string
 }
 
 const SignupPage: React.FC = () => {
+  const { signupFan, signupManager, isLoading, error } = useAuthStore()
   const [userType, setUserType] = useState<UserType>('fan')
   const [formData, setFormData] = useState<SignupFormData>({
     userType: 'fan',
@@ -27,8 +31,9 @@ const SignupPage: React.FC = () => {
     password: '',
     confirmPassword: '',
     birthDate: '',
-    phoneNumber: '',
+    phone: '',
     identificationVerified: false,
+    language: 'ko',
     companyName: '',
     position: ''
   })
@@ -41,6 +46,8 @@ const SignupPage: React.FC = () => {
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }))
+
+
   }
 
   const handleUserTypeChange = (type: UserType) => {
@@ -72,18 +79,62 @@ const SignupPage: React.FC = () => {
       return
     }
 
+
+
+    // User type specific validation
+    if (userType === 'fan') {
+      if (!formData.birthDate) {
+        alert('생년월일을 입력해주세요.')
+        return
+      }
+      if (!formData.identificationVerified) {
+        alert('본인인증을 완료해주세요.')
+        return
+      }
+      if (!formData.language) {
+        alert('언어를 선택해주세요.')
+        return
+      }
+    } else if (userType === 'manager') {
+      if (!formData.companyName) {
+        alert('회사명을 입력해주세요.')
+        return
+      }
+      if (!formData.position) {
+        alert('직책을 입력해주세요.')
+        return
+      }
+    }
+
     try {
-      // TODO: Implement API call for signup
-      console.log('Signup data:', formData)
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      if (userType === 'fan') {
+        const fanSignupData: FanSignupRequest = {
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+          phone: formData.phone,
+          birthDate: formData.birthDate,
+          identificationVerified: formData.identificationVerified!,
+          language: formData.language
+        }
+        await signupFan(fanSignupData)
+      } else {
+        const managerSignupData: ManagerSignupRequest = {
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+          phone: formData.phone,
+          companyName: formData.companyName!,
+          position: formData.position!
+        }
+        await signupManager(managerSignupData)
+      }
       
       alert('회원가입이 완료되었습니다!')
-      // TODO: Redirect to login page
+      // TODO: Redirect to appropriate dashboard based on user type
     } catch (error) {
       console.error('Signup error:', error)
-      alert('회원가입 중 오류가 발생했습니다.')
+      // Error is already handled by the store
     }
   }
 
@@ -209,15 +260,15 @@ const SignupPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="phoneNumber" className="block text-lg font-semibold text-gray-700 mb-2">
+              <label htmlFor="phone" className="block text-lg font-semibold text-gray-700 mb-2">
                 휴대폰 번호 *
               </label>
               <input
-                id="phoneNumber"
-                name="phoneNumber"
+                id="phone"
+                name="phone"
                 type="tel"
                 required
-                value={formData.phoneNumber}
+                value={formData.phone}
                 onChange={handleInputChange}
                 className="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
                 placeholder="010-1234-5678"
@@ -240,6 +291,25 @@ const SignupPage: React.FC = () => {
                     onChange={handleInputChange}
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
                   />
+                </div>
+
+                <div>
+                  <label htmlFor="language" className="block text-lg font-semibold text-gray-700 mb-2">
+                    언어 설정 *
+                  </label>
+                  <select
+                    id="language"
+                    name="language"
+                    required
+                    value={formData.language}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
+                  >
+                    <option value="ko">한국어</option>
+                    <option value="en">English</option>
+                    <option value="ja">日本語</option>
+                    <option value="zh">中文</option>
+                  </select>
                 </div>
 
                 <div className="flex items-center p-4 bg-purple-50 rounded-xl">
@@ -296,12 +366,20 @@ const SignupPage: React.FC = () => {
             )}
           </div>
 
+          {/* Error Display */}
+          {error && (
+            <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+              <p className="text-red-700 text-sm">{error}</p>
+            </div>
+          )}
+
           <div>
             <button
               type="submit"
-              className="group relative w-full flex justify-center py-4 px-6 border border-transparent text-lg font-semibold rounded-xl text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform"
+              disabled={isLoading}
+              className="group relative w-full flex justify-center py-4 px-6 border border-transparent text-lg font-semibold rounded-xl text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              회원가입 완료
+              {isLoading ? '처리 중...' : '회원가입 완료'}
             </button>
           </div>
 

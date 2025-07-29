@@ -1,3 +1,4 @@
+import { authAPI } from '@/api/auth'
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -40,7 +41,8 @@ const LoginPage: React.FC = () => {
       console.log('Login data:', formData)
       
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      await authAPI.login(formData)
+      // await new Promise(resolve => setTimeout(resolve, 1000))
       
       // TODO: Handle different user types (fan, manager, artist)
       // For now, simulate successful login

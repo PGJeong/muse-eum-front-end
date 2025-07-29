@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { User, LoginCredentials, SignupRequest } from '@/types/auth'
+import type { User, LoginCredentials, FanSignupRequest, ManagerSignupRequest } from '@/types/auth'
 import { authAPI } from '@/api/auth'
 
 interface AuthState {
@@ -14,7 +14,8 @@ interface AuthState {
 
   // Actions
   login: (credentials: LoginCredentials) => Promise<void>
-  signup: (signupData: SignupRequest) => Promise<void>
+  signupFan: (signupData: FanSignupRequest) => Promise<void>
+  signupManager: (signupData: ManagerSignupRequest) => Promise<void>
   logout: () => Promise<void>
   clearError: () => void
   setUser: (user: User) => void
@@ -37,6 +38,7 @@ export const useAuthStore = create<AuthState>()(
         
         try {
           const response = await authAPI.login(credentials)
+          console.log(response)
           
           set({
             user: response.user,
@@ -60,11 +62,11 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      signup: async (signupData: SignupRequest) => {
+      signupFan: async (signupData: FanSignupRequest) => {
         set({ isLoading: true, error: null })
         
         try {
-          const response = await authAPI.signup(signupData)
+          const response = await authAPI.signupFan(signupData)
           
           set({
             user: response.user,
@@ -79,7 +81,35 @@ export const useAuthStore = create<AuthState>()(
           localStorage.setItem('accessToken', response.token)
           localStorage.setItem('refreshToken', response.refreshToken)
         } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : '회원가입에 실패했습니다.'
+          const errorMessage = error instanceof Error ? error.message : '팬 회원가입에 실패했습니다.'
+          set({
+            isLoading: false,
+            error: errorMessage
+          })
+          throw error
+        }
+      },
+
+      signupManager: async (signupData: ManagerSignupRequest) => {
+        set({ isLoading: true, error: null })
+        
+        try {
+          const response = await authAPI.signupManager(signupData)
+          
+          set({
+            user: response.user,
+            token: response.token,
+            refreshToken: response.refreshToken,
+            isAuthenticated: true,
+            isLoading: false,
+            error: null
+          })
+
+          // Store tokens in localStorage
+          localStorage.setItem('accessToken', response.token)
+          localStorage.setItem('refreshToken', response.refreshToken)
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : '매니저 회원가입에 실패했습니다.'
           set({
             isLoading: false,
             error: errorMessage

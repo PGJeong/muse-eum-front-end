@@ -15,6 +15,7 @@ export interface Fan extends BaseUser {
   birthDate: string
   identificationVerified: boolean
   identificationMethod?: 'ID_CARD' | 'FACE_RECOGNITION'
+  language: string // ISO 639-1 language code (ko, en, ja, zh)
   events: string[] // Event IDs
 }
 
@@ -59,6 +60,44 @@ export interface RefreshTokenRequest {
   refreshToken: string
 }
 
+// Email verification types
+export interface EmailVerificationRequest {
+  email: string
+}
+
+export interface EmailVerificationResponse {
+  success: boolean
+  message: string
+  verificationCode?: string
+}
+
+export interface VerifyEmailCodeRequest {
+  email: string
+  code: string
+}
+
+// Separate signup request types for better type safety and API clarity
+export interface FanSignupRequest {
+  name: string
+  email: string
+  password: string
+  phone: string
+  birthDate: string // Required for age verification
+  identificationVerified: boolean // Required for KYC compliance
+  nickname: string
+  language: string
+}
+
+export interface ManagerSignupRequest {
+  name: string
+  email: string
+  password: string
+  phone: string
+  companyName: string // Required for business verification
+  position: string // Required for role verification
+}
+
+// Legacy type for backward compatibility (if needed)
 export interface SignupRequest {
   userType: UserType
   name: string
