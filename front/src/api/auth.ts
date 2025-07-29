@@ -10,8 +10,9 @@ import type {
   VerifyEmailCodeRequest,
   User 
 } from '@/types/auth'
+import axios from 'axios'
 
-// Authentication API endpoints
+// 인증 API 엔드포인트
 const AUTH_ENDPOINTS = {
   LOGIN: '/auth/login',
   FAN_SIGNUP: '/auth/signup/fan',
@@ -24,16 +25,44 @@ const AUTH_ENDPOINTS = {
   VERIFY_EMAIL_CODE: '/auth/verify-email-code'
 }
 
-// Authentication API service
+// 인증 API 서비스
 export const authAPI = {
   /**
    * 로그인 API
    * 팬, 매니저, 아티스트 계정 모두 지원
    */
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
-    console.log(apiClient.defaults.baseURL)
-    const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.LOGIN, credentials)
-    return response.data
+    console.log('로그인 요청:', credentials)
+    console.log('API 기본 URL:', apiClient.defaults.baseURL)
+    
+    try {
+      const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.LOGIN, credentials)
+      console.log('로그인 응답:', response.data)
+      
+      // 응답 데이터 검증
+      if (!response.data || !response.data.token || !response.data.refreshToken || !response.data.user) {
+        throw new Error('서버에서 올바른 인증 정보를 받지 못했습니다.')
+      }
+      
+      return response.data
+    } catch (error) {
+      console.error('로그인 API 에러:', error)
+      
+      // axios 에러인 경우 더 자세한 정보 제공
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          throw new Error('이메일 또는 비밀번호가 올바르지 않습니다.')
+        } else if (error.response?.status === 404) {
+          throw new Error('로그인 API를 찾을 수 없습니다.')
+        } else if (error.response?.status >= 500) {
+          throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
+        } else {
+          throw new Error(error.response?.data?.message || '로그인에 실패했습니다.')
+        }
+      }
+      
+      throw error
+    }
   },
 
   /**
@@ -41,8 +70,30 @@ export const authAPI = {
    * 개인정보 + 본인인증 필수
    */
   async signupFan(signupData: FanSignupRequest): Promise<AuthResponse> {
-    const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.FAN_SIGNUP, signupData)
-    return response.data
+    try {
+      const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.FAN_SIGNUP, signupData)
+      
+      // 응답 데이터 검증
+      if (!response.data || !response.data.token || !response.data.refreshToken || !response.data.user) {
+        throw new Error('서버에서 올바른 인증 정보를 받지 못했습니다.')
+      }
+      
+      return response.data
+    } catch (error) {
+      console.error('팬 회원가입 API 에러:', error)
+      
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 409) {
+          throw new Error('이미 존재하는 이메일입니다.')
+        } else if (error.response?.status === 400) {
+          throw new Error('입력 정보가 올바르지 않습니다.')
+        } else {
+          throw new Error(error.response?.data?.message || '회원가입에 실패했습니다.')
+        }
+      }
+      
+      throw error
+    }
   },
 
   /**
@@ -50,33 +101,91 @@ export const authAPI = {
    * 기업정보 + 권한 설정
    */
   async signupManager(signupData: ManagerSignupRequest): Promise<AuthResponse> {
-    const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.MANAGER_SIGNUP, signupData)
-    return response.data
+    try {
+      const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.MANAGER_SIGNUP, signupData)
+      
+      // 응답 데이터 검증
+      if (!response.data || !response.data.token || !response.data.refreshToken || !response.data.user) {
+        throw new Error('서버에서 올바른 인증 정보를 받지 못했습니다.')
+      }
+      
+      return response.data
+    } catch (error) {
+      console.error('매니저 회원가입 API 에러:', error)
+      
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 409) {
+          throw new Error('이미 존재하는 이메일입니다.')
+        } else if (error.response?.status === 400) {
+          throw new Error('입력 정보가 올바르지 않습니다.')
+        } else {
+          throw new Error(error.response?.data?.message || '회원가입에 실패했습니다.')
+        }
+      }
+      
+      throw error
+    }
   },
 
   /**
    * 토큰 갱신 API
    */
   async refreshToken(refreshToken: string): Promise<AuthResponse> {
-    const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.REFRESH, {
-      refreshToken
-    })
-    return response.data
+    try {
+      const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.REFRESH, {
+        refreshToken
+      })
+      
+      // 응답 데이터 검증
+      if (!response.data || !response.data.token || !response.data.refreshToken) {
+        throw new Error('토큰 갱신에 실패했습니다.')
+      }
+      
+      return response.data
+    } catch (error) {
+      console.error('토큰 갱신 API 에러:', error)
+      
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          throw new Error('리프레시 토큰이 유효하지 않습니다.')
+        } else {
+          throw new Error('토큰 갱신에 실패했습니다.')
+        }
+      }
+      
+      throw error
+    }
   },
 
   /**
    * 토큰 검증 API
    */
   async verifyToken(): Promise<{ user: User }> {
-    const response = await apiClient.get<{ user: User }>(AUTH_ENDPOINTS.VERIFY)
-    return response.data
+    try {
+      const response = await apiClient.get<{ user: User }>(AUTH_ENDPOINTS.VERIFY)
+      
+      // 응답 데이터 검증
+      if (!response.data || !response.data.user) {
+        throw new Error('토큰 검증에 실패했습니다.')
+      }
+      
+      return response.data
+    } catch (error) {
+      console.error('토큰 검증 API 에러:', error)
+      throw error
+    }
   },
 
   /**
    * 로그아웃 API
    */
   async logout(): Promise<void> {
-    await apiClient.post(AUTH_ENDPOINTS.LOGOUT)
+    try {
+      await apiClient.post(AUTH_ENDPOINTS.LOGOUT)
+    } catch (error) {
+      console.error('로그아웃 API 에러:', error)
+      // 로그아웃은 실패해도 클라이언트에서 토큰을 제거하므로 에러를 던지지 않음
+    }
   },
 
   /**
@@ -86,37 +195,52 @@ export const authAPI = {
     method: 'ID_CARD' | 'FACE_RECOGNITION'
     data: string // Base64 encoded image or document
   }): Promise<{ verified: boolean }> {
-    const response = await apiClient.post<{ verified: boolean }>(
-      AUTH_ENDPOINTS.VERIFY_IDENTIFICATION,
-      identificationData
-    )
-    return response.data
+    try {
+      const response = await apiClient.post<{ verified: boolean }>(
+        AUTH_ENDPOINTS.VERIFY_IDENTIFICATION,
+        identificationData
+      )
+      return response.data
+    } catch (error) {
+      console.error('본인인증 API 에러:', error)
+      throw error
+    }
   },
 
   /**
    * 이메일 인증 코드 발송 API
    */
   async sendEmailVerification(email: string): Promise<EmailVerificationResponse> {
-    const response = await apiClient.post<EmailVerificationResponse>(
-      AUTH_ENDPOINTS.SEND_EMAIL_VERIFICATION,
-      { email }
-    )
-    return response.data
+    try {
+      const response = await apiClient.post<EmailVerificationResponse>(
+        AUTH_ENDPOINTS.SEND_EMAIL_VERIFICATION,
+        { email }
+      )
+      return response.data
+    } catch (error) {
+      console.error('이메일 인증 코드 발송 API 에러:', error)
+      throw error
+    }
   },
 
   /**
    * 이메일 인증 코드 확인 API
    */
   async verifyEmailCode(email: string, code: string): Promise<EmailVerificationResponse> {
-    const response = await apiClient.post<EmailVerificationResponse>(
-      AUTH_ENDPOINTS.VERIFY_EMAIL_CODE,
-      { email, code }
-    )
-    return response.data
+    try {
+      const response = await apiClient.post<EmailVerificationResponse>(
+        AUTH_ENDPOINTS.VERIFY_EMAIL_CODE,
+        { email, code }
+      )
+      return response.data
+    } catch (error) {
+      console.error('이메일 인증 코드 확인 API 에러:', error)
+      throw error
+    }
   }
 }
 
-// Error types for authentication
+// 인증 에러 타입
 export class AuthError extends Error {
   constructor(
     message: string,
@@ -128,7 +252,7 @@ export class AuthError extends Error {
   }
 }
 
-// Authentication error codes
+// 인증 에러 코드
 export const AUTH_ERROR_CODES = {
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   USER_NOT_FOUND: 'USER_NOT_FOUND',
@@ -138,10 +262,10 @@ export const AUTH_ERROR_CODES = {
   INSUFFICIENT_PERMISSIONS: 'INSUFFICIENT_PERMISSIONS',
   IDENTIFICATION_REQUIRED: 'IDENTIFICATION_REQUIRED',
   IDENTIFICATION_FAILED: 'IDENTIFICATION_FAILED',
-  // Fan specific errors
+  // 팬 전용 에러
   AGE_VERIFICATION_FAILED: 'AGE_VERIFICATION_FAILED',
   IDENTIFICATION_NOT_VERIFIED: 'IDENTIFICATION_NOT_VERIFIED',
-  // Manager specific errors
+  // 매니저 전용 에러
   COMPANY_VERIFICATION_FAILED: 'COMPANY_VERIFICATION_FAILED',
   POSITION_VERIFICATION_FAILED: 'POSITION_VERIFICATION_FAILED'
 }
