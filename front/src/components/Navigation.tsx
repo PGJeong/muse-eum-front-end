@@ -29,6 +29,12 @@ const Navigation: React.FC = () => {
               홈
             </Link>
             <Link
+              to="/archive"
+              className="text-gray-700 hover:text-purple-600 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-purple-50"
+            >
+              아카이브
+            </Link>
+            <Link
               to="/events"
               className="text-gray-700 hover:text-purple-600 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-purple-50"
             >
@@ -85,6 +91,13 @@ const Navigation: React.FC = () => {
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 홈
+              </Link>
+              <Link
+                to="/archive"
+                className="block px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:text-purple-600 hover:bg-purple-50 transition-all duration-200"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                아카이브
               </Link>
               <Link
                 to="/events"
