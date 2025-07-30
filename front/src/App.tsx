@@ -1,27 +1,32 @@
 import React from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import './App.css'
-// import { OnboardingFlow } from './components/OnboardingFlow';
-import HomePage from './pages/HomePage'
-import WaitingRoomPage from './pages/WaitingRoomPage'
+import Navigation from '@/components/Navigation'
+import HomePage from '@/pages/HomePage'
+import LoginPage from '@/pages/LoginPage'
+import SignupPage from '@/pages/SignupPage'
+import ArchivePage from '@/pages/ArchivePage'
+import PhotobookDetailPage from '@/pages/PhotobookDetailPage'
+import WaitingRoomPage from '@/pages/WaitingRoomPage'
 import VideoRoomPage from './pages/VideoRoomPage'
+import './App.css'
 
 function App() {
   return (
     <Router>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/waiting-room" element={<WaitingRoomPage />} />
-        <Route path="/video-room" element={<VideoRoomPage />} />
-        {/* <Route
-          path="/waiting-room"
-          element={
-            <OnboardingFlow>
-              <WaitingRoomPage />
-            </OnboardingFlow>
-          }
-        /> */}
-      </Routes>
+      <div className="App">
+        <Navigation />
+        <main>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+            <Route path="/archive" element={<ArchivePage />} />
+            <Route path="/archive/:id" element={<PhotobookDetailPage />} />
+            <Route path="/waiting-room" element={<WaitingRoomPage />} />
+            <Route path="/video-room" element={<VideoRoomPage />} />
+          </Routes>
+        </main>
+      </div>
     </Router>
   )
 }

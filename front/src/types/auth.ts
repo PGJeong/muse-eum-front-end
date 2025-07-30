@@ -6,6 +6,7 @@ export interface BaseUser {
   name: string
   email: string
   userType: UserType
+  role: string // JWT 토큰에서 추출한 역할 (대문자)
   createdAt: string
   updatedAt: string
 }
@@ -15,6 +16,7 @@ export interface Fan extends BaseUser {
   birthDate: string
   identificationVerified: boolean
   identificationMethod?: 'ID_CARD' | 'FACE_RECOGNITION'
+  language: string // ISO 639-1 language code (ko, en, ja, zh)
   events: string[] // Event IDs
 }
 
@@ -49,16 +51,59 @@ export interface LoginCredentials {
 }
 
 export interface AuthResponse {
-  token: string
-  refreshToken: string
-  user: User
-  expiresAt: string
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result: {
+    accessToken: string
+    refreshToken?: string
+    user?: User
+    expiresAt?: string
+  }
 }
 
 export interface RefreshTokenRequest {
   refreshToken: string
 }
 
+// Email verification types
+export interface EmailVerificationRequest {
+  email: string
+}
+
+export interface EmailVerificationResponse {
+  success: boolean
+  message: string
+  verificationCode?: string
+}
+
+export interface VerifyEmailCodeRequest {
+  email: string
+  code: string
+}
+
+// Separate signup request types for better type safety and API clarity
+export interface FanSignupRequest {
+  name: string
+  email: string
+  password: string
+  phone: string
+  birthDate: string // Required for age verification
+  identificationVerified: boolean // Required for KYC compliance
+  language: string
+}
+
+export interface ManagerSignupRequest {
+  name: string
+  email: string
+  password: string
+  phone: string
+  companyName: string // Required for business verification
+  position: string // Required for role verification
+}
+
+// Legacy type for backward compatibility (if needed)
 export interface SignupRequest {
   userType: UserType
   name: string
@@ -86,5 +131,16 @@ export const isManager = (user: User): user is Manager => {
   return user.userType === 'manager'
 }
 
+// 기본 사용자 타입 (토큰에서 생성할 때 사용)
+export interface BaseUserInfo {
+  uuid: string
+  name: string
+  email: string
+  userType: UserType
+  role: string
+  createdAt: string
+  updatedAt: string
+}
+
 // Union type for all user types
-export type User = Fan | Artist | Manager 
+export type User = Fan | Artist | Manager | BaseUserInfo 

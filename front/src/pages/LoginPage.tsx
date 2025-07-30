@@ -1,63 +1,77 @@
-import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import React, { useState, useCallback } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuthStore } from '@/store/useAuthStore'
+import { useFormValidation } from '@/hooks/useFormValidation'
+import FormField from '@/components/forms/FormField'
+import ErrorMessage from '@/components/forms/ErrorMessage'
+import SubmitButton from '@/components/forms/SubmitButton'
+import Logo from '@/components/common/Logo'
 
 interface LoginFormData {
   email: string
   password: string
 }
 
+const VALIDATION_RULES = {
+  email: {
+    required: true,
+    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  },
+  password: {
+    required: true,
+    minLength: 1
+  }
+}
+
 const LoginPage: React.FC = () => {
+  const navigate = useNavigate()
+  const { login, isLoading, error, clearError } = useAuthStore()
+  const { errors, validateForm, validateSingleField, clearFieldError } = useFormValidation(VALIDATION_RULES)
+  
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',
     password: ''
   })
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
+    
     setFormData(prev => ({
       ...prev,
       [name]: value
     }))
-  }
+    
+    // 실시간 유효성 검사
+    validateSingleField(name, value)
+    
+    // 전역 에러 메시지 초기화
+    if (error) {
+      clearError()
+    }
+  }, [validateSingleField, error, clearError])
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
     
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(formData.email)) {
-      alert('올바른 이메일 형식을 입력해주세요.')
-      return
-    }
-
-    if (formData.password.length < 1) {
-      alert('비밀번호를 입력해주세요.')
+    // 폼 유효성 검사
+    if (!validateForm(formData as unknown as Record<string, string>)) {
       return
     }
 
     try {
-      // TODO: Implement API call for login
-      console.log('Login data:', formData)
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      
-      // TODO: Handle different user types (fan, manager, artist)
-      // For now, simulate successful login
-      alert('로그인이 완료되었습니다!')
-      // TODO: Redirect to appropriate dashboard based on user type
-    } catch (error) {
-      console.error('Login error:', error)
-      alert('로그인 중 오류가 발생했습니다.')
+      await login(formData)
+      navigate('/')
+    } catch (loginError) {
+      console.error('Login error:', loginError)
     }
-  }
+  }, [formData, validateForm, login, navigate])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <div className="mx-auto h-16 w-16 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl flex items-center justify-center shadow-lg">
-            <span className="text-white font-bold text-2xl">M</span>
+          <div className="mx-auto h-16 w-16">
+            <Logo />
           </div>
           <h2 className="mt-6 text-center text-4xl font-extrabold text-gray-900">
             로그인
@@ -69,37 +83,33 @@ const LoginPage: React.FC = () => {
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-gray-200/50 p-8 space-y-6">
-            <div>
-              <label htmlFor="email" className="block text-lg font-semibold text-gray-700 mb-2">
-                이메일
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                value={formData.email}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
-                placeholder="example@email.com"
-              />
-            </div>
+            <ErrorMessage message={error} />
+            
+            <FormField
+              id="email"
+              name="email"
+              type="email"
+              label="이메일"
+              placeholder="example@email.com"
+              value={formData.email}
+              onChange={handleInputChange}
+              required
+              disabled={isLoading}
+              error={errors.email || undefined}
+            />
 
-            <div>
-              <label htmlFor="password" className="block text-lg font-semibold text-gray-700 mb-2">
-                비밀번호
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                value={formData.password}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
-                placeholder="비밀번호를 입력해주세요"
-              />
-            </div>
+            <FormField
+              id="password"
+              name="password"
+              type="password"
+              label="비밀번호"
+              placeholder="비밀번호를 입력해주세요"
+              value={formData.password}
+              onChange={handleInputChange}
+              required
+              disabled={isLoading}
+              error={errors.password || undefined}
+            />
 
             <div className="flex items-center justify-between">
               <div className="flex items-center">
@@ -108,6 +118,7 @@ const LoginPage: React.FC = () => {
                   name="remember-me"
                   type="checkbox"
                   className="h-5 w-5 text-purple-600 focus:ring-purple-500 border-gray-300 rounded"
+                  disabled={isLoading}
                 />
                 <label htmlFor="remember-me" className="ml-3 block text-lg text-gray-700">
                   로그인 상태 유지
@@ -122,13 +133,13 @@ const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <div>
-            <button
-              type="submit"
-              className="group relative w-full flex justify-center py-4 px-6 border border-transparent text-lg font-semibold rounded-xl text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform"
+          <div className="space-y-4">
+            <SubmitButton
+              isLoading={isLoading}
+              loadingText="로그인 중..."
             >
               로그인
-            </button>
+            </SubmitButton>
           </div>
 
           <div className="text-center">
@@ -140,7 +151,7 @@ const LoginPage: React.FC = () => {
             </p>
           </div>
 
-          {/* User Type Information */}
+          {/* 사용자 타입 정보 */}
           <div className="bg-blue-50/80 backdrop-blur-sm border border-blue-200/50 rounded-2xl p-6">
             <h3 className="text-lg font-semibold text-blue-800 mb-4">로그인 가능한 계정 유형</h3>
             <div className="space-y-3 text-base text-blue-700">

@@ -11,7 +11,7 @@ const HomePage: React.FC = () => {
           <div className="text-center">
             <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 animate-fade-in">
               <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                Museeum
+                MUSE:EUM
               </span>
             </h1>
             <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
@@ -43,7 +43,7 @@ const HomePage: React.FC = () => {
               특별한 경험을 만나보세요
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Museeum만의 독특한 기능들로 잊을 수 없는 추억을 만들어보세요
+             MUSE:EUM만의 독특한 기능들로 잊을 수 없는 추억을 만들어보세요
             </p>
           </div>
           
@@ -91,7 +91,7 @@ const HomePage: React.FC = () => {
             지금 바로 시작하세요
           </h2>
           <p className="text-xl text-purple-100 mb-8">
-            Museeum과 함께 특별한 추억을 만들어보세요
+          MUSE:EUM과 함께 특별한 추억을 만들어보세요
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
