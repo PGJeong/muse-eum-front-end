@@ -60,6 +60,7 @@ export const useFormValidation = (rules: ValidationRules) => {
     const newErrors: ValidationErrors = {}
     let isValid = true
 
+    // 현재 규칙에 정의된 필드만 검증
     Object.keys(rules).forEach(fieldName => {
       const error = validateField(fieldName, formData[fieldName] || '')
       newErrors[fieldName] = error
