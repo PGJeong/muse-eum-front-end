@@ -1,1 +1,1 @@
-export { default } from './Fancam';
+export { default } from './FanCam'

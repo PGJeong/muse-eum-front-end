@@ -6,7 +6,7 @@ interface ControlBarProps {
   translationOn: boolean
   sidebarOpen: boolean
   setMicOn: (value: boolean) => void
-  setCamOn: (value: boolean) => void
+  // setCamOn: (value: boolean) => void
   setTranslationOn: (value: boolean) => void
   setSidebarOpen: (value: boolean) => void
   setPhotoModeOpen: (value: boolean) => void
@@ -19,7 +19,7 @@ const ControlBar: React.FC<ControlBarProps> = ({
   translationOn,
   sidebarOpen,
   setMicOn,
-  setCamOn,
+  // setCamOn,
   setTranslationOn,
   setSidebarOpen,
   setPhotoModeOpen,

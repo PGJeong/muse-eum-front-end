@@ -3,13 +3,16 @@ FROM node:18-alpine AS builder
 
 WORKDIR /app
 
-# pnpm 설치
-RUN npm install -g pnpm@9.12.3
+# 의존성 파일 복사
+COPY package.json package-lock.json* ./
 
+# npm 설치 (node 이미지에 기본 포함되어 있음)
+RUN npm install
+
+# 소스 전체 복사
 COPY . .
 
-RUN pnpm install
-RUN pnpm build
+RUN npm run build
 
 # 2단계: Nginx로 정적 파일 서빙
 FROM nginx:alpine
