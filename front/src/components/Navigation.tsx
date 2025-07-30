@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 import { useAuthStore } from '@/store/useAuthStore'
-import Logo from './common/Logo'
-import NavLink from './common/NavLink'
-import UserInfo from './common/UserInfo'
-import AuthButtons from './common/AuthButtons'
-import RoleBasedLinks from './common/RoleBasedLinks'
-import MobileMenuButton from './common/MobileMenuButton'
+import Logo from '@/components/common/Logo'
+import NavLink from '@/components/common/NavLink'
+import UserInfo from '@/components/common/UserInfo'
+import AuthButtons from '@/components/common/AuthButtons'
+import RoleBasedLinks from '@/components/common/RoleBasedLinks'
+import MobileMenuButton from '@/components/common/MobileMenuButton'
 
 const Navigation: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
