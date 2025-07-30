@@ -1,28 +1,29 @@
-# 1단계: 빌드
-FROM node:18-alpine AS builder
-
+# 1) 빌드 스테이지: pnpm + Vite
+FROM node:22-alpine AS builder
 WORKDIR /app
-
-# 의존성 파일 복사
-COPY package.json package-lock.json* ./
-
-# npm 설치 (node 이미지에 기본 포함되어 있음)
-RUN npm install
-
-# 소스 전체 복사
+RUN corepack enable && corepack prepare pnpm@latest --activate
+COPY package.json pnpm-lock.yaml* ./
+RUN pnpm install
 COPY . .
 
-RUN npm run build
+# 🔥 Jenkins에서 설정한 환경변수를 빌드 시점에 받아옵니다
+ARG VITE_API_BASE_URL
 
-# 2단계: Nginx로 정적 파일 서빙
-FROM nginx:alpine
+# 🔥 ARG로 받은 값을 ENV로 설정 (Vite 빌드 과정에서 사용됨)
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
-# SPA 라우팅 대응용 Nginx 설정 (아래 nginx.conf 참고)
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN pnpm run build
 
-# 빌드 결과물 복사
+# 2) 배포 스테이지: Nginx
+FROM nginx:1.25-alpine
+
+RUN rm -f /etc/nginx/conf.d/*.conf
+
+ARG ENV=test
+COPY nginx/${ENV}.conf /etc/nginx/conf.d/default.conf
+
+# 2-3) 정적 파일 복사
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["nginx","-g","daemon off;"]
