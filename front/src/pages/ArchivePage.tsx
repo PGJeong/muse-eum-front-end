@@ -114,7 +114,7 @@ const ArchivePage: React.FC = () => {
       <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">포토북을 불러오는 중...</p>
+          <p className="mt-4 text-gray-600">아카이브를 불러오는 중...</p>
         </div>
       </div>
     )
@@ -127,7 +127,7 @@ const ArchivePage: React.FC = () => {
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">아카이브</h1>
           <p className="text-lg text-gray-600 mb-4">
-            총 <span className="font-semibold text-purple-600">{filteredPhotobooks.length}</span>권의 포토북
+            <span className="font-semibold text-purple-600">{filteredPhotobooks.length}</span>개의 아카이브
           </p>
         </div>
 
@@ -136,15 +136,12 @@ const ArchivePage: React.FC = () => {
           <h2 className="text-xl font-semibold text-gray-900 mb-4">이벤트 검색</h2>
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1">
-              <label htmlFor="eventName" className="block text-sm font-medium text-gray-700 mb-2">
-                이벤트 이름
-              </label>
               <input
                 type="text"
                 id="eventName"
                 value={searchParams.eventName}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder="이벤트 이름을 입력하세요"
+                placeholder="어떤 추억을 찾으시나요?"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
               />
             </div>
