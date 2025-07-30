@@ -23,10 +23,10 @@ interface SignupFormData {
   birthDate: string
   identificationVerified: boolean
   language: string
-      // Manager specific fields
-    phone: string
-    groupName: string
-    groupImage: File | null
+  // Manager specific fields
+  phone: string
+  groupName: string
+  groupImage: File | undefined
 }
 
 // 기본 유효성 검사 규칙 (공통 필드)
@@ -108,7 +108,7 @@ const SignupPage: React.FC = () => {
     // Manager specific fields
     phone: '',
     groupName: '',
-    groupImage: null
+    groupImage: undefined
   })
 
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -134,7 +134,7 @@ const SignupPage: React.FC = () => {
   }, [validateSingleField, error, clearError])
 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] || null
+    const file = e.target.files?.[0] || undefined
     setFormData((prev: SignupFormData) => ({
       ...prev,
       groupImage: file
