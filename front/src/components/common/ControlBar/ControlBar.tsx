@@ -1,35 +1,46 @@
-import React from 'react';
-import { useWaitingRoomStore } from '../../../store/useWaitingRoomStore';
+import React from 'react'
 
-const ControlBar: React.FC = () => {
-  const {
-    micOn,
-    camOn,
-    translationOn,
-    sidebarOpen,
-    setMicOn,
-    setCamOn,
-    setTranslationOn,
-    setSidebarOpen,
-    setPhotoModeOpen,
-    toggleCamera
-  } = useWaitingRoomStore();
+interface ControlBarProps {
+  micOn: boolean
+  camOn: boolean
+  translationOn: boolean
+  sidebarOpen: boolean
+  setMicOn: (value: boolean) => void
+  setCamOn: (value: boolean) => void
+  setTranslationOn: (value: boolean) => void
+  setSidebarOpen: (value: boolean) => void
+  setPhotoModeOpen: (value: boolean) => void
+  toggleCamera: () => Promise<void>
+}
 
+const ControlBar: React.FC<ControlBarProps> = ({
+  micOn,
+  camOn,
+  translationOn,
+  sidebarOpen,
+  setMicOn,
+  setCamOn,
+  setTranslationOn,
+  setSidebarOpen,
+  setPhotoModeOpen,
+  toggleCamera,
+}) => {
   return (
-    <div style={{
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '10px 20px',
-      backgroundColor: '#e9e9e9',
-      borderTop: '2px solid #ddd',
-      height: '75px',
-      flexShrink: 0
-    }}>
-      
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '10px 20px',
+        backgroundColor: '#e9e9e9',
+        borderTop: '2px solid #ddd',
+        height: '75px',
+        flexShrink: 0,
+      }}
+    >
       {/* 좌측 컨트롤 */}
       <div style={{ display: 'flex', gap: '10px' }}>
-        <button 
+        <button
           onClick={() => setMicOn(!micOn)}
           style={{
             border: '2px solid #000',
@@ -39,13 +50,15 @@ const ControlBar: React.FC = () => {
             cursor: 'pointer',
             fontSize: '12px',
             fontWeight: 'bold',
-            minWidth: '60px'
+            minWidth: '60px',
           }}
         >
-          MIC<br />{micOn ? 'On' : 'Off'}
+          MIC
+          <br />
+          {micOn ? 'On' : 'Off'}
         </button>
-        
-        <button 
+
+        <button
           onClick={toggleCamera}
           style={{
             border: '2px solid #000',
@@ -55,16 +68,18 @@ const ControlBar: React.FC = () => {
             cursor: 'pointer',
             fontSize: '12px',
             fontWeight: 'bold',
-            minWidth: '60px'
+            minWidth: '60px',
           }}
         >
-          CAM<br />{camOn ? 'On' : 'Off'}
+          CAM
+          <br />
+          {camOn ? 'On' : 'Off'}
         </button>
       </div>
 
       {/* 중앙 번역 컨트롤 */}
       <div style={{ display: 'flex', gap: '10px' }}>
-        <button 
+        <button
           onClick={() => setTranslationOn(!translationOn)}
           style={{
             border: '1px solid #666',
@@ -74,13 +89,17 @@ const ControlBar: React.FC = () => {
             cursor: 'pointer',
             fontSize: '11px',
             textAlign: 'center',
-            minWidth: '70px'
+            minWidth: '70px',
           }}
         >
-          실시간<br />번역 자막<br />{translationOn ? 'On' : 'Off'}
+          실시간
+          <br />
+          번역 자막
+          <br />
+          {translationOn ? 'On' : 'Off'}
         </button>
-        
-        <button 
+
+        <button
           onClick={() => setPhotoModeOpen(true)}
           style={{
             border: '1px solid #666',
@@ -89,28 +108,20 @@ const ControlBar: React.FC = () => {
             cursor: 'pointer',
             fontSize: '11px',
             textAlign: 'center',
-            minWidth: '70px'
+            minWidth: '70px',
           }}
         >
-          실시간<br />인생네컷<br />촬영 모드
+          실시간
+          <br />
+          인생네컷
+          <br />
+          촬영 모드
         </button>
       </div>
 
       {/* 우측 서비스 */}
       <div style={{ display: 'flex', gap: '10px' }}>
-        <button style={{
-          border: '1px solid #666',
-          padding: '8px 12px',
-          backgroundColor: 'white',
-          cursor: 'pointer',
-          fontSize: '11px',
-          textAlign: 'center',
-          minWidth: '60px'
-        }}>
-          서비스<br />설명
-        </button>
-        
-        <button 
+        <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           style={{
             border: '1px solid #666',
@@ -121,14 +132,16 @@ const ControlBar: React.FC = () => {
             fontSize: '11px',
             textAlign: 'center',
             minWidth: '60px',
-            fontWeight: 'bold'
+            fontWeight: 'bold',
           }}
         >
-          Sidebar<br />{sidebarOpen ? '닫기' : '열기'}
+          Sidebar
+          <br />
+          {sidebarOpen ? '닫기' : '열기'}
         </button>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default ControlBar;
+export default ControlBar
