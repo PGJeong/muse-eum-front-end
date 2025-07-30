@@ -4,10 +4,7 @@ import type {
   AuthResponse, 
   FanSignupRequest,
   ManagerSignupRequest,
-  RefreshTokenRequest,
-  EmailVerificationRequest,
   EmailVerificationResponse,
-  VerifyEmailCodeRequest,
   User 
 } from '@/types/auth'
 import axios from 'axios'
@@ -40,7 +37,7 @@ export const authAPI = {
       console.log('로그인 응답:', response.data)
       
       // 응답 데이터 검증
-      if (!response.data || !response.data.token || !response.data.refreshToken || !response.data.user) {
+      if (!response.data || !response.data.isSuccess || !response.data.result || !response.data.result.accessToken) {
         throw new Error('서버에서 올바른 인증 정보를 받지 못했습니다.')
       }
       
@@ -54,7 +51,7 @@ export const authAPI = {
           throw new Error('이메일 또는 비밀번호가 올바르지 않습니다.')
         } else if (error.response?.status === 404) {
           throw new Error('로그인 API를 찾을 수 없습니다.')
-        } else if (error.response?.status >= 500) {
+        } else if (error.response?.status && error.response.status >= 500) {
           throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
         } else {
           throw new Error(error.response?.data?.message || '로그인에 실패했습니다.')
@@ -242,13 +239,18 @@ export const authAPI = {
 
 // 인증 에러 타입
 export class AuthError extends Error {
+  public statusCode: number
+  public code?: string
+
   constructor(
     message: string,
-    public statusCode: number,
-    public code?: string
+    statusCode: number,
+    code?: string
   ) {
     super(message)
     this.name = 'AuthError'
+    this.statusCode = statusCode
+    this.code = code
   }
 }
 

@@ -6,6 +6,7 @@ export interface BaseUser {
   name: string
   email: string
   userType: UserType
+  role: string // JWT 토큰에서 추출한 역할 (대문자)
   createdAt: string
   updatedAt: string
 }
@@ -50,10 +51,16 @@ export interface LoginCredentials {
 }
 
 export interface AuthResponse {
-  token: string
-  refreshToken: string
-  user: User
-  expiresAt: string
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result: {
+    accessToken: string
+    refreshToken?: string
+    user?: User
+    expiresAt?: string
+  }
 }
 
 export interface RefreshTokenRequest {
@@ -84,7 +91,6 @@ export interface FanSignupRequest {
   phone: string
   birthDate: string // Required for age verification
   identificationVerified: boolean // Required for KYC compliance
-  nickname: string
   language: string
 }
 
@@ -125,5 +131,16 @@ export const isManager = (user: User): user is Manager => {
   return user.userType === 'manager'
 }
 
+// 기본 사용자 타입 (토큰에서 생성할 때 사용)
+export interface BaseUserInfo {
+  uuid: string
+  name: string
+  email: string
+  userType: UserType
+  role: string
+  createdAt: string
+  updatedAt: string
+}
+
 // Union type for all user types
-export type User = Fan | Artist | Manager 
+export type User = Fan | Artist | Manager | BaseUserInfo 
