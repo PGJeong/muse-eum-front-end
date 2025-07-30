@@ -16,7 +16,7 @@ const VideoRoomPage: React.FC = () => {
     stream,
     currentPhotoIndex,
     setMicOn,
-    setCamOn,
+    // setCamOn,
     setTranslationOn,
     setSidebarOpen,
     setPhotoModeOpen,
@@ -80,7 +80,7 @@ const VideoRoomPage: React.FC = () => {
         translationOn={translationOn}
         sidebarOpen={sidebarOpen}
         setMicOn={setMicOn}
-        setCamOn={setCamOn}
+        // setCamOn={setCamOn}
         setTranslationOn={setTranslationOn}
         setSidebarOpen={setSidebarOpen}
         setPhotoModeOpen={setPhotoModeOpen}
