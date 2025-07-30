@@ -8,7 +8,6 @@ interface AuthState {
   // 상태
   user: User | null
   token: string | null
-  refreshToken: string | null
   isAuthenticated: boolean
   isLoading: boolean
   error: string | null
@@ -27,25 +26,21 @@ interface AuthState {
 // 토큰 저장 상태 확인 함수
 const checkTokenStorage = (): boolean => {
   const accessToken = localStorage.getItem('accessToken')
-  const refreshToken = localStorage.getItem('refreshToken')
   
   console.log('토큰 저장 상태 확인:')
   console.log('- 액세스 토큰:', accessToken ? '저장됨' : '없음')
-  console.log('- 리프레시 토큰:', refreshToken ? '저장됨' : '없음')
   
-  return !!(accessToken && refreshToken)
+  return !!accessToken
 }
 
 // localStorage에서 토큰 복원 함수
 const restoreTokensFromStorage = (set: any) => {
   const accessToken = localStorage.getItem('accessToken')
-  const refreshToken = localStorage.getItem('refreshToken')
   
-  if (accessToken && refreshToken) {
+  if (accessToken) {
     console.log('localStorage에서 토큰 복원 중...')
     set({
       token: accessToken,
-      refreshToken: refreshToken,
       isAuthenticated: true
     })
     console.log('토큰 복원 완료')
@@ -58,7 +53,6 @@ export const useAuthStore = create<AuthState>()(
       // 초기 상태
       user: null,
       token: null,
-      refreshToken: null,
       isAuthenticated: false,
       isLoading: false,
       error: null,
@@ -108,32 +102,27 @@ export const useAuthStore = create<AuthState>()(
             role: roleFromToken || 'FAN'
           }
           
-          // 상태 업데이트
+          // 상태 업데이트 (refreshToken은 쿠키로 관리되므로 제거)
           set({
             user: updatedUser,
             token: response.result.accessToken,
-            refreshToken: response.result.refreshToken || null,
             isAuthenticated: true,
             isLoading: false,
             error: null
           })
 
-          // localStorage에 토큰 저장
+          // localStorage에 accessToken만 저장 (refreshToken은 쿠키로 관리)
           localStorage.setItem('accessToken', response.result.accessToken)
-          if (response.result.refreshToken) {
-            localStorage.setItem('refreshToken', response.result.refreshToken)
-          }
           
           // 저장 확인
           const savedAccessToken = localStorage.getItem('accessToken')
-          const savedRefreshToken = localStorage.getItem('refreshToken')
           
-          if (!savedAccessToken || !savedRefreshToken) {
-            console.error('토큰 저장 실패')
-            throw new Error('토큰 저장에 실패했습니다.')
+          if (!savedAccessToken) {
+            console.error('액세스 토큰 저장 실패')
+            throw new Error('액세스 토큰 저장에 실패했습니다.')
           }
           
-          console.log('토큰이 성공적으로 저장되었습니다.')
+          console.log('액세스 토큰이 성공적으로 저장되었습니다.')
           
         } catch (error) {
           console.error('로그인 에러:', error)
@@ -152,40 +141,21 @@ export const useAuthStore = create<AuthState>()(
         try {
           const response = await authAPI.signupFan(signupData)
           
-          // 응답 데이터 검증
-          if (!response || !response.isSuccess || !response.result || !response.result.accessToken) {
-            throw new Error('서버에서 올바른 인증 정보를 받지 못했습니다.')
+          // 응답 데이터 검증 - 회원가입 성공 여부만 확인
+          if (!response || !response.isSuccess) {
+            throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
           }
           
-          // 토큰에서 role 정보 추출
-          const roleFromToken = extractRoleFromToken(response.result.accessToken)
-          const uuidFromToken = extractUUIDFromToken(response.result.accessToken)
+          console.log('팬 회원가입 성공:', response)
           
-          // 토큰에서 사용자 정보 생성
-          const userFromToken: BaseUserInfo = {
-            uuid: uuidFromToken || 'unknown',
-            name: signupData.name,
-            email: signupData.email,
-            userType: 'fan',
-            role: roleFromToken || 'FAN',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-          }
-          
+          // 회원가입 성공 후 상태 초기화 (토큰은 로그인에서 받음)
           set({
-            user: userFromToken,
-            token: response.result.accessToken,
-            refreshToken: response.result.refreshToken || null,
-            isAuthenticated: true,
+            user: null,
+            token: null,
+            isAuthenticated: false,
             isLoading: false,
             error: null
           })
-
-          // localStorage에 토큰 저장
-          localStorage.setItem('accessToken', response.result.accessToken)
-          if (response.result.refreshToken) {
-            localStorage.setItem('refreshToken', response.result.refreshToken)
-          }
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : '팬 회원가입에 실패했습니다.'
           set({
@@ -202,40 +172,21 @@ export const useAuthStore = create<AuthState>()(
         try {
           const response = await authAPI.signupManager(signupData)
           
-          // 응답 데이터 검증
-          if (!response || !response.isSuccess || !response.result || !response.result.accessToken) {
-            throw new Error('서버에서 올바른 인증 정보를 받지 못했습니다.')
+          // 응답 데이터 검증 - 회원가입 성공 여부만 확인
+          if (!response || !response.isSuccess) {
+            throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
           }
           
-          // 토큰에서 role 정보 추출
-          const roleFromToken = extractRoleFromToken(response.result.accessToken)
-          const uuidFromToken = extractUUIDFromToken(response.result.accessToken)
+          console.log('매니저 회원가입 성공:', response)
           
-          // 토큰에서 사용자 정보 생성
-          const userFromToken: BaseUserInfo = {
-            uuid: uuidFromToken || 'unknown',
-            name: signupData.name,
-            email: signupData.email,
-            userType: 'manager',
-            role: roleFromToken || 'MANAGER',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-          }
-          
+          // 회원가입 성공 후 상태 초기화 (토큰은 로그인에서 받음)
           set({
-            user: userFromToken,
-            token: response.result.accessToken,
-            refreshToken: response.result.refreshToken || null,
-            isAuthenticated: true,
+            user: null,
+            token: null,
+            isAuthenticated: false,
             isLoading: false,
             error: null
           })
-
-          // localStorage에 토큰 저장
-          localStorage.setItem('accessToken', response.result.accessToken)
-          if (response.result.refreshToken) {
-            localStorage.setItem('refreshToken', response.result.refreshToken)
-          }
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : '매니저 회원가입에 실패했습니다.'
           set({
@@ -259,7 +210,6 @@ export const useAuthStore = create<AuthState>()(
           set({
             user: null,
             token: null,
-            refreshToken: null,
             isAuthenticated: false,
             isLoading: false,
             error: null
@@ -267,7 +217,6 @@ export const useAuthStore = create<AuthState>()(
           
           // localStorage에서 토큰 제거
           localStorage.removeItem('accessToken')
-          localStorage.removeItem('refreshToken')
         }
       },
 
@@ -294,7 +243,6 @@ export const useAuthStore = create<AuthState>()(
       partialize: (state) => ({
         user: state.user,
         token: state.token,
-        refreshToken: state.refreshToken,
         isAuthenticated: state.isAuthenticated
       }),
       // 초기화 시 localStorage에서 토큰 복원
