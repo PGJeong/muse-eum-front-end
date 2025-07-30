@@ -26,7 +26,7 @@ const VALIDATION_RULES = {
 const LoginPage: React.FC = () => {
   const navigate = useNavigate()
   const { login, isLoading, error, clearError } = useAuthStore()
-  const { errors, validateForm, validateSingleField, clearFieldError } = useFormValidation(VALIDATION_RULES)
+  const { errors, validateForm, validateSingleField } = useFormValidation(VALIDATION_RULES)
   
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',

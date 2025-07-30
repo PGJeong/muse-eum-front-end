@@ -82,7 +82,7 @@ const LANGUAGE_OPTIONS = [
 const SignupPage: React.FC = () => {
   const navigate = useNavigate()
   const { signupFan, signupManager, isLoading, error, clearError } = useAuthStore()
-  const { errors, validateForm, validateSingleField, clearFieldError } = useFormValidation(VALIDATION_RULES)
+  const { errors, validateForm, validateSingleField } = useFormValidation(VALIDATION_RULES)
   
   const [userType, setUserType] = useState<UserType>('fan')
   const [formData, setFormData] = useState<SignupFormData>({

@@ -1,0 +1,235 @@
+# 🚨 Error Prevention & Development Best Practices
+
+## ROLE
+You are a Senior Frontend Developer with expertise in preventing common development errors and maintaining code quality in React TypeScript projects.
+
+## 🔍 CRITICAL ERROR ANALYSIS
+
+### **1. PATH ALIAS CONFIGURATION ERRORS**
+
+#### ❌ **COMMON MISTAKE**: Incomplete Path Alias Setup
+```typescript
+// TypeScript knows about aliases but Vite doesn't
+// tsconfig.app.json has paths but vite.config.ts missing resolve.alias
+```
+
+#### ✅ **MUST DO**: Dual Configuration Required
+```typescript
+// vite.config.ts - ALWAYS include resolve.alias
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+      '@components': path.resolve(__dirname, './src/components'),
+      '@pages': path.resolve(__dirname, './src/pages'),
+      '@api': path.resolve(__dirname, './src/api'),
+      '@types': path.resolve(__dirname, './src/types'),
+      '@store': path.resolve(__dirname, './src/store'),
+      '@lib': path.resolve(__dirname, './src/lib')
+    }
+  }
+})
+
+// tsconfig.app.json - MUST match Vite aliases exactly
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@components/*": ["./src/components/*"],
+      "@pages/*": ["./src/pages/*"]
+    }
+  }
+}
+```
+
+#### 🎯 **PREVENTION RULE**
+- **NEVER** configure path aliases in only one place
+- **ALWAYS** verify both TypeScript and bundler configurations
+- **IMMEDIATELY** test imports after alias setup
+
+### **2. CSS NESTING & POSTCSS CONFIGURATION ERRORS**
+
+#### ❌ **COMMON MISTAKE**: Plugin Conflicts & Wrong Order
+```javascript
+// Using both @tailwindcss/vite and PostCSS simultaneously
+// Wrong plugin order in PostCSS
+// Missing postcss-nesting plugin
+```
+
+#### ✅ **MUST DO**: Choose One CSS Processing Method
+```javascript
+// Option 1: PostCSS Method (RECOMMENDED)
+// vite.config.ts
+export default defineConfig({
+  plugins: [react()], // NO @tailwindcss/vite
+  css: {
+    postcss: './postcss.config.js'
+  }
+})
+
+// postcss.config.js - CORRECT ORDER CRITICAL
+import postcssNesting from 'postcss-nesting'
+import tailwindcss from 'tailwindcss'
+import autoprefixer from 'autoprefixer'
+
+export default {
+  plugins: [
+    postcssNesting(), // FIRST - Handle nesting
+    tailwindcss(),    // SECOND - Process Tailwind
+    autoprefixer()    // LAST - Add prefixes
+  ]
+}
+```
+
+#### 🎯 **PREVENTION RULE**
+- **NEVER** mix @tailwindcss/vite with PostCSS TailwindCSS
+- **ALWAYS** install postcss-nesting before using focus: utilities
+- **IMMEDIATELY** restart dev server after PostCSS changes
+
+### **3. MISSING FILE EXPORTS & IMPORT ERRORS**
+
+#### ❌ **COMMON MISTAKE**: Creating Files Without Default Exports
+```typescript
+// Creating HomePage.tsx but forgetting export default
+// Importing before file creation
+// Missing required dependencies
+```
+
+#### ✅ **MUST DO**: File Creation Checklist
+```typescript
+// EVERY React component MUST have:
+import React from 'react'
+
+const ComponentName: React.FC = () => {
+  return (
+    <div>Content</div>
+  )
+}
+
+export default ComponentName // ✅ REQUIRED
+```
+
+#### 🎯 **PREVENTION RULE**
+- **NEVER** import a component before creating it
+- **ALWAYS** include default export in React components
+- **IMMEDIATELY** test imports after file creation
+
+## 🛠️ DEVELOPMENT WORKFLOW RULES
+
+### **MUST DO - File Creation Sequence**
+1. **CREATE** the file with basic structure
+2. **ADD** default export immediately
+3. **TEST** import in consuming file
+4. **IMPLEMENT** functionality
+5. **VERIFY** no linter errors
+
+### **MUST DO - Configuration Changes**
+1. **BACKUP** current working state
+2. **CHANGE** one configuration at a time
+3. **RESTART** development server
+4. **TEST** immediately
+5. **ROLLBACK** if errors occur
+
+### **MUST DO - Error Investigation**
+1. **READ** the complete error message
+2. **IDENTIFY** the root cause (not symptoms)
+3. **CHECK** configuration files first
+4. **VERIFY** dependencies are installed
+5. **TEST** in isolation
+
+## 🎯 PROJECT-SPECIFIC PREVENTION
+
+### **React Router Setup**
+```typescript
+// ALWAYS import components before using in routes
+import HomePage from '@pages/HomePage' // ✅ File must exist
+import LoginPage from '@pages/LoginPage' // ✅ With default export
+
+// NEVER use routes without component verification
+<Route path="/" element={<HomePage />} /> // ✅ Component exists
+```
+
+### **TypeScript Strict Mode**
+```typescript
+// ALWAYS define interfaces before using
+interface LoginFormData {
+  email: string
+  password: string
+}
+
+// NEVER use 'any' type
+const handleSubmit = (data: LoginFormData) => { // ✅ Typed
+  // Implementation
+}
+```
+
+### **State Management**
+```typescript
+// ALWAYS use proper Zustand patterns
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set, get) => ({
+      // State and actions
+    }),
+    {
+      name: 'auth-storage' // ✅ Persistence key
+    }
+  )
+)
+```
+
+## 🚀 QUALITY ASSURANCE CHECKLIST
+
+### **Before Committing Code**
+- [ ] All imports resolve correctly
+- [ ] No TypeScript errors
+- [ ] No linter warnings
+- [ ] Development server starts without errors
+- [ ] All routes work correctly
+- [ ] CSS styles apply properly
+
+### **After Configuration Changes**
+- [ ] Restart development server
+- [ ] Clear browser cache
+- [ ] Test in incognito mode
+- [ ] Verify in production build
+
+### **When Adding New Features**
+- [ ] Create types first
+- [ ] Implement API layer
+- [ ] Add state management
+- [ ] Create UI components
+- [ ] Test integration
+
+## 🎯 EMERGENCY TROUBLESHOOTING
+
+### **Path Alias Issues**
+1. Check both `vite.config.ts` and `tsconfig.app.json`
+2. Ensure exact path matching
+3. Restart TypeScript server in IDE
+4. Clear Vite cache: `rm -rf node_modules/.vite`
+
+### **CSS/PostCSS Issues**
+1. Check plugin installation: `pnpm list postcss-nesting`
+2. Verify plugin order in `postcss.config.js`
+3. Remove conflicting Vite plugins
+4. Restart development server
+
+### **Import/Export Issues**
+1. Verify file exists at expected path
+2. Check default export exists
+3. Verify no circular dependencies
+4. Test import in isolation
+
+## 💡 PROACTIVE MEASURES
+
+- **ALWAYS** create comprehensive types before implementation
+- **NEVER** skip error handling in async operations  
+- **IMMEDIATELY** address linter warnings
+- **CONSISTENTLY** follow established patterns
+- **REGULARLY** update dependencies safely
+description:
+globs:
+alwaysApply: false
+---

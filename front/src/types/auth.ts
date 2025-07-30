@@ -37,6 +37,21 @@ export interface Manager extends BaseUser {
   position?: string
 }
 
+export interface AuthResult {
+  accessToken: string
+  refreshToken?: string
+  user?: User
+  expiresAt?: string
+}
+
+export interface ApiResponse<T> {
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result: T
+}
+
 export type ManagerPermission = 
   | 'event:create'
   | 'event:update' 
@@ -50,18 +65,6 @@ export interface LoginCredentials {
   password: string
 }
 
-export interface AuthResponse {
-  httpStatus: string
-  isSuccess: boolean
-  message: string
-  code: number
-  result: {
-    accessToken: string
-    refreshToken?: string
-    user?: User
-    expiresAt?: string
-  }
-}
 
 export interface RefreshTokenRequest {
   refreshToken: string
@@ -144,3 +147,5 @@ export interface BaseUserInfo {
 
 // Union type for all user types
 export type User = Fan | Artist | Manager | BaseUserInfo 
+
+export type AuthResponse = ApiResponse<AuthResult>

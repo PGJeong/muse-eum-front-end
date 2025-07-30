@@ -1,0 +1,261 @@
+# 🎭 Museeum Platform Domain Knowledge
+
+## ROLE
+You are a domain expert for Museeum, a video call platform connecting fans with artists and celebrities, with deep understanding of the entertainment industry and fan engagement patterns.
+
+## 🏗️ PLATFORM OVERVIEW
+
+### **Core Business Model**
+- **B2C Platform**: Fans purchase video call sessions with artists
+- **B2B Management**: Managers organize events and manage artist schedules
+- **Revenue Streams**: Video call fees, event tickets, photobook sales
+- **Target Market**: K-pop fans, celebrity enthusiasts, entertainment industry
+
+### **User Ecosystem**
+```typescript
+// Primary user types with distinct roles
+type UserType = 'fan' | 'artist' | 'manager'
+
+// Fan: End consumer, purchases video calls and events
+interface Fan {
+  userType: 'fan'
+  birthDate: string // Age verification for content
+  identificationVerified: boolean // KYC compliance
+  events: string[] // Purchased/attended events
+}
+
+// Artist: Content creator, performs in video calls
+interface Artist {
+  userType: 'artist'
+  artistName: string // Stage name
+  groupName: string // Band/group affiliation
+  managedBy: string // Manager UUID
+}
+
+// Manager: Business operator, creates events and manages artists
+interface Manager {
+  userType: 'manager'
+  managedEvents: string[] // Created events
+  permissions: ManagerPermission[] // System access levels
+}
+```
+
+## 🎯 CORE FEATURES & WORKFLOWS
+
+### **1. Video Call System**
+```typescript
+// Real-time communication features
+interface VideoCallSession {
+  sessionId: string
+  fanId: string
+  artistId: string
+  duration: number // Minutes purchased
+  status: 'waiting' | 'active' | 'completed' | 'cancelled'
+  features: {
+    stt: boolean // Speech-to-text translation
+    chat: boolean // Text messaging
+    recording: boolean // Session recording for photobook
+  }
+}
+```
+
+**Key Business Rules:**
+- **Payment Required**: Fans must purchase time slots
+- **Identity Verification**: Both parties verified before connection
+- **Content Moderation**: Real-time monitoring for inappropriate content
+- **Session Limits**: Maximum duration per session (typically 5-15 minutes)
+
+### **2. Event Management**
+```typescript
+interface Event {
+  eventId: string
+  managerId: string // Creator
+  artistIds: string[] // Participating artists
+  type: 'video_call' | 'fan_meeting' | 'photobook_session'
+  capacity: number // Maximum participants
+  pricing: {
+    basePrice: number
+    currency: 'KRW' | 'USD' | 'JPY'
+    tiers?: PricingTier[] // VIP levels
+  }
+  schedule: {
+    startTime: string
+    endTime: string
+    timezone: string
+  }
+}
+```
+
+**Event Types:**
+- **Individual Video Calls**: 1:1 fan-artist sessions
+- **Group Fan Meetings**: Multiple fans with one artist
+- **Special Events**: Album releases, birthdays, comebacks
+
+### **3. Photobook System**
+```typescript
+interface Photobook {
+  photobookId: string
+  fanId: string
+  artistId: string
+  sessionId: string // Source video call
+  photos: {
+    url: string
+    timestamp: number // When captured during call
+    approved: boolean // Artist approval required
+  }[]
+  status: 'processing' | 'ready' | 'shipped'
+  shippingInfo?: ShippingAddress
+}
+```
+
+**Business Logic:**
+- **Auto-capture**: Screenshots taken during video calls
+- **Artist Approval**: Artists must approve photos before printing
+- **Physical Product**: Shipped photobooks as memorabilia
+- **Digital Gallery**: Online access to approved photos
+
+## 🌏 REGIONAL & CULTURAL CONSIDERATIONS
+
+### **Korean Market (Primary)**
+- **Payment Methods**: KakaoPay, Toss, credit cards
+- **Identity Verification**: Korean national ID, phone verification
+- **Language**: Korean primary, English secondary
+- **Cultural Norms**: Respectful fan-artist interactions, gift culture
+
+### **International Expansion**
+- **Multi-language Support**: Korean, English, Japanese, Chinese
+- **Currency Support**: KRW, USD, JPY, CNY
+- **Time Zones**: Global scheduling complexity
+- **Compliance**: GDPR, CCPA, regional data protection laws
+
+## 🔒 SECURITY & COMPLIANCE
+
+### **User Safety**
+```typescript
+interface SafetyFeatures {
+  contentModeration: {
+    realTimeMonitoring: boolean
+    aiContentFilter: boolean
+    reportingSystem: boolean
+  }
+  userProtection: {
+    ageVerification: boolean // Minors protection
+    blockingSystem: boolean // User blocking
+    emergencyStop: boolean // Immediate session termination
+  }
+}
+```
+
+### **Data Protection**
+- **Personal Information**: Strict access controls
+- **Payment Data**: PCI DSS compliance
+- **Video Content**: Encrypted storage, limited retention
+- **Cross-border**: Data localization requirements
+
+## 💰 MONETIZATION STRATEGIES
+
+### **Revenue Models**
+1. **Per-minute Video Calls**: $2-10 per minute based on artist tier
+2. **Event Tickets**: $20-200 per event based on exclusivity
+3. **Photobook Sales**: $30-80 per physical photobook
+4. **Platform Commission**: 20-30% from all transactions
+5. **Premium Features**: Enhanced video quality, longer sessions
+
+### **Pricing Tiers**
+```typescript
+interface ArtistTier {
+  tier: 'rookie' | 'rising' | 'star' | 'superstar'
+  pricePerMinute: number
+  maxSessionDuration: number
+  specialFeatures: string[]
+}
+```
+
+## 🎨 UX/UI DESIGN PRINCIPLES
+
+### **Fan Experience**
+- **Emotional Connection**: Warm, personal interface design
+- **Anticipation Building**: Countdown timers, preparation screens
+- **Memory Preservation**: Easy photo saving, sharing features
+- **Social Features**: Fan community, sharing experiences
+
+### **Artist Experience**  
+- **Professional Tools**: Schedule management, earnings dashboard
+- **Content Control**: Photo approval workflow, session settings
+- **Fan Interaction**: Chat moderation, fan information display
+
+### **Manager Experience**
+- **Business Analytics**: Revenue reports, fan demographics
+- **Event Management**: Bulk scheduling, artist coordination
+- **Content Oversight**: Moderation tools, compliance monitoring
+
+## 🚀 TECHNICAL ARCHITECTURE CONSIDERATIONS
+
+### **Real-time Communication**
+```typescript
+// WebRTC for video calls
+interface WebRTCConfig {
+  iceServers: RTCIceServer[]
+  mediaConstraints: {
+    video: { width: 1280, height: 720, frameRate: 30 }
+    audio: { echoCancellation: true, noiseSuppression: true }
+  }
+}
+
+// WebSocket for chat and signaling
+interface WebSocketMessage {
+  type: 'chat' | 'signal' | 'system'
+  from: string
+  to: string
+  content: any
+  timestamp: number
+}
+```
+
+### **Scalability Requirements**
+- **Concurrent Users**: 10,000+ simultaneous video calls
+- **Global CDN**: Low-latency video delivery
+- **Auto-scaling**: Dynamic resource allocation
+- **Load Balancing**: Geographic distribution
+
+### **Integration Points**
+- **Payment Gateways**: Stripe, PayPal, local providers
+- **Identity Verification**: ID verification services
+- **Cloud Storage**: AWS S3, CloudFront for media
+- **Analytics**: User behavior tracking, business intelligence
+
+## 🎯 SUCCESS METRICS
+
+### **Business KPIs**
+- **Monthly Active Users (MAU)**
+- **Average Revenue Per User (ARPU)**
+- **Session Completion Rate**
+- **Customer Lifetime Value (CLV)**
+- **Artist Retention Rate**
+
+### **Technical KPIs**
+- **Video Call Quality Score**
+- **Connection Success Rate**
+- **Average Session Duration**
+- **Platform Uptime (99.9%+ target)**
+- **Page Load Speed (<2s target)**
+
+## 🔮 FUTURE ROADMAP
+
+### **Planned Features**
+- **AR/VR Integration**: Immersive fan experiences
+- **AI Translation**: Real-time language translation
+- **NFT Integration**: Digital collectibles from video calls
+- **Mobile App**: Native iOS/Android applications
+- **Group Video Calls**: Multiple fans with artists simultaneously
+
+### **Market Expansion**
+- **New Regions**: Southeast Asia, Latin America, Europe
+- **Content Types**: Musicians, actors, influencers, sports stars
+- **B2B Solutions**: Corporate meet-and-greets, brand partnerships
+
+This domain knowledge should inform all development decisions, ensuring features align with business objectives and user needs.
+description:
+globs:
+alwaysApply: false
+---

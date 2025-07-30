@@ -71,7 +71,7 @@ export const authAPI = {
       const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.FAN_SIGNUP, signupData)
       
       // 응답 데이터 검증
-      if (!response.data || !response.data.token || !response.data.refreshToken || !response.data.user) {
+      if (!response.data || !response.data.result || !response.data.result.accessToken || !response.data.result.refreshToken || !response.data.result.user) {
         throw new Error('서버에서 올바른 인증 정보를 받지 못했습니다.')
       }
       
@@ -102,7 +102,7 @@ export const authAPI = {
       const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.MANAGER_SIGNUP, signupData)
       
       // 응답 데이터 검증
-      if (!response.data || !response.data.token || !response.data.refreshToken || !response.data.user) {
+      if (!response.data || !response.data.result || !response.data.result.accessToken || !response.data.result.refreshToken || !response.data.result.user) {
         throw new Error('서버에서 올바른 인증 정보를 받지 못했습니다.')
       }
       
@@ -134,7 +134,7 @@ export const authAPI = {
       })
       
       // 응답 데이터 검증
-      if (!response.data || !response.data.token || !response.data.refreshToken) {
+      if (!response.data || !response.data.result || !response.data.result.accessToken || !response.data.result.refreshToken) {
         throw new Error('토큰 갱신에 실패했습니다.')
       }
       

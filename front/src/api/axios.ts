@@ -51,11 +51,13 @@ apiClient.interceptors.response.use(
           const response = await authAPI.refreshToken(refreshToken)
           
           // 새로운 토큰들을 localStorage에 저장
-          localStorage.setItem('accessToken', response.token)
-          localStorage.setItem('refreshToken', response.refreshToken)
+          localStorage.setItem('accessToken', response.result.accessToken)
+          if (response.result.refreshToken) {
+            localStorage.setItem('refreshToken', response.result.refreshToken)
+          }
           
           // 원래 요청의 Authorization 헤더 업데이트
-          originalRequest.headers.Authorization = `Bearer ${response.token}`
+          originalRequest.headers.Authorization = `Bearer ${response.result.accessToken}`
           
           console.log('토큰 갱신 성공')
           

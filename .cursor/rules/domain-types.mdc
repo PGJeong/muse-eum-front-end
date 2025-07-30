@@ -1,0 +1,447 @@
+# 🏗️ Domain Types & Interfaces Rules
+
+## ROLE
+You are a TypeScript expert ensuring type safety and domain modeling for a video call platform.
+
+## 🎯 CORE DOMAIN TYPES
+
+### ✅ MUST DO - User Type Definitions
+
+```typescript
+// ✅ CORRECT - Comprehensive user type system
+export type UserType = 'fan' | 'artist' | 'manager'
+
+export interface BaseUser {
+  uuid: string
+  name: string
+  email: string
+  userType: UserType
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Fan extends BaseUser {
+  userType: 'fan'
+  birthDate: string
+  identificationVerified: boolean
+  identificationMethod?: 'ID_CARD' | 'FACE_RECOGNITION'
+  events: string[] // Event IDs
+}
+
+export interface Artist extends BaseUser {
+  userType: 'artist'
+  artistName: string
+  groupName: string
+  profileImageUrl?: string
+  bio?: string
+  events: string[] // Event IDs
+}
+
+export interface Manager extends BaseUser {
+  userType: 'manager'
+  managedEvents: string[] // Event IDs
+  permissions: ManagerPermission[]
+}
+
+export type ManagerPermission = 
+  | 'event:create'
+  | 'event:update' 
+  | 'event:delete'
+  | 'artist:manage'
+  | 'fan:manage'
+```
+
+### ✅ MUST DO - Event Type Definitions
+
+```typescript
+// ✅ CORRECT - Event management types
+export type EventStatus = 'UPCOMING' | 'ACTIVE' | 'ENDED' | 'CANCELLED'
+
+export interface Event {
+  eventId: string
+  managerUuid: string
+  name: string
+  description?: string
+  imageUrl: string
+  startAt: string // ISO 8601 format
+  endAt: string // ISO 8601 format
+  status: EventStatus
+  maxParticipants?: number
+  artists: Artist[]
+  fans: Fan[]
+  waitingRoomEnabled: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CreateEventDto {
+  name: string
+  description?: string
+  imageUrl: string
+  startAt: string
+  endAt: string
+  maxParticipants?: number
+  waitingRoomEnabled?: boolean
+}
+
+export interface UpdateEventDto extends Partial<CreateEventDto> {
+  status?: EventStatus
+}
+```
+
+### ✅ MUST DO - Video Call Type Definitions
+
+```typescript
+// ✅ CORRECT - Video call types
+export type RoomStatus = 'WAITING' | 'ACTIVE' | 'ENDED' | 'PAUSED'
+
+export interface VideoRoom {
+  roomId: string
+  eventId: string
+  artistUuid: string
+  artistName: string
+  status: RoomStatus
+  participants: RoomParticipant[]
+  waitingQueue: RoomParticipant[]
+  nextArtistUuid?: string
+  nextArtistName?: string
+  createdAt: string
+  startedAt?: string
+  endedAt?: string
+}
+
+export interface RoomParticipant {
+  uuid: string
+  name: string
+  userType: UserType
+  joinedAt: string
+  leftAt?: string
+  isActive: boolean
+  cameraEnabled: boolean
+  microphoneEnabled: boolean
+}
+
+export interface WaitingRoomInfo {
+  totalWaiting: number
+  totalParticipants: number
+  currentPosition: number
+  estimatedWaitTime: number // in seconds
+  queuePosition: number
+}
+```
+
+### ✅ MUST DO - Chat & Communication Types
+
+```typescript
+// ✅ CORRECT - Chat and communication types
+export type MessageType = 'TEXT' | 'IMAGE' | 'SYSTEM' | 'TRANSLATION'
+
+export interface ChatMessage {
+  messageId: string
+  roomId: string
+  senderUuid: string
+  senderName: string
+  senderType: UserType
+  content: string
+  messageType: MessageType
+  timestamp: string
+  isTranslated?: boolean
+  originalLanguage?: string
+  translatedLanguage?: string
+}
+
+export interface TranslationMessage {
+  originalText: string
+  translatedText: string
+  sourceLanguage: string
+  targetLanguage: string
+  timestamp: string
+  confidence: number
+}
+
+export interface WebSocketMessage<T = any> {
+  type: 'chat' | 'translation' | 'room_update' | 'participant_update'
+  data: T
+  timestamp: string
+}
+```
+
+### ✅ MUST DO - Photobook Type Definitions
+
+```typescript
+// ✅ CORRECT - Photobook types
+export interface PhotoCapture {
+  captureId: string
+  roomId: string
+  artistUuid: string
+  fanUuid: string
+  imageUrl: string
+  thumbnailUrl?: string
+  capturedAt: string
+  metadata?: PhotoMetadata
+}
+
+export interface PhotoMetadata {
+  cameraSettings?: {
+    aperture: string
+    shutterSpeed: string
+    iso: number
+  }
+  location?: {
+    latitude: number
+    longitude: number
+  }
+  tags?: string[]
+}
+
+export interface Photobook {
+  photobookId: string
+  eventId: string
+  title: string
+  description?: string
+  coverImageUrl?: string
+  photos: PhotoCapture[]
+  createdAt: string
+  updatedAt: string
+}
+```
+
+## 🔐 AUTHENTICATION TYPES
+
+### ✅ MUST DO - Auth Type Definitions
+
+```typescript
+// ✅ CORRECT - Authentication types
+export interface LoginCredentials {
+  email: string
+  password: string
+}
+
+export interface AuthResponse {
+  token: string
+  refreshToken: string
+  user: User
+  expiresAt: string
+}
+
+export interface RefreshTokenRequest {
+  refreshToken: string
+}
+
+export interface IdentificationVerification {
+  isVerified: boolean
+  verificationMethod: 'ID_CARD' | 'FACE_RECOGNITION'
+  verifiedAt?: string
+  errorMessage?: string
+  confidence?: number
+}
+
+export interface VerificationData {
+  idCardImage?: File
+  faceImage?: File
+  name: string
+  birthDate: string
+}
+```
+
+## 📊 API RESPONSE TYPES
+
+### ✅ MUST DO - API Response Patterns
+
+```typescript
+// ✅ CORRECT - Standard API response types
+export interface ApiResponse<T = any> {
+  status: 'SUCCESS' | 'ERROR'
+  message: string
+  data: T
+  errors?: Record<string, string[]>
+}
+
+export interface PaginatedResponse<T> {
+  data: T[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+    hasNext: boolean
+    hasPrev: boolean
+  }
+}
+
+export interface ApiError {
+  message: string
+  code: string
+  status: number
+  details?: Record<string, any>
+}
+```
+
+## 🎯 DOMAIN-SPECIFIC ERROR TYPES
+
+### ✅ MUST DO - Error Type Definitions
+
+```typescript
+// ✅ CORRECT - Domain-specific error types
+export class VideoCallError extends Error {
+  constructor(
+    message: string,
+    public code: 'ROOM_FULL' | 'ARTIST_UNAVAILABLE' | 'CONNECTION_FAILED' | 'INVALID_ROOM',
+    public roomId?: string
+  ) {
+    super(message)
+    this.name = 'VideoCallError'
+  }
+}
+
+export class EventError extends Error {
+  constructor(
+    message: string,
+    public code: 'EVENT_NOT_FOUND' | 'INSUFFICIENT_PERMISSIONS' | 'INVALID_DATE' | 'EVENT_FULL',
+    public eventId?: string
+  ) {
+    super(message)
+    this.name = 'EventError'
+  }
+}
+
+export class AuthenticationError extends Error {
+  constructor(
+    message: string,
+    public code: 'INVALID_CREDENTIALS' | 'TOKEN_EXPIRED' | 'INSUFFICIENT_PERMISSIONS' | 'VERIFICATION_FAILED'
+  ) {
+    super(message)
+    this.name = 'AuthenticationError'
+  }
+}
+```
+
+## 🔄 STATE MANAGEMENT TYPES
+
+### ✅ MUST DO - Zustand Store Types
+
+```typescript
+// ✅ CORRECT - Zustand store type definitions
+export interface AuthStore {
+  // State
+  user: User | null
+  token: string | null
+  isAuthenticated: boolean
+  isLoading: boolean
+  
+  // Actions
+  login: (credentials: LoginCredentials) => Promise<void>
+  logout: () => Promise<void>
+  refreshToken: () => Promise<void>
+  updateProfile: (data: Partial<User>) => Promise<void>
+  
+  // Computed
+  hasPermission: (permission: string) => boolean
+  isUserType: (userType: UserType) => boolean
+}
+
+export interface VideoCallStore {
+  // State
+  currentRoom: VideoRoom | null
+  participants: RoomParticipant[]
+  messages: ChatMessage[]
+  isConnected: boolean
+  isMuted: boolean
+  isVideoEnabled: boolean
+  
+  // Actions
+  joinRoom: (roomId: string) => Promise<void>
+  leaveRoom: () => Promise<void>
+  sendMessage: (content: string) => Promise<void>
+  toggleMute: () => void
+  toggleVideo: () => void
+  
+  // Computed
+  isInCall: boolean
+  canSendMessage: boolean
+}
+```
+
+## 🎨 UI COMPONENT TYPES
+
+### ✅ MUST DO - Component Props Types
+
+```typescript
+// ✅ CORRECT - Component prop type definitions
+export interface VideoCallProps {
+  roomId: string
+  onJoin?: () => void
+  onLeave?: () => void
+  onError?: (error: VideoCallError) => void
+}
+
+export interface ChatMessageProps {
+  message: ChatMessage
+  isOwnMessage: boolean
+  showTranslation?: boolean
+  onTranslate?: () => void
+}
+
+export interface EventCardProps {
+  event: Event
+  onJoin?: (eventId: string) => void
+  onView?: (eventId: string) => void
+  userType: UserType
+}
+
+export interface UserProfileProps {
+  user: User
+  showActions?: boolean
+  onEdit?: () => void
+  onDelete?: () => void
+}
+```
+
+### ❌ NEVER DO - Type Safety Violations
+
+1. **NEVER use `any` type** - Always define specific types
+2. **NEVER ignore TypeScript errors** - Fix them immediately
+3. **NEVER use optional properties without proper defaults**
+4. **NEVER forget to handle null/undefined cases**
+
+## 📝 TYPE UTILITIES
+
+### ✅ MUST DO - Type Utility Functions
+
+```typescript
+// ✅ CORRECT - Type utility functions
+export const isArtist = (user: User): user is Artist => {
+  return user.userType === 'artist'
+}
+
+export const isFan = (user: User): user is Fan => {
+  return user.userType === 'fan'
+}
+
+export const isManager = (user: User): user is Manager => {
+  return user.userType === 'manager'
+}
+
+export const hasPermission = (user: User, permission: string): boolean => {
+  if (isManager(user)) {
+    return user.permissions.includes(permission as ManagerPermission)
+  }
+  return false
+}
+
+export const canJoinEvent = (user: User, event: Event): boolean => {
+  if (isFan(user)) {
+    return event.fans.some(fan => fan.uuid === user.uuid)
+  }
+  if (isArtist(user)) {
+    return event.artists.some(artist => artist.uuid === user.uuid)
+  }
+  return false
+}
+```
+
+Remember: **Type safety is crucial for a complex real-time platform**. Always define explicit types and use type guards for runtime safety.
+description:
+globs:
+alwaysApply: false
+---
