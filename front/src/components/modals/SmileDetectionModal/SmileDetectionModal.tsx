@@ -59,8 +59,16 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   }, [currentMember?.id, selectedPhotos])
 
   const handleNextMember = () => {
-    if (currentMemberIndex < members.length - 1) {
-      setCurrentMemberIndex(prev => prev + 1)
+    // 사진을 선택하지 않은 다음 멤버 찾기
+    const nextIncompleteMemberIndex = members.findIndex((member, index) => 
+      index > currentMemberIndex && (selectedPhotos[member.id]?.length || 0) !== 4
+    )
+    
+    if (nextIncompleteMemberIndex !== -1) {
+      setCurrentMemberIndex(nextIncompleteMemberIndex)
+    } else {
+      // 모든 다음 멤버가 완료되었으면 마지막 멤버로 이동
+      setCurrentMemberIndex(members.length - 1)
     }
   }
 
@@ -86,8 +94,15 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     onComplete(selectedPhotos)
   }
 
-  const isLastMember = currentMemberIndex === members.length - 1
   const currentMemberSelectedPhotos = selectedPhotos[currentMember?.id] || []
+  
+  // 모든 멤버가 4장씩 선택했는지 확인
+  const allMembersCompleted = members.every(member => 
+    (selectedPhotos[member.id]?.length || 0) === 4
+  )
+  
+  // 현재 멤버가 마지막 멤버인지 확인
+  const isLastMember = currentMemberIndex === members.length - 1
 
   if (!isOpen || !members || members.length === 0 || !currentMember) return null
 

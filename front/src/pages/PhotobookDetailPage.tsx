@@ -198,22 +198,31 @@ const PhotobookDetailPage: React.FC = () => {
                 {photobookData.members?.map((member) => (
                   <div key={member.id} className="bg-gray-50 rounded-lg p-6">
                     <h3 className="text-xl font-semibold text-gray-900 mb-4">{member.name}</h3>
-                    {member.smileDetectionPhotos && member.smileDetectionPhotos.length > 0 ? (
-                      <div className="bg-white rounded-lg p-6 shadow-lg">
-                        <div className="aspect-[1/1.5] bg-gray-100 rounded-lg overflow-hidden">
-                          <div className="grid grid-cols-1 gap-1 h-full">
-                            {member.smileDetectionPhotos.map((photo, index) => (
-                              <div key={photo.id} className="relative flex-1">
-                                <img
-                                  src={photo.url}
-                                  alt={`웃음탐지 사진 ${index + 1}`}
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
+                                         {member.smileDetectionPhotos && member.smileDetectionPhotos.length > 0 ? (
+                       <div className="bg-white p-6 shadow-lg">
+                         <div className="bg-white p-4 shadow-inner">
+                           <div className="bg-gray-100 overflow-hidden">
+                             <div className="grid grid-cols-1 gap-1 h-full" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
+                               {Array.from({ length: 4 }).map((_, index) => {
+                                 const photo = member.smileDetectionPhotos?.[index]
+                                 return (
+                                   <div key={photo ? photo.id : `empty-${index}`} className="relative">
+                                     {photo ? (
+                                       <img
+                                         src={photo.url}
+                                         alt={`웃음탐지 사진 ${index + 1}`}
+                                         className="w-full h-full object-cover"
+                                       />
+                                     ) : (
+                                       <div className="w-full h-full bg-gray-200" />
+                                     )}
+                                   </div>
+                                 )
+                               })}
+                             </div>
+                           </div>
+                         </div>
+                       </div>
                     ) : (
                       <div className="text-center py-8 text-gray-500">
                         웃음탐지 네컷사진이 없습니다.
@@ -292,27 +301,36 @@ const PhotobookDetailPage: React.FC = () => {
                              {/* 웃음탐지 네컷사진 */}
                <div className="mb-8">
                  <h4 className="text-xl font-semibold text-gray-800 mb-4">웃음탐지 네컷사진</h4>
-                 {member.smileDetectionPhotos && member.smileDetectionPhotos.length > 0 ? (
-                   <div className="bg-white rounded-lg p-6 shadow-lg">
-                     <div className="aspect-[1/1.5] bg-gray-100 rounded-lg overflow-hidden">
-                       <div className="grid grid-cols-1 gap-1 h-full">
-                         {member.smileDetectionPhotos.map((photo, index) => (
-                           <div key={photo.id} className="relative flex-1">
-                             <img
-                               src={photo.url}
-                               alt={`웃음탐지 사진 ${index + 1}`}
-                               className="w-full h-full object-cover"
-                             />
-                           </div>
-                         ))}
-                       </div>
-                     </div>
-                     <div className="mt-4 text-center">
-                       <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
-                         웃음탐지로 선택된 4장의 사진
-                       </span>
-                     </div>
-                   </div>
+                                   {member.smileDetectionPhotos && member.smileDetectionPhotos.length > 0 ? (
+                    <div className="bg-white p-6 shadow-lg">
+                      <div className="bg-white p-4 shadow-inner">
+                        <div className="bg-gray-100 overflow-hidden">
+                          <div className="grid grid-cols-1 gap-1 h-full" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
+                            {Array.from({ length: 4 }).map((_, index) => {
+                              const photo = member.smileDetectionPhotos?.[index]
+                              return (
+                                <div key={photo ? photo.id : `empty-${index}`} className="relative">
+                                  {photo ? (
+                                    <img
+                                      src={photo.url}
+                                      alt={`웃음탐지 사진 ${index + 1}`}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
+                                    <div className="w-full h-full bg-gray-200" />
+                                  )}
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-4 text-center">
+                        <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
+                          웃음탐지로 선택된 4장의 사진
+                        </span>
+                      </div>
+                    </div>
                  ) : (
                    <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
                      <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
