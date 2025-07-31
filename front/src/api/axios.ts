@@ -2,7 +2,7 @@ import axios from 'axios'
 import { authAPI } from './auth'
 
 // API 기본 설정
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.museeum.com'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 const API_VERSION = '/api/v1'
 
 // axios 인스턴스 생성 (기본 설정 포함)
@@ -27,7 +27,7 @@ apiClient.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error)
-  }
+  },
 )
 
 // 에러 처리를 위한 응답 인터셉터
@@ -44,35 +44,35 @@ apiClient.interceptors.response.use(
 
       try {
         console.log('토큰 갱신 시도...')
-        
+
         // 토큰 갱신 API 호출 (refreshToken은 쿠키로 자동 전송됨)
         const response = await authAPI.refreshToken()
-        
+
         // 새로운 accessToken을 localStorage에 저장
         if (response.result?.accessToken) {
           localStorage.setItem('accessToken', response.result.accessToken)
-          
+
           // 원래 요청의 Authorization 헤더 업데이트
           originalRequest.headers.Authorization = `Bearer ${response.result.accessToken}`
-          
+
           console.log('토큰 갱신 성공')
-          
+
           // 원래 요청 재시도
           return apiClient(originalRequest)
         }
       } catch (refreshError) {
         console.error('토큰 갱신 실패:', refreshError)
-        
+
         // 토큰 갱신 실패 시 localStorage에서 토큰 제거
         localStorage.removeItem('accessToken')
-        
+
         // 로그인 페이지로 리다이렉트
         window.location.href = '/login'
       }
     }
 
     return Promise.reject(error)
-  }
+  },
 )
 
 export default apiClient

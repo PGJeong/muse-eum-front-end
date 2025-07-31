@@ -1,4 +1,5 @@
 import React from 'react'
+import { useLocation } from 'react-router-dom' // 추가: 현재 경로 확인을 위한 hook
 
 interface ControlBarProps {
   micOn: boolean
@@ -11,6 +12,7 @@ interface ControlBarProps {
   setSidebarOpen: (value: boolean) => void
   setPhotoModeOpen: (value: boolean) => void
   toggleCamera: () => Promise<void>
+  onReport?: () => void // 추가: 신고 버튼 클릭 핸들러 (선택적)
 }
 
 const ControlBar: React.FC<ControlBarProps> = ({
@@ -24,7 +26,20 @@ const ControlBar: React.FC<ControlBarProps> = ({
   setSidebarOpen,
   setPhotoModeOpen,
   toggleCamera,
+  onReport,
 }) => {
+  const location = useLocation()
+  const isArtistVideoRoom = location.pathname === '/artist-video-room'
+
+  const handleReport = () => {
+    if (onReport) {
+      onReport()
+    } else {
+      // 기본 신고 처리 로직
+      alert('신고 기능이 실행됩니다.')
+    }
+  }
+
   return (
     <div
       style={{
@@ -89,6 +104,7 @@ const ControlBar: React.FC<ControlBarProps> = ({
             cursor: 'pointer',
             fontSize: '11px',
             textAlign: 'center',
+            fontWeight: 'bold',
             minWidth: '70px',
           }}
         >
@@ -108,6 +124,7 @@ const ControlBar: React.FC<ControlBarProps> = ({
             cursor: 'pointer',
             fontSize: '11px',
             textAlign: 'center',
+            fontWeight: 'bold',
             minWidth: '70px',
           }}
         >
@@ -121,6 +138,25 @@ const ControlBar: React.FC<ControlBarProps> = ({
 
       {/* 우측 서비스 */}
       <div style={{ display: 'flex', gap: '10px' }}>
+        {isArtistVideoRoom && (
+          <button
+            onClick={handleReport}
+            style={{
+              border: '1px solid #666',
+              padding: '8px 12px',
+              backgroundColor: '#f44336',
+              color: 'white',
+              cursor: 'pointer',
+              fontSize: '11px',
+              textAlign: 'center',
+              minWidth: '50px',
+              fontWeight: 'bold',
+            }}
+          >
+            신고
+          </button>
+        )}
+
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           style={{
