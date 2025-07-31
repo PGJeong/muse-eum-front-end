@@ -55,7 +55,7 @@ const BASE_VALIDATION_RULES = {
   },
   phone: {
     required: true,
-    pattern: /^010-\d{4}-\d{4}$/
+    pattern: /^010\d{8}$/
   }
 }
 
@@ -337,7 +337,7 @@ const SignupPage: React.FC = () => {
               name="phone"
               type="tel"
               label="휴대폰 번호"
-              placeholder="010-1234-5678"
+              placeholder="'-'없이 작성해 주세요."
               value={formData.phone}
               onChange={handleInputChange}
               required
