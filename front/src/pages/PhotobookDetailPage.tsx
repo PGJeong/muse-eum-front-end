@@ -32,6 +32,8 @@ const PhotobookDetailPage: React.FC = () => {
   const [showFinalResult, setShowFinalResult] = useState(false)
   const [activeSection, setActiveSection] = useState<string>('smile-detection')
   const [loading, setLoading] = useState(true)
+  const [activeTabs, setActiveTabs] = useState<{ [memberId: string]: string }>({})
+  const [photoIndices, setPhotoIndices] = useState<{ [memberId: string]: number }>({})
 
   // 임시 데이터 (실제로는 API에서 가져올 데이터)
   useEffect(() => {
@@ -94,6 +96,13 @@ const PhotobookDetailPage: React.FC = () => {
       setPhotobookData(mockData)
       setLoading(false)
 
+      // 초기 탭 상태 설정
+      const initialTabs: { [memberId: string]: string } = {}
+      mockData.members.forEach(member => {
+        initialTabs[member.id] = 'smile'
+      })
+      setActiveTabs(initialTabs)
+
       // 웃음탐지가 완료되지 않았으면 모달 표시
       if (!mockData.smileDetectionCompleted) {
         setShowSmileDetectionModal(true)
@@ -135,6 +144,34 @@ const PhotobookDetailPage: React.FC = () => {
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' })
     }
+  }
+
+  const setActiveTab = (memberId: string, tab: string) => {
+    setActiveTabs(prev => ({
+      ...prev,
+      [memberId]: tab
+    }))
+  }
+
+  const navigatePhotos = (memberId: string, direction: 'prev' | 'next') => {
+    const member = photobookData?.members.find(m => m.id === memberId)
+    if (!member?.realtimePhotos) return
+
+    const currentIndex = photoIndices[memberId] || 0
+    const totalPhotos = member.realtimePhotos.length
+    const photosPerPage = 6 // 2x3 그리드
+
+    let newIndex: number
+    if (direction === 'prev') {
+      newIndex = Math.max(0, currentIndex - photosPerPage)
+    } else {
+      newIndex = Math.min(totalPhotos - photosPerPage, currentIndex + photosPerPage)
+    }
+
+    setPhotoIndices(prev => ({
+      ...prev,
+      [memberId]: newIndex
+    }))
   }
 
   if (loading) {
@@ -272,126 +309,199 @@ const PhotobookDetailPage: React.FC = () => {
           <p className="text-gray-600">특별한 순간들을 담은 포토북</p>
         </div>
 
-        {/* 멤버 인덱스 */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">멤버별 콘텐츠</h2>
-          <div className="flex flex-wrap gap-4">
-            {photobookData.members?.map((member) => (
-              <button
-                key={member.id}
-                onClick={() => scrollToSection(`member-${member.id}`)}
-                className={`px-6 py-3 rounded-lg font-medium transition-all duration-200 ${
-                  activeSection === `member-${member.id}`
-                    ? 'bg-purple-600 text-white shadow-lg'
-                    : 'bg-white text-gray-700 hover:bg-purple-50 border border-gray-200'
-                }`}
-              >
-                {member.name}
-              </button>
+                {/* 메인 콘텐츠 영역 */}
+        <div className="flex gap-8">
+          {/* 좌측 멤버 인덱스 */}
+          <div className="w-64 flex-shrink-0">
+            <div className="bg-white rounded-lg shadow-lg p-6 sticky top-8">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">멤버별 콘텐츠</h2>
+              <div className="flex flex-col gap-2">
+                {photobookData.members?.map((member) => (
+                  <button
+                    key={member.id}
+                    onClick={() => scrollToSection(`member-${member.id}`)}
+                    className={`text-left p-3 rounded-lg transition-all duration-200 ${
+                      activeSection === `member-${member.id}`
+                        ? 'bg-purple-600 text-white shadow-lg'
+                        : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    <div className="font-medium">{member.name}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 우측 콘텐츠 영역 */}
+          <div className="flex-1">
+            {photobookData.members?.map((member, memberIndex) => (
+              <div key={member.id} id={`member-${member.id}`} className="mb-12">
+                <div className="bg-white rounded-lg shadow-lg p-6">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-6">{member.name}</h3>
+                  
+                  {/* 탭 네비게이션 */}
+                  <div className="flex border-b border-gray-200 mb-6">
+                    <button
+                      onClick={() => setActiveTab(member.id, 'smile')}
+                      className={`px-6 py-3 font-medium transition-colors ${
+                        activeTabs[member.id] === 'smile'
+                          ? 'border-b-2 border-purple-600 text-purple-600'
+                          : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                    >
+                      웃음탐지 네컷사진
+                    </button>
+                    <button
+                      onClick={() => setActiveTab(member.id, 'realtime')}
+                      className={`px-6 py-3 font-medium transition-colors ${
+                        activeTabs[member.id] === 'realtime'
+                          ? 'border-b-2 border-purple-600 text-purple-600'
+                          : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                    >
+                      실시간 기념 사진
+                    </button>
+                    <button
+                      onClick={() => setActiveTab(member.id, 'video')}
+                      className={`px-6 py-3 font-medium transition-colors ${
+                        activeTabs[member.id] === 'video'
+                          ? 'border-b-2 border-purple-600 text-purple-600'
+                          : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                    >
+                      전체 영상 다시보기
+                    </button>
+                  </div>
+
+                  {/* 탭 콘텐츠 */}
+                  <div className="relative">
+                    {/* 웃음탐지 네컷사진 탭 */}
+                    {activeTabs[member.id] === 'smile' && (
+                      <div>
+                        {member.smileDetectionPhotos && member.smileDetectionPhotos.length > 0 ? (
+                          <div className="bg-white p-6 shadow-lg">
+                            <div className="bg-white p-4 shadow-inner">
+                              <div className="bg-gray-100 overflow-hidden">
+                                <div className="grid grid-cols-1 gap-1 h-full" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
+                                  {Array.from({ length: 4 }).map((_, index) => {
+                                    const photo = member.smileDetectionPhotos?.[index]
+                                    return (
+                                      <div key={photo ? photo.id : `empty-${index}`} className="relative">
+                                        {photo ? (
+                                          <img
+                                            src={photo.url}
+                                            alt={`웃음탐지 사진 ${index + 1}`}
+                                            className="w-full h-full object-cover"
+                                          />
+                                        ) : (
+                                          <div className="w-full h-full bg-gray-200" />
+                                        )}
+                                      </div>
+                                    )
+                                  })}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="mt-4 text-center">
+                              <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
+                                웃음탐지로 선택된 4장의 사진
+                              </span>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
+                            <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <p>웃음탐지 네컷사진이 선택되지 않았습니다.</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                                         {/* 실시간 기념 사진 탭 */}
+                     {activeTabs[member.id] === 'realtime' && (
+                       <div>
+                         {member.realtimePhotos && member.realtimePhotos.length > 0 ? (
+                           <div className="relative">
+                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                               {member.realtimePhotos
+                                 .slice(photoIndices[member.id] || 0, (photoIndices[member.id] || 0) + 6)
+                                 .map((photo, photoIndex) => (
+                                   <div key={photo.id} className="aspect-[2/1] rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+                                     <img
+                                       src={photo.url}
+                                       alt="실시간 사진"
+                                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-200"
+                                     />
+                                   </div>
+                                 ))}
+                             </div>
+                             
+                             {/* 네비게이션 버튼 */}
+                             {(photoIndices[member.id] || 0) > 0 && (
+                               <button
+                                 onClick={() => navigatePhotos(member.id, 'prev')}
+                                 className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-opacity-70 transition-all"
+                               >
+                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                 </svg>
+                               </button>
+                             )}
+                             {(photoIndices[member.id] || 0) + 6 < member.realtimePhotos.length && (
+                               <button
+                                 onClick={() => navigatePhotos(member.id, 'next')}
+                                 className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-opacity-70 transition-all"
+                               >
+                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                 </svg>
+                               </button>
+                             )}
+                           </div>
+                        ) : (
+                          <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg">
+                            <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <p>실시간 기념 사진이 없습니다.</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* 전체 영상 다시보기 탭 */}
+                    {activeTabs[member.id] === 'video' && (
+                      <div>
+                        {member.videoUrl ? (
+                          <div className="aspect-video rounded-lg overflow-hidden shadow-md">
+                            <video
+                              src={member.videoUrl}
+                              controls
+                              className="w-full h-full object-cover"
+                              poster="https://picsum.photos/800/450?random=video"
+                            >
+                              브라우저가 비디오를 지원하지 않습니다.
+                            </video>
+                          </div>
+                        ) : (
+                          <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
+                            <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <p>영상이 없습니다.</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         </div>
-
-        {/* 멤버별 콘텐츠 섹션 */}
-        {photobookData.members?.map((member) => (
-          <div key={member.id} id={`member-${member.id}`} className="mb-12">
-            <div className="bg-white rounded-lg shadow-lg p-6">
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">{member.name}</h3>
-              
-                             {/* 웃음탐지 네컷사진 */}
-               <div className="mb-8">
-                 <h4 className="text-xl font-semibold text-gray-800 mb-4">웃음탐지 네컷사진</h4>
-                                   {member.smileDetectionPhotos && member.smileDetectionPhotos.length > 0 ? (
-                    <div className="bg-white p-6 shadow-lg">
-                      <div className="bg-white p-4 shadow-inner">
-                        <div className="bg-gray-100 overflow-hidden">
-                          <div className="grid grid-cols-1 gap-1 h-full" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
-                            {Array.from({ length: 4 }).map((_, index) => {
-                              const photo = member.smileDetectionPhotos?.[index]
-                              return (
-                                <div key={photo ? photo.id : `empty-${index}`} className="relative">
-                                  {photo ? (
-                                    <img
-                                      src={photo.url}
-                                      alt={`웃음탐지 사진 ${index + 1}`}
-                                      className="w-full h-full object-cover"
-                                    />
-                                  ) : (
-                                    <div className="w-full h-full bg-gray-200" />
-                                  )}
-                                </div>
-                              )
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="mt-4 text-center">
-                        <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
-                          웃음탐지로 선택된 4장의 사진
-                        </span>
-                      </div>
-                    </div>
-                 ) : (
-                   <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
-                     <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                     </svg>
-                     <p>웃음탐지 네컷사진이 선택되지 않았습니다.</p>
-                   </div>
-                 )}
-               </div>
-
-                             {/* 실시간 2분할 사진 */}
-               <div className="mb-8">
-                 <h4 className="text-xl font-semibold text-gray-800 mb-4">실시간 2분할 사진</h4>
-                 {member.realtimePhotos && member.realtimePhotos.length > 0 ? (
-                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                     {member.realtimePhotos.map((photo) => (
-                       <div key={photo.id} className="aspect-[2/1] rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow">
-                         <img
-                           src={photo.url}
-                           alt="실시간 사진"
-                           className="w-full h-full object-cover hover:scale-105 transition-transform duration-200"
-                         />
-                       </div>
-                     ))}
-                   </div>
-                 ) : (
-                   <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg">
-                     <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                     </svg>
-                     <p>실시간 2분할 사진이 없습니다.</p>
-                   </div>
-                 )}
-               </div>
-
-               {/* 전체 통화 영상 */}
-               <div>
-                 <h4 className="text-xl font-semibold text-gray-800 mb-4">전체 통화 영상</h4>
-                 {member.videoUrl ? (
-                   <div className="aspect-video rounded-lg overflow-hidden shadow-md">
-                     <video
-                       src={member.videoUrl}
-                       controls
-                       className="w-full h-full object-cover"
-                       poster="https://picsum.photos/800/450?random=video"
-                     >
-                       브라우저가 비디오를 지원하지 않습니다.
-                     </video>
-                   </div>
-                 ) : (
-                   <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
-                     <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                     </svg>
-                     <p>영상이 없습니다.</p>
-                   </div>
-                 )}
-               </div>
-            </div>
-          </div>
-        ))}
       </div>
     </div>
   )
