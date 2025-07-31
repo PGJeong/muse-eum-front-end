@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import SearchBar from '../components/common/SearchBar';
 import EventCard from '../components/events/EventCard';
 import type { Event } from '../types/event';
@@ -124,7 +125,19 @@ const EventListPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8 text-center">모든 이벤트</h1>
+      {/* 헤더 섹션 */}
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl font-bold">모든 이벤트</h1>
+        <Link
+          to="/events/create"
+          className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center text-sm"
+        >
+          <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          생성
+        </Link>
+      </div>
       
       <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-8 gap-4">
         {/* 탭 네비게이션 */}

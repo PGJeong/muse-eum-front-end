@@ -14,4 +14,20 @@ export interface EventListResponse {
 
 export interface EventDetailResponse {
   event: Event;
-} 
+}
+
+export interface EventCreateRequest {
+  name: string;
+  imageUrl: string;
+  startAt: string;
+  endAt: string;
+  breaktime: number;
+  calltime: number;
+  notice: string;
+}
+
+export interface EventCreateResponse {
+  success: boolean;
+  message: string;
+  eventId?: string;
+}

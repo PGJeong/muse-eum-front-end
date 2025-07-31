@@ -9,6 +9,7 @@ import WaitingRoomPage from '@/pages/WaitingRoomPage'
 import VideoRoomPage from './pages/VideoRoomPage'
 import EventListPage from './pages/EventListPage'
 import EventDetailPage from './pages/EventDetailPage'
+import EventCreatePage from './pages/EventCreatePage'
 import './App.css'
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
             <Route path="/waiting-room" element={<WaitingRoomPage />} />
             <Route path="/video-room" element={<VideoRoomPage />} />
             <Route path="/events" element={<EventListPage />} />
+            <Route path="/events/create" element={<EventCreatePage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
           </Routes>
         </main>
