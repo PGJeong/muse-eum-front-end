@@ -7,6 +7,8 @@ import ArchivePage from '@/pages/ArchivePage'
 import PhotobookDetailPage from '@/pages/PhotobookDetailPage'
 import WaitingRoomPage from '@/pages/WaitingRoomPage'
 import VideoRoomPage from './pages/VideoRoomPage'
+import EventListPage from './pages/EventListPage'
+import EventDetailPage from './pages/EventDetailPage'
 import './App.css'
 
 function App() {
@@ -23,6 +25,8 @@ function App() {
             <Route path="/archive/:id" element={<PhotobookDetailPage />} />
             <Route path="/waiting-room" element={<WaitingRoomPage />} />
             <Route path="/video-room" element={<VideoRoomPage />} />
+            <Route path="/events" element={<EventListPage />} />
+            <Route path="/events/:id" element={<EventDetailPage />} />
           </Routes>
         </main>
       </div>
