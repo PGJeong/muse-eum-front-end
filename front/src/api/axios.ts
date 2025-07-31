@@ -9,6 +9,7 @@ const API_VERSION = '/api/v1'
 export const apiClient = axios.create({
   baseURL: `${API_BASE_URL}${API_VERSION}`,
   timeout: 10000,
+  withCredentials: true, // 쿠키 자동 전송을 위해 true로 설정
   headers: {
     'Content-Type': 'application/json',
   },
@@ -42,19 +43,14 @@ apiClient.interceptors.response.use(
       originalRequest._retry = true
 
       try {
-        // localStorage에서 리프레시 토큰 가져오기
-        const refreshToken = localStorage.getItem('refreshToken')
-        if (refreshToken) {
-          console.log('토큰 갱신 시도...')
-          
-          // 토큰 갱신 API 호출
-          const response = await authAPI.refreshToken(refreshToken)
-          
-          // 새로운 토큰들을 localStorage에 저장
+        console.log('토큰 갱신 시도...')
+        
+        // 토큰 갱신 API 호출 (refreshToken은 쿠키로 자동 전송됨)
+        const response = await authAPI.refreshToken()
+        
+        // 새로운 accessToken을 localStorage에 저장
+        if (response.result?.accessToken) {
           localStorage.setItem('accessToken', response.result.accessToken)
-          if (response.result.refreshToken) {
-            localStorage.setItem('refreshToken', response.result.refreshToken)
-          }
           
           // 원래 요청의 Authorization 헤더 업데이트
           originalRequest.headers.Authorization = `Bearer ${response.result.accessToken}`
@@ -69,7 +65,6 @@ apiClient.interceptors.response.use(
         
         // 토큰 갱신 실패 시 localStorage에서 토큰 제거
         localStorage.removeItem('accessToken')
-        localStorage.removeItem('refreshToken')
         
         // 로그인 페이지로 리다이렉트
         window.location.href = '/login'

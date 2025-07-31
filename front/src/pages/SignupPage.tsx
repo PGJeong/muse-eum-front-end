@@ -19,17 +19,18 @@ interface SignupFormData {
   email: string
   password: string
   confirmPassword: string
-  birthDate: string
-  phone: string
   // Fan specific fields
+  birthDate: string
   identificationVerified: boolean
   language: string
   // Manager specific fields
-  companyName: string
-  position: string
+  phone: string
+  groupName: string
+  groupImage: File | undefined
 }
 
-const VALIDATION_RULES = {
+// 기본 유효성 검사 규칙 (공통 필드)
+const BASE_VALIDATION_RULES = {
   name: {
     required: true,
     minLength: 2,
@@ -55,18 +56,24 @@ const VALIDATION_RULES = {
   phone: {
     required: true,
     pattern: /^010-\d{4}-\d{4}$/
-  },
+  }
+}
+
+// FAN 전용 유효성 검사 규칙
+const FAN_VALIDATION_RULES = {
+  ...BASE_VALIDATION_RULES,
   birthDate: {
     required: true
   },
   language: {
     required: true
-  },
-  companyName: {
-    required: true,
-    minLength: 2
-  },
-  position: {
+  }
+}
+
+// MANAGER 전용 유효성 검사 규칙
+const MANAGER_VALIDATION_RULES = {
+  ...BASE_VALIDATION_RULES,
+  groupName: {
     required: true,
     minLength: 2
   }
@@ -82,21 +89,26 @@ const LANGUAGE_OPTIONS = [
 const SignupPage: React.FC = () => {
   const navigate = useNavigate()
   const { signupFan, signupManager, isLoading, error, clearError } = useAuthStore()
-  const { errors, validateForm, validateSingleField } = useFormValidation(VALIDATION_RULES)
   
   const [userType, setUserType] = useState<UserType>('fan')
+  
+  // 사용자 타입에 따른 유효성 검사 규칙 선택
+  const validationRules = userType === 'fan' ? FAN_VALIDATION_RULES : MANAGER_VALIDATION_RULES
+  const { errors, validateForm, validateSingleField } = useFormValidation(validationRules)
   const [formData, setFormData] = useState<SignupFormData>({
     userType: 'fan',
     name: '',
     email: '',
     password: '',
     confirmPassword: '',
+    // Fan specific fields
     birthDate: '',
-    phone: '',
     identificationVerified: false,
     language: 'ko',
-    companyName: '',
-    position: ''
+    // Manager specific fields
+    phone: '',
+    groupName: '',
+    groupImage: undefined
   })
 
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -105,7 +117,7 @@ const SignupPage: React.FC = () => {
 
     const newValue = type === 'checkbox' ? checked : value
     
-    setFormData(prev => ({
+    setFormData((prev: SignupFormData) => ({
       ...prev,
       [name]: newValue
     }))
@@ -121,9 +133,17 @@ const SignupPage: React.FC = () => {
     }
   }, [validateSingleField, error, clearError])
 
+  const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || undefined
+    setFormData((prev: SignupFormData) => ({
+      ...prev,
+      groupImage: file
+    }))
+  }, [])
+
   const handleUserTypeChange = useCallback((type: UserType) => {
     setUserType(type)
-    setFormData(prev => ({
+    setFormData((prev: SignupFormData) => ({
       ...prev,
       userType: type
     }))
@@ -132,9 +152,54 @@ const SignupPage: React.FC = () => {
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
     
-    // 폼 유효성 검사
+    console.log('회원가입 폼 제출 시작:', { userType, formData })
+    
+    // 폼 유효성 검사 - 사용자 타입에 따라 필요한 필드만 검증
     const formDataForValidation = { ...formData } as unknown as Record<string, string>
-    if (!validateForm(formDataForValidation)) {
+    
+    console.log('현재 유효성 검사 규칙:', Object.keys(validationRules))
+    console.log('검증할 폼 데이터:', formDataForValidation)
+    
+    // 사용자 타입별 수동 유효성 검사
+    let isValid = true
+    const newErrors: Record<string, string | null> = {}
+    
+    // 공통 필드 검증
+    const commonFields = ['name', 'email', 'password', 'confirmPassword', 'phone']
+    commonFields.forEach(field => {
+      const error = validateSingleField(field, formDataForValidation[field] || '')
+      if (error) {
+        newErrors[field] = error
+        isValid = false
+      }
+    })
+    
+    // FAN 전용 필드 검증
+    if (userType === 'fan') {
+      const fanFields = ['birthDate', 'language']
+      fanFields.forEach(field => {
+        const error = validateSingleField(field, formDataForValidation[field] || '')
+        if (error) {
+          newErrors[field] = error
+          isValid = false
+        }
+      })
+    }
+    
+    // MANAGER 전용 필드 검증
+    if (userType === 'manager') {
+      const managerFields = ['groupName']
+      managerFields.forEach(field => {
+        const error = validateSingleField(field, formDataForValidation[field] || '')
+        if (error) {
+          newErrors[field] = error
+          isValid = false
+        }
+      })
+    }
+    
+    if (!isValid) {
+      console.log('폼 유효성 검사 실패:', newErrors)
       return
     }
 
@@ -144,7 +209,15 @@ const SignupPage: React.FC = () => {
       return
     }
 
+    // 매니저의 경우 그룹명 필수 체크
+    if (userType === 'manager' && !formData.groupName.trim()) {
+      alert('그룹이름을 입력해주세요.')
+      return
+    }
+
     try {
+      console.log('API 호출 시작:', userType)
+      
       if (userType === 'fan') {
         const fanSignupData: FanSignupRequest = {
           name: formData.name,
@@ -155,6 +228,7 @@ const SignupPage: React.FC = () => {
           identificationVerified: formData.identificationVerified,
           language: formData.language
         }
+        console.log('팬 회원가입 데이터:', fanSignupData)
         await signupFan(fanSignupData)
       } else {
         const managerSignupData: ManagerSignupRequest = {
@@ -162,16 +236,22 @@ const SignupPage: React.FC = () => {
           email: formData.email,
           password: formData.password,
           phone: formData.phone,
-          companyName: formData.companyName,
-          position: formData.position
+          groupName: formData.groupName,
+          groupImage: formData.groupImage
         }
+        console.log('매니저 회원가입 데이터:', managerSignupData)
         await signupManager(managerSignupData)
       }
       
-      alert('회원가입이 완료되었습니다!')
-      navigate('/')
+      console.log('회원가입 성공, 로그인 페이지로 이동')
+      alert('회원가입이 완료되었습니다! 로그인 페이지로 이동합니다.')
+      navigate('/login')
     } catch (signupError) {
-      console.error('Signup error:', signupError)
+      console.error('회원가입 에러:', signupError)
+      // 추가적인 에러 정보 표시 (useAuthStore의 error와 중복되지 않도록)
+      if (signupError instanceof Error) {
+        console.error('에러 메시지:', signupError.message)
+      }
     }
   }, [formData, userType, validateForm, signupFan, signupManager, navigate])
 
@@ -311,30 +391,37 @@ const SignupPage: React.FC = () => {
             {userType === 'manager' && (
               <>
                 <FormField
-                  id="companyName"
-                  name="companyName"
+                  id="groupName"
+                  name="groupName"
                   type="text"
-                  label="회사명"
-                  placeholder="소속 회사명을 입력해주세요"
-                  value={formData.companyName}
+                  label="그룹이름"
+                  placeholder="관리할 그룹명을 입력해주세요"
+                  value={formData.groupName}
                   onChange={handleInputChange}
                   required
                   disabled={isLoading}
-                  error={errors.companyName || undefined}
+                  error={errors.groupName || undefined}
                 />
 
-                <FormField
-                  id="position"
-                  name="position"
-                  type="text"
-                  label="직책"
-                  placeholder="담당 직책을 입력해주세요"
-                  value={formData.position}
-                  onChange={handleInputChange}
-                  required
-                  disabled={isLoading}
-                  error={errors.position || undefined}
-                />
+                <div className="space-y-2">
+                  <label htmlFor="groupImage" className="block text-sm font-medium text-gray-700">
+                    그룹 이미지 (선택사항)
+                  </label>
+                  <input
+                    type="file"
+                    id="groupImage"
+                    name="groupImage"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    disabled={isLoading}
+                    className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 disabled:opacity-50"
+                  />
+                  {formData.groupImage && (
+                    <p className="text-sm text-gray-600">
+                      선택된 파일: {formData.groupImage.name}
+                    </p>
+                  )}
+                </div>
               </>
             )}
           </div>

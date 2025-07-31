@@ -102,8 +102,8 @@ export interface ManagerSignupRequest {
   email: string
   password: string
   phone: string
-  companyName: string // Required for business verification
-  position: string // Required for role verification
+  groupName: string // Required for group identification
+  groupImage?: File // Optional group image file
 }
 
 // Legacy type for backward compatibility (if needed)

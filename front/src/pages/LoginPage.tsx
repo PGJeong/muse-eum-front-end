@@ -113,15 +113,8 @@ const LoginPage: React.FC = () => {
 
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <input
-                  id="remember-me"
-                  name="remember-me"
-                  type="checkbox"
-                  className="h-5 w-5 text-purple-600 focus:ring-purple-500 border-gray-300 rounded"
-                  disabled={isLoading}
-                />
                 <label htmlFor="remember-me" className="ml-3 block text-lg text-gray-700">
-                  로그인 상태 유지
+                  비밀번호를 잊으셨나요?
                 </label>
               </div>
 
@@ -149,25 +142,6 @@ const LoginPage: React.FC = () => {
                 회원가입하기
               </Link>
             </p>
-          </div>
-
-          {/* 사용자 타입 정보 */}
-          <div className="bg-blue-50/80 backdrop-blur-sm border border-blue-200/50 rounded-2xl p-6">
-            <h3 className="text-lg font-semibold text-blue-800 mb-4">로그인 가능한 계정 유형</h3>
-            <div className="space-y-3 text-base text-blue-700">
-              <div className="flex items-center">
-                <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
-                <span>팬 계정 - 아티스트와 영상통화를 즐기세요</span>
-              </div>
-              <div className="flex items-center">
-                <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
-                <span>매니저 계정 - 이벤트를 관리하세요</span>
-              </div>
-              <div className="flex items-center">
-                <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
-                <span>아티스트 계정 - 매니저가 발급한 계정으로 로그인하세요</span>
-              </div>
-            </div>
           </div>
         </form>
       </div>

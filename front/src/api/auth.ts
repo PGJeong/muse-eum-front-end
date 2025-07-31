@@ -67,12 +67,15 @@ export const authAPI = {
    * 개인정보 + 본인인증 필수
    */
   async signupFan(signupData: FanSignupRequest): Promise<AuthResponse> {
+    console.log('팬 회원가입 요청:', signupData)
+    
     try {
       const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.FAN_SIGNUP, signupData)
+      console.log('팬 회원가입 응답:', response.data)
       
-      // 응답 데이터 검증
-      if (!response.data || !response.data.result || !response.data.result.accessToken || !response.data.result.refreshToken || !response.data.result.user) {
-        throw new Error('서버에서 올바른 인증 정보를 받지 못했습니다.')
+      // 응답 데이터 검증 - 회원가입 성공 여부만 확인
+      if (!response.data || !response.data.isSuccess) {
+        throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
       }
       
       return response.data
@@ -84,6 +87,8 @@ export const authAPI = {
           throw new Error('이미 존재하는 이메일입니다.')
         } else if (error.response?.status === 400) {
           throw new Error('입력 정보가 올바르지 않습니다.')
+        } else if (error.response?.status === 422) {
+          throw new Error('본인인증이 완료되지 않았습니다.')
         } else {
           throw new Error(error.response?.data?.message || '회원가입에 실패했습니다.')
         }
@@ -98,12 +103,42 @@ export const authAPI = {
    * 기업정보 + 권한 설정
    */
   async signupManager(signupData: ManagerSignupRequest): Promise<AuthResponse> {
+    console.log('매니저 회원가입 요청:', signupData)
+    
     try {
-      const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.MANAGER_SIGNUP, signupData)
+      // 파일 업로드가 있는 경우 FormData 사용
+      let requestData: FormData | ManagerSignupRequest
+      let headers: Record<string, string> = {}
       
-      // 응답 데이터 검증
-      if (!response.data || !response.data.result || !response.data.result.accessToken || !response.data.result.refreshToken || !response.data.result.user) {
-        throw new Error('서버에서 올바른 인증 정보를 받지 못했습니다.')
+      if (signupData.groupImage) {
+        requestData = new FormData()
+        requestData.append('name', signupData.name)
+        requestData.append('email', signupData.email)
+        requestData.append('password', signupData.password)
+        requestData.append('phone', signupData.phone)
+        requestData.append('groupName', signupData.groupName)
+        requestData.append('groupImage', signupData.groupImage)
+        headers['Content-Type'] = 'multipart/form-data'
+      } else {
+        requestData = {
+          name: signupData.name,
+          email: signupData.email,
+          password: signupData.password,
+          phone: signupData.phone,
+          groupName: signupData.groupName
+        }
+      }
+      
+      const response = await apiClient.post<AuthResponse>(
+        AUTH_ENDPOINTS.MANAGER_SIGNUP, 
+        requestData,
+        { headers }
+      )
+      console.log('매니저 회원가입 응답:', response.data)
+      
+      // 응답 데이터 검증 - 회원가입 성공 여부만 확인
+      if (!response.data || !response.data.isSuccess) {
+        throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
       }
       
       return response.data
@@ -115,6 +150,10 @@ export const authAPI = {
           throw new Error('이미 존재하는 이메일입니다.')
         } else if (error.response?.status === 400) {
           throw new Error('입력 정보가 올바르지 않습니다.')
+        } else if (error.response?.status === 413) {
+          throw new Error('업로드 파일이 너무 큽니다.')
+        } else if (error.response?.status === 415) {
+          throw new Error('지원하지 않는 파일 형식입니다.')
         } else {
           throw new Error(error.response?.data?.message || '회원가입에 실패했습니다.')
         }
@@ -127,14 +166,12 @@ export const authAPI = {
   /**
    * 토큰 갱신 API
    */
-  async refreshToken(refreshToken: string): Promise<AuthResponse> {
+  async refreshToken(): Promise<AuthResponse> {
     try {
-      const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.REFRESH, {
-        refreshToken
-      })
+      const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.REFRESH)
       
-      // 응답 데이터 검증
-      if (!response.data || !response.data.result || !response.data.result.accessToken || !response.data.result.refreshToken) {
+      // 응답 데이터 검증 (refreshToken은 쿠키로 관리되므로 accessToken만 확인)
+      if (!response.data || !response.data.result || !response.data.result.accessToken) {
         throw new Error('토큰 갱신에 실패했습니다.')
       }
       
@@ -178,10 +215,15 @@ export const authAPI = {
    */
   async logout(): Promise<void> {
     try {
-      await apiClient.post(AUTH_ENDPOINTS.LOGOUT)
+      await apiClient.post(AUTH_ENDPOINTS.LOGOUT, {}, {
+        validateStatus: (status) => {
+          return status === 200 || status === 401 || status === 400
+        }
+      })
     } catch (error) {
+      // 401, 400 에러는 이미 세션이 만료되었거나 인증되지 않은 상태이므로 무시
       console.error('로그아웃 API 에러:', error)
-      // 로그아웃은 실패해도 클라이언트에서 토큰을 제거하므로 에러를 던지지 않음
+      // 다른 에러의 경우에도 클라이언트에서 토큰을 제거하므로 에러를 던지지 않음
     }
   },
 
