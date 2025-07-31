@@ -2,7 +2,7 @@ import axios from 'axios'
 import { authAPI } from './auth'
 
 // API 기본 설정
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://i13e204.p.ssafy.io'
+const API_BASE_URL = 'https://i13e204.p.ssafy.io'
 const API_VERSION = '/api/v1'
 
 // axios 인스턴스 생성 (기본 설정 포함)
