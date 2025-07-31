@@ -215,10 +215,15 @@ export const authAPI = {
    */
   async logout(): Promise<void> {
     try {
-      await apiClient.post(AUTH_ENDPOINTS.LOGOUT)
+      await apiClient.post(AUTH_ENDPOINTS.LOGOUT, {}, {
+        validateStatus: (status) => {
+          return status === 200 || status === 401 || status === 400
+        }
+      })
     } catch (error) {
+      // 401, 400 에러는 이미 세션이 만료되었거나 인증되지 않은 상태이므로 무시
       console.error('로그아웃 API 에러:', error)
-      // 로그아웃은 실패해도 클라이언트에서 토큰을 제거하므로 에러를 던지지 않음
+      // 다른 에러의 경우에도 클라이언트에서 토큰을 제거하므로 에러를 던지지 않음
     }
   },
 
