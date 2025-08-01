@@ -13,10 +13,6 @@ interface EventCreateForm {
   notice: string;
 }
 
-interface FormDataWithFiles extends FormData {
-  append(name: string, value: string | File): void;
-}
-
 const EventCreatePage = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState<EventCreateForm>({
@@ -95,14 +91,10 @@ const EventCreatePage = () => {
   };
 
   const validateForm = (): boolean => {
-    const newErrors: Partial<EventCreateForm> = {};
+    const newErrors: Record<string, string> = {};
 
     if (!formData.name.trim()) {
       newErrors.name = '이벤트 이름을 입력해주세요.';
-    }
-
-    if (!imageFile) {
-      newErrors.imageUrl = '이벤트 이미지를 업로드해주세요.';
     }
 
     if (!formData.startAt) {
@@ -130,7 +122,7 @@ const EventCreatePage = () => {
       return false;
     }
 
-    setErrors(newErrors);
+    setErrors(newErrors as Partial<EventCreateForm>);
     return Object.keys(newErrors).length === 0;
   };
 
@@ -147,21 +139,21 @@ const EventCreatePage = () => {
       const formDataToSend = new FormData();
       
       // 이벤트 정보 추가
-      (formDataToSend as any).append('name', formData.name);
-      (formDataToSend as any).append('startAt', formData.startAt);
-      (formDataToSend as any).append('endAt', formData.endAt);
-      (formDataToSend as any).append('breaktime', formData.breaktime.toString());
-      (formDataToSend as any).append('calltime', formData.calltime.toString());
-      (formDataToSend as any).append('notice', formData.notice);
+      formDataToSend.append('name', formData.name);
+      formDataToSend.append('startAt', formData.startAt);
+      formDataToSend.append('endAt', formData.endAt);
+      formDataToSend.append('breaktime', formData.breaktime.toString());
+      formDataToSend.append('calltime', formData.calltime.toString());
+      formDataToSend.append('notice', formData.notice);
 
       // 이미지 파일 추가
       if (imageFile) {
-        (formDataToSend as any).append('imageFile', imageFile);
+        formDataToSend.append('imageFile', imageFile);
       }
 
       // 엑셀 파일 추가
       if (excelFile) {
-        (formDataToSend as any).append('fanList', excelFile);
+        formDataToSend.append('fanList', excelFile);
       }
 
       // 실제 API 호출
@@ -301,7 +293,7 @@ const EventCreatePage = () => {
                     type="number"
                     id="calltime"
                     name="calltime"
-                    value={formData.calltime || ''}
+                    value={formData.calltime.toString()}
                     onChange={handleNumberChange}
                     min="1"
                     className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
@@ -322,7 +314,7 @@ const EventCreatePage = () => {
                     type="number"
                     id="breaktime"
                     name="breaktime"
-                    value={formData.breaktime || ''}
+                    value={formData.breaktime.toString()}
                     onChange={handleNumberChange}
                     min="0"
                     className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${

@@ -73,7 +73,7 @@ const MOCK_EVENTS: Event[] = [
 ];
 
 const EventListPage = () => {
-  const [events, setEvents] = useState<Event[]>(MOCK_EVENTS);
+  const [events] = useState<Event[]>(MOCK_EVENTS);
   const [filteredEvents, setFilteredEvents] = useState<Event[]>(MOCK_EVENTS);
   const [activeTab, setActiveTab] = useState<'ALL' | 'ONAIR' | 'UPCOMING' | 'COMPLETED'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
