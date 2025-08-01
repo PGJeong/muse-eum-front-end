@@ -64,7 +64,6 @@ export const useAuthStore = create<AuthState>()(
         try {
           // 백엔드 API 호출
           const response = await authAPI.login(credentials)
-          console.log('로그인 응답:', response)
           
           // 응답 데이터 검증
           if (!response || !response.isSuccess || !response.result || !response.result.accessToken) {

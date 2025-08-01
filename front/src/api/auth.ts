@@ -29,8 +29,6 @@ export const authAPI = {
    * 팬, 매니저, 아티스트 계정 모두 지원
    */
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
-    console.log('로그인 요청:', credentials)
-    console.log('API 기본 URL:', apiClient.defaults.baseURL)
     
     try {
       const response = await apiClient.post<AuthResponse>(AUTH_ENDPOINTS.LOGIN, credentials)
