@@ -5,6 +5,7 @@ import LoginPage from '@/pages/LoginPage'
 import SignupPage from '@/pages/SignupPage'
 import ArchivePage from '@/pages/ArchivePage'
 import PhotobookDetailPage from '@/pages/PhotobookDetailPage'
+import ScriptPage from '@/pages/ScriptPage'
 import WaitingRoomPage from '@/pages/WaitingRoomPage'
 import VideoRoomPage from './pages/VideoRoomPage'
 import EventListPage from './pages/EventListPage'
@@ -24,6 +25,7 @@ function App() {
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/archive" element={<ArchivePage />} />
             <Route path="/archive/:id" element={<PhotobookDetailPage />} />
+            <Route path="/script/:id" element={<ScriptPage />} />
             <Route path="/waiting-room" element={<WaitingRoomPage />} />
             <Route path="/video-room" element={<VideoRoomPage />} />
             <Route path="/events" element={<EventListPage />} />
