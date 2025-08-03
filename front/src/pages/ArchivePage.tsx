@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { eventAPI } from '../api/event'
 import type { Photobook, PhotobookSearchParams } from '../types/photobook'
 
 const ArchivePage: React.FC = () => {
@@ -9,80 +10,31 @@ const ArchivePage: React.FC = () => {
     eventName: ''
   })
   const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  // 임시 데이터 (백엔드 연동 전)
+  // 실제 API 호출로 아카이브 목록 가져오기
   useEffect(() => {
-    // 실제로는 API 호출로 대체될 예정
-    const mockPhotobooks: Photobook[] = [
-      {
-        id: '1',
-        title: 'NewJeans 1st EP "New Jeans"',
-        artist: 'NewJeans',
-        coverImage: 'https://via.placeholder.com/300x400/6366f1/ffffff?text=NewJeans',
-        releaseDate: '2022-08-01',
-        eventName: 'NewJeans 데뷔 쇼케이스'
-      },
-      {
-        id: '2',
-        title: 'NewJeans 2nd EP "Get Up"',
-        artist: 'NewJeans',
-        coverImage: 'https://via.placeholder.com/300x400/ec4899/ffffff?text=Get+Up',
-        releaseDate: '2023-07-21',
-        eventName: 'NewJeans 컴백 쇼케이스'
-      },
-      {
-        id: '3',
-        title: 'NewJeans 3rd EP "Get Up"',
-        artist: 'NewJeans',
-        coverImage: 'https://via.placeholder.com/300x400/8b5cf6/ffffff?text=Get+Up+3',
-        releaseDate: '2024-01-19',
-        eventName: 'NewJeans 월드투어'
-      },
-      {
-        id: '4',
-        title: 'IVE 1st EP "I\'ve IVE"',
-        artist: 'IVE',
-        coverImage: 'https://via.placeholder.com/300x400/f59e0b/ffffff?text=IVE',
-        releaseDate: '2023-04-10',
-        eventName: 'IVE 컴백 쇼케이스'
-      },
-      {
-        id: '5',
-        title: 'IVE 2nd EP "I\'ve MINE"',
-        artist: 'IVE',
-        coverImage: 'https://via.placeholder.com/300x400/10b981/ffffff?text=MINE',
-        releaseDate: '2023-10-13',
-        eventName: 'IVE 월드투어'
-      },
-      {
-        id: '6',
-        title: 'LE SSERAFIM 1st EP "FEARLESS"',
-        artist: 'LE SSERAFIM',
-        coverImage: 'https://via.placeholder.com/300x400/ef4444/ffffff?text=FEARLESS',
-        releaseDate: '2022-05-02',
-        eventName: 'LE SSERAFIM 데뷔 쇼케이스'
-      },
-      {
-        id: '7',
-        title: 'LE SSERAFIM 2nd EP "ANTIFRAGILE"',
-        artist: 'LE SSERAFIM',
-        coverImage: 'https://via.placeholder.com/300x400/06b6d4/ffffff?text=ANTIFRAGILE',
-        releaseDate: '2022-10-17',
-        eventName: 'LE SSERAFIM 컴백 쇼케이스'
-      },
-      {
-        id: '8',
-        title: 'LE SSERAFIM 3rd EP "UNFORGIVEN"',
-        artist: 'LE SSERAFIM',
-        coverImage: 'https://via.placeholder.com/300x400/a855f7/ffffff?text=UNFORGIVEN',
-        releaseDate: '2023-05-01',
-        eventName: 'LE SSERAFIM 월드투어'
+    const fetchArchives = async () => {
+      try {
+        setIsLoading(true)
+        setError(null)
+        const response = await eventAPI.getMyArchives()
+        
+        if (response.success) {
+          setPhotobooks(response.data)
+          setFilteredPhotobooks(response.data)
+        } else {
+          setError('아카이브를 불러오는데 실패했습니다.')
+        }
+      } catch (err) {
+        console.error('아카이브 로딩 에러:', err)
+        setError('아카이브를 불러오는데 실패했습니다.')
+      } finally {
+        setIsLoading(false)
       }
-    ]
+    }
 
-    setPhotobooks(mockPhotobooks)
-    setFilteredPhotobooks(mockPhotobooks)
-    setIsLoading(false)
+    fetchArchives()
   }, [])
 
   // 검색 필터링
@@ -115,6 +67,28 @@ const ArchivePage: React.FC = () => {
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">아카이브를 불러오는 중...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-red-500 mb-4">
+            <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">오류가 발생했습니다</h3>
+          <p className="text-gray-500 mb-4">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-300"
+          >
+            다시 시도
+          </button>
         </div>
       </div>
     )
