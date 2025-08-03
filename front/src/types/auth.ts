@@ -75,15 +75,27 @@ export interface EmailVerificationRequest {
   email: string
 }
 
-export interface EmailVerificationResponse {
-  success: boolean
-  message: string
-  verificationCode?: string
-}
-
-export interface VerifyEmailCodeRequest {
+export interface EmailVerificationCodeRequest {
   email: string
   code: string
+}
+
+export interface EmailVerificationResponse {
+  isSuccess: boolean
+  message?: string
+  result?: {
+    verified: boolean
+    email?: string
+  }
+}
+
+export interface EmailVerificationState {
+  isVerified: boolean
+  isSending: boolean
+  isChecking: boolean
+  error: string | null
+  successMessage: string | null
+  remainingTime: number | null
 }
 
 // Separate signup request types for better type safety and API clarity

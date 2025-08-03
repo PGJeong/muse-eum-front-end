@@ -9,6 +9,7 @@ import CheckboxField from '@/components/forms/CheckboxField'
 import ErrorMessage from '@/components/forms/ErrorMessage'
 import SubmitButton from '@/components/forms/SubmitButton'
 import UserTypeSelector from '@/components/forms/UserTypeSelector'
+import EmailVerification from '@/components/forms/EmailVerification'
 import Logo from '@/components/common/Logo'
 
 type UserType = 'fan' | 'manager'
@@ -91,6 +92,7 @@ const SignupPage: React.FC = () => {
   const { signupFan, signupManager, isLoading, error, clearError } = useAuthStore()
   
   const [userType, setUserType] = useState<UserType>('fan')
+  const [isEmailVerified, setIsEmailVerified] = useState(false)
   
   // 사용자 타입에 따른 유효성 검사 규칙 선택
   const validationRules = userType === 'fan' ? FAN_VALIDATION_RULES : MANAGER_VALIDATION_RULES
@@ -131,6 +133,11 @@ const SignupPage: React.FC = () => {
     if (error) {
       clearError()
     }
+
+    // 이메일이 변경되면 인증 상태 초기화
+    if (name === 'email') {
+      setIsEmailVerified(false)
+    }
   }, [validateSingleField, error, clearError])
 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -149,10 +156,20 @@ const SignupPage: React.FC = () => {
     }))
   }, [])
 
+  const handleEmailVerificationComplete = useCallback((verified: boolean) => {
+    setIsEmailVerified(verified)
+  }, [])
+
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
     
-    console.log('회원가입 폼 제출 시작:', { userType, formData })
+    console.log('회원가입 폼 제출 시작:', { userType, formData, isEmailVerified })
+    
+    // 이메일 인증 확인
+    if (!isEmailVerified) {
+      console.error('이메일 인증이 완료되지 않았습니다.')
+      return
+    }
     
     // 폼 유효성 검사 - 사용자 타입에 따라 필요한 필드만 검증
     const formDataForValidation = { ...formData } as unknown as Record<string, string>
@@ -199,36 +216,21 @@ const SignupPage: React.FC = () => {
     }
     
     if (!isValid) {
-      console.log('폼 유효성 검사 실패:', newErrors)
-      return
-    }
-
-    // 사용자 타입별 추가 검증
-    if (userType === 'fan' && !formData.identificationVerified) {
-      alert('본인인증을 완료해주세요.')
-      return
-    }
-
-    // 매니저의 경우 그룹명 필수 체크
-    if (userType === 'manager' && !formData.groupName.trim()) {
-      alert('그룹이름을 입력해주세요.')
+      console.error('폼 유효성 검사 실패:', newErrors)
       return
     }
 
     try {
-      console.log('API 호출 시작:', userType)
-      
       if (userType === 'fan') {
         const fanSignupData: FanSignupRequest = {
           name: formData.name,
           email: formData.email,
           password: formData.password,
-          phone: formData.phone,
           birthDate: formData.birthDate,
-          identificationVerified: formData.identificationVerified,
-          language: formData.language
+          language: formData.language,
+          identificationVerified: formData.identificationVerified
         }
-        console.log('팬 회원가입 데이터:', fanSignupData)
+        
         await signupFan(fanSignupData)
       } else {
         const managerSignupData: ManagerSignupRequest = {
@@ -239,211 +241,195 @@ const SignupPage: React.FC = () => {
           groupName: formData.groupName,
           groupImage: formData.groupImage
         }
-        console.log('매니저 회원가입 데이터:', managerSignupData)
+        
         await signupManager(managerSignupData)
       }
       
-      console.log('회원가입 성공, 로그인 페이지로 이동')
-      alert('회원가입이 완료되었습니다! 로그인 페이지로 이동합니다.')
-      navigate('/login')
-    } catch (signupError) {
-      console.error('회원가입 에러:', signupError)
-      // 추가적인 에러 정보 표시 (useAuthStore의 error와 중복되지 않도록)
-      if (signupError instanceof Error) {
-        console.error('에러 메시지:', signupError.message)
-      }
+      // 회원가입 성공 시 로그인 페이지로 이동
+      navigate('/login', { 
+        state: { 
+          message: '회원가입이 완료되었습니다. 로그인해주세요.' 
+        } 
+      })
+    } catch (error) {
+      console.error('회원가입 에러:', error)
     }
-  }, [formData, userType, validateForm, signupFan, signupManager, navigate])
+  }, [userType, formData, isEmailVerified, validateSingleField, signupFan, signupManager, navigate])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-red-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
-        <div className="text-center">
-          <div className="mx-auto h-16 w-16">
-            <Logo />
-          </div>
-          <h2 className="mt-6 text-center text-4xl font-extrabold text-gray-900">
-            회원가입
-          </h2>
-          <p className="mt-2 text-center text-lg text-gray-600">
-            Museeum과 함께 특별한 경험을 시작하세요
-          </p>
+        {/* Logo */}
+        <div className="flex justify-center">
+          <Logo />
         </div>
 
-        <UserTypeSelector
-          selectedType={userType}
-          onTypeChange={handleUserTypeChange}
-          disabled={isLoading}
-        />
+        {/* 회원가입 폼 */}
+        <div className="bg-white rounded-xl shadow-2xl p-8">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">회원가입</h2>
+            <p className="text-gray-600">계정을 생성하고 서비스를 이용해보세요</p>
+          </div>
 
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-gray-200/50 p-8 space-y-6">
-            <ErrorMessage message={error} />
-            
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* 사용자 타입 선택 */}
+            <UserTypeSelector
+              selectedType={userType}
+              onTypeChange={handleUserTypeChange}
+            />
+
+            {/* 이름 */}
             <FormField
-              id="name"
+              label="이름"
               name="name"
               type="text"
-              label="이름"
-              placeholder="실명을 입력해주세요"
               value={formData.name}
               onChange={handleInputChange}
-              required
-              disabled={isLoading}
-              error={errors.name || undefined}
+              placeholder="이름을 입력하세요"
+              error={errors.name}
             />
 
-            <FormField
-              id="email"
-              name="email"
-              type="email"
-              label="이메일"
-              placeholder="example@email.com"
-              value={formData.email}
-              onChange={handleInputChange}
-              required
-              disabled={isLoading}
-              error={errors.email || undefined}
-            />
+            {/* 이메일 */}
+            <div className="space-y-3">
+              <FormField
+                label="이메일"
+                name="email"
+                type="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                placeholder="이메일을 입력하세요"
+                error={errors.email}
+              />
+              
+              {/* 이메일 인증 */}
+              {formData.email && !errors.email && (
+                <EmailVerification
+                  email={formData.email}
+                  onVerificationComplete={handleEmailVerificationComplete}
+                  disabled={!formData.email || !!errors.email}
+                />
+              )}
+            </div>
 
+            {/* 비밀번호 */}
             <FormField
-              id="password"
+              label="비밀번호"
               name="password"
               type="password"
-              label="비밀번호"
-              placeholder="8자 이상 입력해주세요"
               value={formData.password}
               onChange={handleInputChange}
-              required
-              disabled={isLoading}
-              error={errors.password || undefined}
+              placeholder="비밀번호를 입력하세요"
+              error={errors.password}
             />
 
+            {/* 비밀번호 확인 */}
             <FormField
-              id="confirmPassword"
+              label="비밀번호 확인"
               name="confirmPassword"
               type="password"
-              label="비밀번호 확인"
-              placeholder="비밀번호를 다시 입력해주세요"
               value={formData.confirmPassword}
               onChange={handleInputChange}
-              required
-              disabled={isLoading}
-              error={errors.confirmPassword || undefined}
+              placeholder="비밀번호를 다시 입력하세요"
+              error={errors.confirmPassword}
             />
 
-            <FormField
-              id="phone"
-              name="phone"
-              type="tel"
-              label="휴대폰 번호"
-              placeholder="'-'없이 작성해 주세요."
-              value={formData.phone}
-              onChange={handleInputChange}
-              required
-              disabled={isLoading}
-              error={errors.phone || undefined}
-            />
-
-            {/* Fan-specific fields */}
-            {userType === 'fan' && (
+            {/* 사용자 타입별 필드 */}
+            {userType === 'fan' ? (
               <>
+                {/* 생년월일 */}
                 <FormField
-                  id="birthDate"
+                  label="생년월일"
                   name="birthDate"
                   type="date"
-                  label="생년월일"
-                  placeholder=""
                   value={formData.birthDate}
                   onChange={handleInputChange}
-                  required
-                  disabled={isLoading}
-                  error={errors.birthDate || undefined}
+                  error={errors.birthDate}
                 />
 
+                {/* 언어 선택 */}
                 <SelectField
-                  id="language"
+                  label="언어"
                   name="language"
-                  label="언어 설정"
                   value={formData.language}
                   onChange={handleInputChange}
                   options={LANGUAGE_OPTIONS}
-                  required
-                  disabled={isLoading}
-                  error={errors.language || undefined}
+                  placeholder="언어를 선택하세요"
+                  error={errors.language}
                 />
 
-                <div className="p-4 bg-purple-50 rounded-xl">
-                  <CheckboxField
-                    id="identificationVerified"
-                    name="identificationVerified"
-                    label="본인인증을 완료했습니다"
-                    checked={formData.identificationVerified}
-                    onChange={handleInputChange}
-                    required
-                    disabled={isLoading}
-                  />
-                </div>
+                {/* 본인인증 동의 */}
+                <CheckboxField
+                  label="본인인증에 동의합니다"
+                  name="identificationVerified"
+                  checked={formData.identificationVerified}
+                  onChange={handleInputChange}
+                />
               </>
-            )}
-
-            {/* Manager-specific fields */}
-            {userType === 'manager' && (
+            ) : (
               <>
+                {/* 휴대폰 번호 */}
                 <FormField
-                  id="groupName"
+                  label="휴대폰 번호"
+                  name="phone"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                  placeholder="01012345678"
+                  error={errors.phone}
+                />
+
+                {/* 그룹명 */}
+                <FormField
+                  label="그룹명"
                   name="groupName"
                   type="text"
-                  label="그룹이름"
-                  placeholder="관리할 그룹명을 입력해주세요"
                   value={formData.groupName}
                   onChange={handleInputChange}
-                  required
-                  disabled={isLoading}
-                  error={errors.groupName || undefined}
+                  placeholder="그룹명을 입력하세요"
+                  error={errors.groupName}
                 />
 
-                <div className="space-y-2">
-                  <label htmlFor="groupImage" className="block text-sm font-medium text-gray-700">
-                    그룹 이미지 (선택사항)
+                {/* 그룹 이미지 */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    그룹 이미지
                   </label>
                   <input
                     type="file"
-                    id="groupImage"
-                    name="groupImage"
                     accept="image/*"
                     onChange={handleFileChange}
-                    disabled={isLoading}
-                    className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 disabled:opacity-50"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
-                  {formData.groupImage && (
-                    <p className="text-sm text-gray-600">
-                      선택된 파일: {formData.groupImage.name}
-                    </p>
-                  )}
                 </div>
               </>
             )}
-          </div>
 
-          <div>
+            {/* 에러 메시지 */}
+            {error && <ErrorMessage message={error} />}
+
+            {/* 제출 버튼 */}
             <SubmitButton
               isLoading={isLoading}
-              loadingText="처리 중..."
+              loadingText="가입 중..."
+              disabled={!isEmailVerified}
             >
-              회원가입 완료
+              회원가입
             </SubmitButton>
-          </div>
+          </form>
 
-          <div className="text-center">
-            <p className="text-lg text-gray-600">
+          {/* 로그인 링크 */}
+          <div className="mt-6 text-center">
+            <p className="text-sm text-gray-600">
               이미 계정이 있으신가요?{' '}
-              <Link to="/login" className="font-semibold text-purple-600 hover:text-purple-500 transition-colors duration-200">
+              <Link
+                to="/login"
+                className="font-medium text-purple-600 hover:text-purple-500 transition-colors"
+              >
                 로그인하기
               </Link>
             </p>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   )
