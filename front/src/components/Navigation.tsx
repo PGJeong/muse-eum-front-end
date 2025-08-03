@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { useAuthStore } from '@/store/useAuthStore'
 import Logo from '@/components/common/Logo'
 import NavLink from '@/components/common/NavLink'
-import UserInfo from '@/components/common/UserInfo'
 import AuthButtons from '@/components/common/AuthButtons'
 import RoleBasedLinks from '@/components/common/RoleBasedLinks'
 import MobileMenuButton from '@/components/common/MobileMenuButton'
@@ -32,10 +31,6 @@ const Navigation: React.FC = () => {
           <div className="hidden md:flex items-center space-x-8">
             <NavLink to="/">홈</NavLink>
             <NavLink to="/events">이벤트</NavLink>
-            <NavLink to="/artists">아티스트</NavLink>
-            {isAuthenticated && user && (
-              <RoleBasedLinks user={user} />
-            )}
           </div>
 
           {/* Desktop Auth Buttons */}
@@ -44,7 +39,6 @@ const Navigation: React.FC = () => {
               <AuthButtons isAuthenticated={isAuthenticated} onLogout={handleLogout} />
             ) : (
               <div className="flex items-center space-x-4">
-                <UserInfo user={user!} />
                 <AuthButtons isAuthenticated={isAuthenticated} onLogout={handleLogout} />
               </div>
             )}
@@ -69,16 +63,6 @@ const Navigation: React.FC = () => {
               <NavLink to="/events" isMobile onClick={() => setIsMobileMenuOpen(false)}>
                 이벤트
               </NavLink>
-              <NavLink to="/artists" isMobile onClick={() => setIsMobileMenuOpen(false)}>
-                아티스트
-              </NavLink>
-              {isAuthenticated && user && (
-                <RoleBasedLinks 
-                  user={user} 
-                  isMobile 
-                  onLinkClick={() => setIsMobileMenuOpen(false)} 
-                />
-              )}
               <div className="pt-4 pb-3 border-t border-gray-200">
                 {!isAuthenticated ? (
                   <AuthButtons 
@@ -88,7 +72,6 @@ const Navigation: React.FC = () => {
                   />
                 ) : (
                   <div className="space-y-2">
-                    <UserInfo user={user!} isMobile />
                     <AuthButtons 
                       isAuthenticated={isAuthenticated} 
                       onLogout={() => {

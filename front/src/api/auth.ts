@@ -5,7 +5,11 @@ import type {
   FanSignupRequest,
   ManagerSignupRequest,
   EmailVerificationResponse,
-  User 
+  User,
+  MyPageData,
+  MyPageUpdateRequest,
+  PasswordChangeRequest,
+  NicknameCheckResponse
 } from '@/types/auth'
 import axios from 'axios'
 
@@ -275,6 +279,42 @@ export const authAPI = {
       throw error
     }
   }
+}
+
+// 마이페이지 관련 API
+export const getMyPageData = async (): Promise<MyPageData> => {
+  const response = await apiClient.get('/api/mypage')
+  return response.data
+}
+
+export const updateMyPageData = async (data: MyPageUpdateRequest): Promise<MyPageData> => {
+  const formData = new FormData()
+  
+  // 일반 필드들 추가
+  if (data.nickname) formData.append('nickname', data.nickname)
+  if (data.email) formData.append('email', data.email)
+  if (data.language) formData.append('language', data.language)
+  if (data.groupName) formData.append('groupName', data.groupName)
+  
+  // 파일 필드들 추가
+  if (data.groupImage) formData.append('groupImage', data.groupImage)
+  if (data.artistImage) formData.append('artistImage', data.artistImage)
+  
+  const response = await apiClient.put('/api/mypage', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  })
+  return response.data
+}
+
+export const changePassword = async (data: PasswordChangeRequest): Promise<void> => {
+  await apiClient.put('/api/mypage/password', data)
+}
+
+export const checkNickname = async (nickname: string): Promise<NicknameCheckResponse> => {
+  const response = await apiClient.post('/api/mypage/check-nickname', { nickname })
+  return response.data
 }
 
 // 인증 에러 타입

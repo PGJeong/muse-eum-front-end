@@ -10,6 +10,7 @@ import VideoRoomPage from './pages/VideoRoomPage'
 import EventListPage from './pages/EventListPage'
 import EventDetailPage from './pages/EventDetailPage'
 import EventCreatePage from './pages/EventCreatePage'
+import MyPage from './pages/MyPage'
 import './App.css'
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/mypage" element={<MyPage />} />
             <Route path="/archive" element={<ArchivePage />} />
             <Route path="/archive/:id" element={<PhotobookDetailPage />} />
             <Route path="/waiting-room" element={<WaitingRoomPage />} />

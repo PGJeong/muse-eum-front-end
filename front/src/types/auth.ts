@@ -149,3 +149,45 @@ export interface BaseUserInfo {
 export type User = Fan | Artist | Manager | BaseUserInfo 
 
 export type AuthResponse = ApiResponse<AuthResult>
+
+// 마이페이지 관련 타입들
+export interface MyPageData {
+  name: string
+  nickname: string
+  email: string
+  role: string
+  // FAN 전용 필드
+  language?: string
+  birthDate?: string
+  phone?: string
+  // MANAGER 전용 필드
+  groupName?: string
+  groupImage?: string
+  // ARTIST 전용 필드
+  artistGroupName?: string
+  artistImage?: string
+}
+
+export interface MyPageUpdateRequest {
+  nickname?: string
+  email?: string
+  language?: string
+  groupName?: string
+  groupImage?: File
+  artistImage?: File
+}
+
+export interface PasswordChangeRequest {
+  currentPassword: string
+  newPassword: string
+  confirmPassword: string
+}
+
+export interface NicknameCheckRequest {
+  nickname: string
+}
+
+export interface NicknameCheckResponse {
+  available: boolean
+  message?: string
+}
