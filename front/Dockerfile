@@ -21,7 +21,8 @@ RUN rm -f /etc/nginx/conf.d/*.conf
 
 ARG ENV=test
 COPY nginx/${ENV}.conf /etc/nginx/conf.d/default.conf
-
+# --- client_max_body_size 추가를 위한 nginx.conf 수정
+RUN sed -i '/http {/a \\    client_max_body_size 50M;' /etc/nginx/nginx.conf
 # 2-3) 정적 파일 복사
 COPY --from=builder /app/dist /usr/share/nginx/html
 
