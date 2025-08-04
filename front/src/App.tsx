@@ -15,6 +15,7 @@ import MyPage from './pages/MyPage'
 import ArtistManagementPage from './pages/ArtistManagementPage'
 import ManagerEventsPage from './pages/ManagerEventsPage'
 import './App.css'
+import MyEventsPage from './pages/events/MyEventsPage'
 
 function App() {
   return (
@@ -42,6 +43,7 @@ function App() {
             <Route path="/events" element={<EventListPage />} />
             <Route path="/events/create" element={<EventCreatePage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
+            <Route path="/enter" element={<MyEventsPage />} />
             {/* 매니저 전용 라우트 */}
             <Route path="/manager/artists" element={<ArtistManagementPage />} />
             <Route path="/manager/events" element={<ManagerEventsPage />} />

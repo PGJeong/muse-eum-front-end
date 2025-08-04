@@ -23,14 +23,13 @@ const MyEventsPage: React.FC = () => {
     },
   }
 
-  // TODO: 실제로는 내가 참여한 이벤트를 가져오는 API 호출
-  // 예: eventAPI.getMyParticipatedEvents() 또는 eventAPI.getEventsByUser()
-  const apiCall = () => {
-    // 임시로 전체 이벤트를 가져오되, 실제로는 사용자별 이벤트 API를 사용해야 함
-    return eventAPI.getEvents()
-  }
-
-  return <EventList apiCall={apiCall} config={config} />
+  return (
+    <EventList
+      apiCall={() => eventAPI.getMyEvents()}
+      config={config}
+      requireAuth={true}
+    />
+  )
 }
 
 export default MyEventsPage

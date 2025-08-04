@@ -15,6 +15,7 @@ import type { EventListConfig } from '@/types/common'
 interface EventListProps {
   apiCall: () => Promise<{ result: { content: Event[] } }>
   config: EventListConfig
+  requireAuth?: boolean
 }
 
 const EventList: React.FC<EventListProps> = ({ apiCall, config }) => {

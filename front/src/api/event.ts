@@ -56,4 +56,18 @@ export const eventAPI = {
     const response = await apiClient.delete(`/events/${id}`)
     return response.data
   },
+
+  /**
+   * 내가 참여하는 이벤트 목록 조회
+   * 인증된 사용자만 호출 가능
+   */
+  getMyEvents: async () => {
+    try {
+      const response = await apiClient.get('/events/myevents')
+      return response.data
+    } catch (error) {
+      console.error('내 이벤트 조회 실패:', error)
+      throw error
+    }
+  },
 }
