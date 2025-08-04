@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-// import Navigation from '@/components/Navigation'
+import Navigation from '@/components/Navigation'
 import HomePage from '@/pages/HomePage'
 import LoginPage from '@/pages/LoginPage'
 import SignupPage from '@/pages/SignupPage'
@@ -7,7 +7,6 @@ import ArchivePage from '@/pages/ArchivePage'
 import PhotobookDetailPage from '@/pages/PhotobookDetailPage'
 import WaitingRoomPage from '@/pages/WaitingRoomPage'
 import VideoRoomPage from './pages/VideoRoomPage'
-import ArtistVideoRoomPage from './pages/ArtistVideoRoomPage'
 import EventListPage from './pages/EventListPage'
 import EventDetailPage from './pages/EventDetailPage'
 import EventCreatePage from './pages/EventCreatePage'
@@ -17,7 +16,7 @@ function App() {
   return (
     <Router>
       <div className="App">
-        {/* <Navigation /> */}
+        <Navigation />
         <main>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -25,16 +24,8 @@ function App() {
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/archive" element={<ArchivePage />} />
             <Route path="/archive/:id" element={<PhotobookDetailPage />} />
-            {/* <Route path="/waiting-room" element={<WaitingRoomPage />} /> */}
-            <Route
-              path="/waiting-room/:eventId"
-              element={<WaitingRoomPage />}
-            />{' '}
+            <Route path="/waiting-room" element={<WaitingRoomPage />} />
             <Route path="/video-room" element={<VideoRoomPage />} />
-            <Route
-              path="/artist-video-room"
-              element={<ArtistVideoRoomPage />}
-            />
             <Route path="/events" element={<EventListPage />} />
             <Route path="/events/create" element={<EventCreatePage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />

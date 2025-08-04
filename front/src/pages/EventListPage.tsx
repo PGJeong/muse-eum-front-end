@@ -1,142 +1,127 @@
-import { useState, useEffect, useCallback } from 'react'
-import { Link } from 'react-router-dom'
-import SearchBar from '../components/common/SearchBar'
-import EventCard from '../components/events/EventCard'
-import { eventAPI } from '../api/event'
-import type { Event } from '../types/event'
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import SearchBar from '../components/common/SearchBar';
+import EventCard from '../components/events/EventCard';
+import type { Event } from '../types/event';
+
+// 목업 데이터
+const MOCK_EVENTS: Event[] = [
+  {
+    id: '1',
+    title: '봄맞이 콘서트',
+    description: '봄을 맞이하는 특별한 콘서트',
+    date: '2024-03-20',
+    imageUrl: '/api/placeholder/400/300',
+    status: 'ONAIR'
+  },
+  {
+    id: '2',
+    title: '여름 페스티벌',
+    description: '시원한 여름 페스티벌',
+    date: '2024-06-15',
+    imageUrl: '/api/placeholder/400/300',
+    status: 'UPCOMING'
+  },
+  {
+    id: '3',
+    title: '가을 음악회',
+    description: '가을의 정취를 느끼는 음악회',
+    date: '2024-09-10',
+    imageUrl: '/api/placeholder/400/300',
+    status: 'UPCOMING'
+  },
+  {
+    id: '4',
+    title: '겨울 특별 공연',
+    description: '따뜻한 겨울 특별 공연',
+    date: '2024-12-25',
+    imageUrl: '/api/placeholder/400/300',
+    status: 'UPCOMING'
+  },
+  {
+    id: '5',
+    title: '신년 카운트다운',
+    description: '새해를 맞이하는 카운트다운 파티',
+    date: '2023-12-31',
+    imageUrl: '/api/placeholder/400/300',
+    status: 'COMPLETED'
+  },
+  {
+    id: '6',
+    title: '발렌타인 데이 특별 이벤트',
+    description: '사랑을 나누는 특별한 이벤트',
+    date: '2024-02-14',
+    imageUrl: '/api/placeholder/400/300',
+    status: 'COMPLETED'
+  },
+  {
+    id: '7',
+    title: '스프링 페스티벌',
+    description: '봄의 시작을 알리는 페스티벌',
+    date: '2024-03-01',
+    imageUrl: '/api/placeholder/400/300',
+    status: 'COMPLETED'
+  },
+  {
+    id: '8',
+    title: '여름 밤 콘서트',
+    description: '시원한 여름 밤의 특별한 콘서트',
+    date: '2024-07-20',
+    imageUrl: '/api/placeholder/400/300',
+    status: 'UPCOMING'
+  }
+];
 
 const EventListPage = () => {
-  const [events, setEvents] = useState<Event[]>([])
-  const [filteredEvents, setFilteredEvents] = useState<Event[]>([])
-  const [activeTab, setActiveTab] = useState<
-    'ALL' | 'ONAIR' | 'UPCOMING' | 'COMPLETED'
-  >('ALL')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [events] = useState<Event[]>(MOCK_EVENTS);
+  const [filteredEvents, setFilteredEvents] = useState<Event[]>(MOCK_EVENTS);
+  const [activeTab, setActiveTab] = useState<'ALL' | 'ONAIR' | 'UPCOMING' | 'COMPLETED'>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  // 이벤트 데이터 로드
-  const loadEvents = async () => {
-    try {
-      setLoading(true)
-      setError(null)
-
-      const response = await eventAPI.getEvents()
-
-      // 실제 서버 응답: response.result.content가 Event[] 배열
-      setEvents(response.result.content || [])
-    } catch (err) {
-      console.error('이벤트 로드 실패:', err)
-      setError('이벤트를 불러오는데 실패했습니다. 다시 시도해주세요.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // 컴포넌트 마운트 시 이벤트 로드
   useEffect(() => {
-    loadEvents()
-  }, [])
+    filterEvents();
+  }, [activeTab, searchQuery, events]);
 
-  // 필터링 로직
-  const filterEvents = useCallback(() => {
-    let filtered = events
+  const filterEvents = () => {
+    let filtered = events;
 
-    // 상태별 필터링 (실제 서버 상태값에 맞게 수정)
+    // 상태별 필터링
     if (activeTab === 'ONAIR') {
-      filtered = filtered.filter((event) => event.status === 'ONAIR')
+      filtered = filtered.filter(event => event.status === 'ONAIR');
     } else if (activeTab === 'UPCOMING') {
-      filtered = filtered.filter((event) => event.status === 'WAITING')
+      filtered = filtered.filter(event => event.status === 'UPCOMING');
     } else if (activeTab === 'COMPLETED') {
-      filtered = filtered.filter((event) => event.status === 'ENDED')
+      filtered = filtered.filter(event => event.status === 'COMPLETED');
     }
     // ALL인 경우 필터링하지 않음 (전체 표시)
 
-    // 검색어 필터링 (name 필드로 수정)
+    // 검색어 필터링
     if (searchQuery.trim()) {
-      filtered = filtered.filter((event) =>
-        event.name.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
+      filtered = filtered.filter(event =>
+        event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        event.description.toLowerCase().includes(searchQuery.toLowerCase())
+      );
     }
 
-    setFilteredEvents(filtered)
-  }, [events, activeTab, searchQuery])
-
-  // 필터링 실행
-  useEffect(() => {
-    filterEvents()
-  }, [filterEvents])
+    setFilteredEvents(filtered);
+  };
 
   const handleSearch = (query: string) => {
-    setSearchQuery(query)
-  }
-
-  const handleRetry = () => {
-    loadEvents()
-  }
+    setSearchQuery(query);
+  };
 
   const getStatusText = (status: string) => {
     switch (status) {
-      case 'WAITING':
-        return '예정'
       case 'ONAIR':
-        return 'ONAIR'
-      case 'ENDED':
-        return '완료'
+        return 'ONAIR';
+      case 'UPCOMING':
+        return '예정';
+      case 'COMPLETED':
+        return '완료';
       default:
-        return status
+        return status;
     }
-  }
-
-  // 로딩 스켈레톤 컴포넌트
-  const LoadingSkeleton = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {Array.from({ length: 8 }).map((_, index) => (
-        <div
-          key={index}
-          className="bg-white rounded-lg shadow-md overflow-hidden animate-pulse"
-        >
-          <div className="w-full h-48 bg-gray-300"></div>
-          <div className="p-4">
-            <div className="h-4 bg-gray-300 rounded mb-2"></div>
-            <div className="h-3 bg-gray-300 rounded mb-2"></div>
-            <div className="h-3 bg-gray-300 rounded w-3/4"></div>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-
-  // 에러 상태 컴포넌트
-  const ErrorState = () => (
-    <div className="text-center py-12">
-      <div className="mb-4">
-        <svg
-          className="w-16 h-16 mx-auto text-red-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-      </div>
-      <h3 className="text-lg font-semibold text-gray-800 mb-2">
-        오류가 발생했습니다
-      </h3>
-      <p className="text-gray-600 mb-4">{error}</p>
-      <button
-        onClick={handleRetry}
-        className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
-      >
-        다시 시도
-      </button>
-    </div>
-  )
+  };
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -147,190 +132,94 @@ const EventListPage = () => {
           to="/events/create"
           className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center text-sm"
         >
-          <svg
-            className="w-4 h-4 mr-1"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 4v16m8-8H4"
-            />
+          <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
           생성
         </Link>
       </div>
-
-      {/* 에러 상태 */}
-      {error && !loading && <ErrorState />}
-
-      {/* 정상 상태 */}
-      {!error && (
-        <>
-          <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-8 gap-4">
-            {/* 탭 네비게이션 */}
-            <div className="flex justify-center lg:justify-start">
-              <div className="flex space-x-4">
-                <button
-                  className={`px-4 py-2 rounded-lg transition-colors ${
-                    activeTab === 'ALL'
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
-                  onClick={() => setActiveTab('ALL')}
-                  disabled={loading}
-                >
-                  전체
-                </button>
-                <button
-                  className={`px-4 py-2 rounded-lg transition-colors ${
-                    activeTab === 'ONAIR'
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
-                  onClick={() => setActiveTab('ONAIR')}
-                  disabled={loading}
-                >
-                  ONAIR
-                </button>
-                <button
-                  className={`px-4 py-2 rounded-lg transition-colors ${
-                    activeTab === 'UPCOMING'
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
-                  onClick={() => setActiveTab('UPCOMING')}
-                  disabled={loading}
-                >
-                  예정
-                </button>
-                <button
-                  className={`px-4 py-2 rounded-lg transition-colors ${
-                    activeTab === 'COMPLETED'
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
-                  onClick={() => setActiveTab('COMPLETED')}
-                  disabled={loading}
-                >
-                  완료
-                </button>
-              </div>
-            </div>
-
-            {/* 검색바 */}
-            <div className="flex justify-center lg:justify-end w-full lg:w-auto">
-              <div className="w-full max-w-md lg:max-w-lg xl:max-w-xl">
-                <SearchBar onSearch={handleSearch} disabled={loading} />
-              </div>
-            </div>
+      
+      <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-8 gap-4">
+        {/* 탭 네비게이션 */}
+        <div className="flex justify-center lg:justify-start">
+          <div className="flex space-x-4">
+            <button
+              className={`px-4 py-2 rounded-lg transition-colors ${
+                activeTab === 'ALL'
+                  ? 'bg-blue-500 text-white'
+                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              }`}
+              onClick={() => setActiveTab('ALL')}
+            >
+              전체
+            </button>
+            <button
+              className={`px-4 py-2 rounded-lg transition-colors ${
+                activeTab === 'ONAIR'
+                  ? 'bg-blue-500 text-white'
+                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              }`}
+              onClick={() => setActiveTab('ONAIR')}
+            >
+              ONAIR
+            </button>
+            <button
+              className={`px-4 py-2 rounded-lg transition-colors ${
+                activeTab === 'UPCOMING'
+                  ? 'bg-blue-500 text-white'
+                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              }`}
+              onClick={() => setActiveTab('UPCOMING')}
+            >
+              예정
+            </button>
+            <button
+              className={`px-4 py-2 rounded-lg transition-colors ${
+                activeTab === 'COMPLETED'
+                  ? 'bg-blue-500 text-white'
+                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              }`}
+              onClick={() => setActiveTab('COMPLETED')}
+            >
+              완료
+            </button>
           </div>
+        </div>
 
-          {/* 로딩 상태 */}
-          {loading && <LoadingSkeleton />}
+        {/* 검색바 */}
+        <div className="flex justify-center lg:justify-end w-full lg:w-auto">
+          <div className="w-full max-w-md lg:max-w-lg xl:max-w-xl">
+            <SearchBar 
+              onSearch={handleSearch} 
+            />
+          </div>
+        </div>
+      </div>
 
-          {/* 이벤트 그리드 */}
-          {!loading && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {filteredEvents.map((event) => (
-                <EventCard
-                  key={event.id}
-                  id={event.id.toString()}
-                  title={event.name}
-                  date={event.startAt}
-                  imageUrl={event.imageUrl}
-                  status={getStatusText(event.status)}
-                />
-              ))}
-            </div>
-          )}
+      {/* 이벤트 그리드 */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {filteredEvents.map((event) => (
+          <EventCard
+            key={event.id}
+            id={event.id}
+            title={event.title}
+            date={event.date}
+            imageUrl={event.imageUrl}
+            status={getStatusText(event.status)}
+          />
+        ))}
+      </div>
 
-          {/* 결과가 없을 때 */}
-          {!loading && filteredEvents.length === 0 && events.length > 0 && (
-            <div className="text-center py-12">
-              <div className="mb-4">
-                <svg
-                  className="w-16 h-16 mx-auto text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
-              </div>
-              <p className="text-gray-500 text-lg">
-                {searchQuery
-                  ? '검색 결과가 없습니다.'
-                  : '해당 상태의 이벤트가 없습니다.'}
-              </p>
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="mt-4 text-blue-500 hover:text-blue-600 underline"
-                >
-                  검색어 초기화
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* 이벤트가 전혀 없을 때 */}
-          {!loading && events.length === 0 && (
-            <div className="text-center py-12">
-              <div className="mb-4">
-                <svg
-                  className="w-16 h-16 mx-auto text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M8 7V3a2 2 0 012-2h4a2 2 0 012 2v4m-6 4v10m6-10v10m-4-4h.01"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-800 mb-2">
-                등록된 이벤트가 없습니다
-              </h3>
-              <p className="text-gray-600 mb-4">
-                첫 번째 이벤트를 만들어보세요!
-              </p>
-              <Link
-                to="/events/create"
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors inline-flex items-center"
-              >
-                <svg
-                  className="w-4 h-4 mr-1"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-                이벤트 생성하기
-              </Link>
-            </div>
-          )}
-        </>
+      {/* 결과가 없을 때 */}
+      {filteredEvents.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-gray-500 text-lg">
+            {searchQuery ? '검색 결과가 없습니다.' : '해당 상태의 이벤트가 없습니다.'}
+          </p>
+        </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default EventListPage
+export default EventListPage; 
