@@ -12,35 +12,50 @@ const AgreementStep: React.FC<AgreementStepProps> = ({
         <div className="flex items-center">
           <FileText className="w-5 h-5 text-green-400 mr-3" />
           <h3 className="text-lg font-semibold text-green-800">
-            개인정보 처리방침
+            개인정보 처리 방침
           </h3>
         </div>
       </div>
 
       <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <dt className="font-medium text-gray-900">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <dt className="font-semibold text-green-900 mb-2 flex items-center">
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
                 개인정보를 제공받는 자
               </dt>
-              <dd className="text-gray-700">
+              <dd className="text-green-800 leading-relaxed">
                 카카오 엔터테인먼트, 아라온어스 엔터테인먼트, 슈퍼트리
               </dd>
             </div>
-            <div className="space-y-2">
-              <dt className="font-medium text-gray-900">이용 목적</dt>
-              <dd className="text-gray-700">이벤트 행사 운영 및 관리</dd>
+
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <dt className="font-semibold text-green-900 mb-2 flex items-center">
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                이용 목적
+              </dt>
+              <dd className="text-green-800 leading-relaxed">
+                이벤트 행사 운영 및 관리
+              </dd>
             </div>
-            <div className="space-y-2">
-              <dt className="font-medium text-gray-900">수집 항목</dt>
-              <dd className="text-gray-700">
+
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <dt className="font-semibold text-green-900 mb-2 flex items-center">
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                수집 항목
+              </dt>
+              <dd className="text-green-800 leading-relaxed">
                 이름, 연락처, 생년월일, 카카오톡 ID
               </dd>
             </div>
-            <div className="space-y-2">
-              <dt className="font-medium text-gray-900">활용 기간</dt>
-              <dd className="text-gray-700">
+
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <dt className="font-semibold text-green-900 mb-2 flex items-center">
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                활용 기간
+              </dt>
+              <dd className="text-green-800 leading-relaxed">
                 이벤트 종료 및 이용목적 달성 시까지
               </dd>
             </div>
@@ -65,7 +80,7 @@ const AgreementStep: React.FC<AgreementStepProps> = ({
               </div>
             </div>
             <span className="font-medium text-gray-900">
-              (필수) 개인정보 처리방침에 동의합니다.
+              (필수) 개인정보 처리 방침에 동의합니다.
             </span>
           </label>
         </div>

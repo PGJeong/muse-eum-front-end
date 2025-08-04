@@ -37,11 +37,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       id: 2,
       title: '이용 동의',
       icon: FileText,
-      description: '개인정보 처리방침',
+      description: '개인정보 처리 방침',
     },
     { id: 3, title: '본인인증', icon: Shield, description: '신원 확인' },
     { id: 4, title: 'MIC/CAM 체크', icon: Video, description: '장비 테스트' },
-    { id: 5, title: '서비스 설정', icon: Settings, description: '환경 구성' },
+    { id: 5, title: '서비스 설명', icon: Settings, description: '특화 기능' },
   ]
 
   const handleComplete = () => {

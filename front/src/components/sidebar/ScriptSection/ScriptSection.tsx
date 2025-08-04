@@ -250,7 +250,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
           lineHeight: '1.5',
         }}
       >
-        {/* 이벤트명 표시 (선택사항) */}
+        {/* 이벤트명 표시 (선택사항)
         {scriptData.eventName && (
           <div
             style={{
@@ -264,8 +264,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
           >
             이벤트: {scriptData.eventName}
           </div>
-        )}
-
+        )} */}
         {/* 동적으로 아티스트별 대본 렌더링 */}
         {scriptData.scripts.map((script, index) => (
           <div

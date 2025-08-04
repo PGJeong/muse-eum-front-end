@@ -43,7 +43,7 @@ const SettingsFooter: React.FC<SettingsFooterProps> = ({
               : 'bg-blue-500 text-white hover:bg-blue-600 shadow-lg'
           }`}
         >
-          {isLastStep ? '완료' : '다음'}
+          {isLastStep ? '입장' : '다음'}
         </button>
       </div>
     </div>
