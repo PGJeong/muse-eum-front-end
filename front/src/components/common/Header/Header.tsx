@@ -64,6 +64,7 @@ const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
           (250726) 운유 (ONEW) 2ND ALBUM [PERCENT] 발매기념 팬싸인회
         </div>
         <div
+          data-tutorial="timer"
           style={{
             border: '2px solid #000',
             padding: '6px 16px',
