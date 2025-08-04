@@ -75,15 +75,30 @@ export interface EmailVerificationRequest {
   email: string
 }
 
-export interface EmailVerificationResponse {
-  success: boolean
-  message: string
-  verificationCode?: string
-}
-
-export interface VerifyEmailCodeRequest {
+export interface EmailVerificationCodeRequest {
   email: string
   code: string
+}
+
+export interface EmailVerificationResponse {
+  isSuccess: boolean
+  message?: string
+  result?: {
+    verified?: boolean
+    email?: string
+  } | null
+  // 서버 응답 구조에 따라 추가 필드들
+  code?: number
+  httpStatus?: string
+}
+
+export interface EmailVerificationState {
+  isVerified: boolean
+  isSending: boolean
+  isChecking: boolean
+  error: string | null
+  successMessage: string | null
+  remainingTime: number | null
 }
 
 // Separate signup request types for better type safety and API clarity

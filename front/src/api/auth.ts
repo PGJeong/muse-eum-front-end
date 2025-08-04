@@ -22,8 +22,8 @@ const AUTH_ENDPOINTS = {
   VERIFY: '/auth/verify',
   LOGOUT: '/auth/logout',
   VERIFY_IDENTIFICATION: '/auth/verify-identification',
-  SEND_EMAIL_VERIFICATION: '/auth/send-email-verification',
-  VERIFY_EMAIL_CODE: '/auth/verify-email-code'
+  SEND_EMAIL_VERIFICATION: '/auth/verify/email/send_code',
+  VERIFY_EMAIL_CODE: '/auth/verify/email/check_code'
 }
 
 // 인증 API 서비스
@@ -246,38 +246,6 @@ export const authAPI = {
       console.error('본인인증 API 에러:', error)
       throw error
     }
-  },
-
-  /**
-   * 이메일 인증 코드 발송 API
-   */
-  async sendEmailVerification(email: string): Promise<EmailVerificationResponse> {
-    try {
-      const response = await apiClient.post<EmailVerificationResponse>(
-        AUTH_ENDPOINTS.SEND_EMAIL_VERIFICATION,
-        { email }
-      )
-      return response.data
-    } catch (error) {
-      console.error('이메일 인증 코드 발송 API 에러:', error)
-      throw error
-    }
-  },
-
-  /**
-   * 이메일 인증 코드 확인 API
-   */
-  async verifyEmailCode(email: string, code: string): Promise<EmailVerificationResponse> {
-    try {
-      const response = await apiClient.post<EmailVerificationResponse>(
-        AUTH_ENDPOINTS.VERIFY_EMAIL_CODE,
-        { email, code }
-      )
-      return response.data
-    } catch (error) {
-      console.error('이메일 인증 코드 확인 API 에러:', error)
-      throw error
-    }
   }
 }
 
@@ -365,3 +333,70 @@ export type AuthErrorCode =
   | 'IDENTIFICATION_NOT_VERIFIED'
   | 'COMPANY_VERIFICATION_FAILED'
   | 'POSITION_VERIFICATION_FAILED' 
+
+// 이메일 인증 관련 API
+export const sendVerificationCode = async (email: string): Promise<EmailVerificationResponse> => {
+  try {
+    const response = await apiClient.post<EmailVerificationResponse>(
+      AUTH_ENDPOINTS.SEND_EMAIL_VERIFICATION, 
+      { email }
+    )
+    
+    // 응답 데이터 검증
+    if (!response.data) {
+      throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
+    }
+    
+    console.log('이메일 인증 코드 발송 응답:', response.data)
+    return response.data
+  } catch (error) {
+    console.error('이메일 인증 코드 발송 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 400) {
+        throw new Error('올바르지 않은 이메일 형식입니다.')
+      } else if (error.response?.status === 429) {
+        throw new Error('너무 많은 요청이 발생했습니다. 잠시 후 다시 시도해주세요.')
+      } else if (error.response?.status === 500) {
+        throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
+      } else {
+        throw new Error(error.response?.data?.message || '인증 코드 발송에 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
+}
+
+export const verifyEmailCode = async (email: string, code: string): Promise<EmailVerificationResponse> => {
+  try {
+    const response = await apiClient.post<EmailVerificationResponse>(
+      AUTH_ENDPOINTS.VERIFY_EMAIL_CODE, 
+      { email, code }
+    )
+    
+    // 응답 데이터 검증
+    if (!response.data) {
+      throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
+    }
+    
+    console.log('이메일 인증 코드 검증 응답:', response.data)
+    return response.data
+  } catch (error) {
+    console.error('이메일 인증 코드 검증 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 400) {
+        throw new Error('인증 코드가 올바르지 않습니다.')
+      } else if (error.response?.status === 404) {
+        throw new Error('인증 코드가 만료되었습니다.')
+      } else if (error.response?.status === 500) {
+        throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
+      } else {
+        throw new Error(error.response?.data?.message || '인증 코드 검증에 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
+} 
