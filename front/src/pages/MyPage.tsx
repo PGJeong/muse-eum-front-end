@@ -83,7 +83,7 @@ const MyPage: React.FC = () => {
   // 마이페이지 데이터 상태
   const [myPageData, setMyPageData] = useState<MyPageData | null>(null)
   const [formData, setFormData] = useState<MyPageUpdateRequest>({})
-  const [formErrors, setFormErrors] = useState<Record<string, string | null>>({})
+  const [formErrors, setFormErrors] = useState<Record<string, string | undefined>>({})
 
   // 초기 데이터 로드
   useEffect(() => {
@@ -141,7 +141,7 @@ const MyPage: React.FC = () => {
     if (formErrors[field]) {
       setFormErrors(prev => ({
         ...prev,
-        [field]: null
+        [field]: undefined
       }))
     }
 

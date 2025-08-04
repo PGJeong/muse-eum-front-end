@@ -36,6 +36,7 @@ const ManagerFields: React.FC<ManagerFieldsProps> = ({
       {/* 그룹명 */}
       <div className="mb-4">
         <FormField
+          id="groupName"
           label="그룹명"
           name="groupName"
           type="text"

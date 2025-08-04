@@ -33,11 +33,11 @@ const FanFields: React.FC<FanFieldsProps> = ({
       <div className="mb-4">
         <SelectField
           label="언어"
+          id="language"
           name="language"
           value={language}
           onChange={handleLanguageChange}
           options={LANGUAGE_OPTIONS}
-          placeholder="언어를 선택하세요"
         />
       </div>
 

@@ -96,7 +96,7 @@ const SignupPage: React.FC = () => {
   
   // 사용자 타입에 따른 유효성 검사 규칙 선택
   const validationRules = userType === 'fan' ? FAN_VALIDATION_RULES : MANAGER_VALIDATION_RULES
-  const { errors, validateForm, validateSingleField } = useFormValidation(validationRules)
+  const { errors, validateSingleField } = useFormValidation(validationRules)
   const [formData, setFormData] = useState<SignupFormData>({
     userType: 'fan',
     name: '',
@@ -223,11 +223,12 @@ const SignupPage: React.FC = () => {
     try {
       if (userType === 'fan') {
         const fanSignupData: FanSignupRequest = {
-          name: formData.name,
-          email: formData.email,
-          password: formData.password,
-          birthDate: formData.birthDate,
-          language: formData.language,
+          name: formData.name || '',
+          email: formData.email || '',
+          password: formData.password || '',
+          birthDate: formData.birthDate || '',
+          language: formData.language || '',
+          phone: formData.phone || '',
           identificationVerified: formData.identificationVerified
         }
         
@@ -280,25 +281,27 @@ const SignupPage: React.FC = () => {
 
             {/* 이름 */}
             <FormField
+              id="name"
               label="이름"
               name="name"
               type="text"
               value={formData.name}
               onChange={handleInputChange}
               placeholder="이름을 입력하세요"
-              error={errors.name}
+              error={errors.name || undefined}
             />
 
             {/* 이메일 */}
             <div className="space-y-3">
               <FormField
+                id="email"
                 label="이메일"
                 name="email"
                 type="email"
                 value={formData.email}
                 onChange={handleInputChange}
                 placeholder="이메일을 입력하세요"
-                error={errors.email}
+                error={errors.email || undefined}
               />
               
               {/* 이메일 인증 */}
@@ -313,24 +316,26 @@ const SignupPage: React.FC = () => {
 
             {/* 비밀번호 */}
             <FormField
+              id="password"
               label="비밀번호"
               name="password"
               type="password"
               value={formData.password}
               onChange={handleInputChange}
               placeholder="비밀번호를 입력하세요"
-              error={errors.password}
+              error={errors.password || undefined}
             />
 
             {/* 비밀번호 확인 */}
             <FormField
+              id="confirmPassword"
               label="비밀번호 확인"
               name="confirmPassword"
               type="password"
               value={formData.confirmPassword}
               onChange={handleInputChange}
               placeholder="비밀번호를 다시 입력하세요"
-              error={errors.confirmPassword}
+              error={errors.confirmPassword || undefined}
             />
 
             {/* 사용자 타입별 필드 */}
@@ -338,27 +343,30 @@ const SignupPage: React.FC = () => {
               <>
                 {/* 생년월일 */}
                 <FormField
+                  id="birthDate"
                   label="생년월일"
                   name="birthDate"
                   type="date"
                   value={formData.birthDate}
                   onChange={handleInputChange}
-                  error={errors.birthDate}
+                  placeholder="생년월일을 선택하세요"
+                  error={errors.birthDate || undefined}
                 />
 
                 {/* 언어 선택 */}
                 <SelectField
+                  id="language"
                   label="언어"
                   name="language"
                   value={formData.language}
                   onChange={handleInputChange}
                   options={LANGUAGE_OPTIONS}
-                  placeholder="언어를 선택하세요"
-                  error={errors.language}
+                  error={errors.language || undefined}
                 />
 
                 {/* 본인인증 동의 */}
                 <CheckboxField
+                  id="identificationVerified"
                   label="본인인증에 동의합니다"
                   name="identificationVerified"
                   checked={formData.identificationVerified}
@@ -369,24 +377,26 @@ const SignupPage: React.FC = () => {
               <>
                 {/* 휴대폰 번호 */}
                 <FormField
+                  id="phone"
                   label="휴대폰 번호"
                   name="phone"
                   type="tel"
                   value={formData.phone}
                   onChange={handleInputChange}
                   placeholder="01012345678"
-                  error={errors.phone}
+                  error={errors.phone || undefined}
                 />
 
                 {/* 그룹명 */}
                 <FormField
+                  id="groupName"
                   label="그룹명"
                   name="groupName"
                   type="text"
                   value={formData.groupName}
                   onChange={handleInputChange}
                   placeholder="그룹명을 입력하세요"
-                  error={errors.groupName}
+                  error={errors.groupName || undefined}
                 />
 
                 {/* 그룹 이미지 */}
