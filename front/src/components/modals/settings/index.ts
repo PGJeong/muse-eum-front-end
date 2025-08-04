@@ -1,5 +1,0 @@
-export { default as SettingsModal } from './SettingsModal'
-export { default as SettingsNavigation } from './SettingsNavigation'
-export { default as SettingsContent } from './SettingsContent'
-export { default as SettingsFooter } from './SettingsFooter'
-export * from './steps'
