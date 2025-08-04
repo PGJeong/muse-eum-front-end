@@ -1,6 +1,5 @@
 import React, { useState, useCallback } from 'react'
 import FormField from '@/components/forms/FormField'
-import ErrorMessage from '@/components/forms/ErrorMessage'
 import { useFormValidation } from '@/hooks/useFormValidation'
 
 interface CommonFieldsProps {
@@ -8,7 +7,7 @@ interface CommonFieldsProps {
   nickname: string
   email: string
   onFieldChange: (field: string, value: string) => void
-  errors: Record<string, string | null>
+  errors: Record<string, string | undefined>
   onNicknameCheckResult?: (result: {
     available: boolean
     message?: string
@@ -164,6 +163,7 @@ const CommonFields: React.FC<CommonFieldsProps> = ({
       {/* 이메일 */}
       <div className="mb-4">
         <FormField
+          id="email"
           label="이메일"
           name="email"
           type="email"

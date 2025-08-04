@@ -47,7 +47,7 @@ export default defineConfig({
           })
 
           // 🚀 클라이언트 → 서버 요청 시 로그
-          proxy.on('proxyReq', (proxyReq, req, _res) => {
+          proxy.on('proxyReq', (_proxyReq, req, _res) => {
             console.log('Sending Request to the Target:', req.method, req.url)
           })
 

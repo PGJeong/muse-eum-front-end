@@ -10,11 +10,9 @@ import type {
   MyPageUpdateRequest,
   PasswordChangeRequest,
   NicknameCheckResponse,
-  ArtistInfo,
   ArtistListResponse,
   ArtistSignupRequest,
-  ArtistUpdateRequest,
-  ArtistDeleteRequest
+  ArtistUpdateRequest
 } from '@/types/auth'
 import axios from 'axios'
 

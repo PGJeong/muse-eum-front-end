@@ -159,7 +159,7 @@ const EventCreatePage = () => {
       // 실제 API 호출
       const response: EventCreateResponse = await eventAPI.createEvent(formDataToSend);
       
-      if (response.success) {
+      if (response.isSuccess) {
         alert('이벤트가 성공적으로 생성되었습니다.');
         navigate('/events');
       } else {

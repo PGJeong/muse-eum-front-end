@@ -77,33 +77,36 @@ const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
         <form onSubmit={handleSubmit}>
           <div className="space-y-4">
             <FormField
+              id="currentPassword"
               label="현재 비밀번호"
               name="currentPassword"
               type="password"
               value={formData.currentPassword}
               onChange={handleInputChange}
               placeholder="현재 비밀번호를 입력하세요"
-              error={errors.currentPassword}
+              error={errors.currentPassword || undefined}
             />
 
             <FormField
+              id="newPassword"
               label="새 비밀번호"
               name="newPassword"
               type="password"
               value={formData.newPassword}
               onChange={handleInputChange}
               placeholder="새 비밀번호를 입력하세요"
-              error={errors.newPassword}
+              error={errors.newPassword || undefined}
             />
 
             <FormField
+              id="confirmPassword"
               label="새 비밀번호 확인"
               name="confirmPassword"
               type="password"
               value={formData.confirmPassword}
               onChange={handleInputChange}
               placeholder="새 비밀번호를 다시 입력하세요"
-              error={errors.confirmPassword}
+              error={errors.confirmPassword || undefined}
             />
           </div>
 
@@ -118,8 +121,8 @@ const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
               취소
             </button>
             <SubmitButton
-              type="submit"
               isLoading={isLoading}
+              loadingText="변경 중..."
               className="flex-1"
             >
               변경하기
