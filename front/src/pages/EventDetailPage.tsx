@@ -85,7 +85,42 @@ const EventDetailPage = () => {
       default:
         return 'bg-gray-500';
     }
-  };
+  }
+
+  // 날짜 포맷팅 함수
+  const formatDate = (dateString: string) => {
+    try {
+      const date = new Date(dateString)
+      return date.toLocaleDateString('ko-KR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    } catch {
+      return dateString
+    }
+  }
+
+  const handleRetry = () => {
+    if (id) {
+      const fetchEvent = async () => {
+        try {
+          setLoading(true)
+          setError(null)
+          const response = await eventAPI.getEvent(id)
+          setEvent(response.result.event)
+        } catch (err) {
+          console.error('이벤트 상세 정보 로드 실패:', err)
+          setError('이벤트 정보를 불러오는데 실패했습니다.')
+        } finally {
+          setLoading(false)
+        }
+      }
+      fetchEvent()
+    }
+  }
 
   if (loading) {
     return (
