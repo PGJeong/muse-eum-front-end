@@ -206,3 +206,34 @@ export interface NicknameCheckResponse {
   available: boolean
   message?: string
 }
+
+// 아티스트 관리 관련 타입들
+export interface ArtistInfo {
+  uuid: string
+  name: string
+  email: string
+  profileImageUrl?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ArtistListResponse {
+  artists: ArtistInfo[]
+}
+
+export interface ArtistSignupRequest {
+  name: string
+  email: string
+  profileImage?: File
+}
+
+export interface ArtistUpdateRequest {
+  uuid: string
+  name?: string
+  email?: string
+  profileImage?: File
+}
+
+export interface ArtistDeleteRequest {
+  uuid: string
+}
