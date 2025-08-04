@@ -1,5 +1,6 @@
 import React from 'react'
 import juyeonImage from '../../../assets/juyeon.jpg'
+import cameraIcon from '../../../assets/camera.png'
 
 interface PhotoModeModalProps {
   camOn: boolean
@@ -234,9 +235,9 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
           <button
             onClick={handleTakePhoto}
             style={{
-              backgroundColor: currentPhotoIndex <= 5 ? '#4CAF50' : '#666',
+              backgroundColor: 'transparent',
               color: 'white',
-              border: 'none',
+              border: '2px solid #ddd',
               padding: '15px 30px',
               borderRadius: '50px',
               fontSize: '18px',
@@ -254,7 +255,31 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
               e.currentTarget.style.transform = 'scale(1)'
             }}
           >
-            {currentPhotoIndex <= 5 ? '촬영' : '완료'}
+            {currentPhotoIndex <= 5 ? (
+              <img
+                src={cameraIcon}
+                alt="촬영"
+                style={{
+                  width: '60px',
+                  height: '60px',
+                  display: 'block',
+                }}
+              />
+            ) : (
+              <span
+                style={{
+                  color: 'white',
+                  fontSize: '18px',
+                  fontWeight: 'bold',
+                  backgroundColor: '#666',
+                  padding: '15px 30px',
+                  borderRadius: '50px',
+                  display: 'inline-block',
+                }}
+              >
+                완료
+              </span>
+            )}
           </button>
 
           {/* 우하단 장수 표시 */}
