@@ -11,6 +11,7 @@ interface EventCreateForm {
   breaktime: number;
   calltime: number;
   notice: string;
+  description: string;
 }
 
 const EventCreatePage = () => {
@@ -22,7 +23,8 @@ const EventCreatePage = () => {
     endAt: '',
     breaktime: 0,
     calltime: 0,
-    notice: ''
+    notice: '',
+    description: ''
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [excelFile, setExcelFile] = useState<File | null>(null);
@@ -117,8 +119,24 @@ const EventCreatePage = () => {
       newErrors.breaktime = '쉬는 시간은 0 이상이어야 합니다.';
     }
 
+    if (!imageFile) {
+      alert('이벤트 이미지를 업로드해주세요.');
+      return false;
+    }
+
     if (!excelFile) {
       alert('팬 목록 엑셀 파일을 업로드해주세요.');
+      return false;
+    }
+
+    // 파일 크기 검증 (10MB 제한)
+    if (imageFile && imageFile.size > 10 * 1024 * 1024) {
+      alert('이미지 파일 크기는 10MB 이하여야 합니다.');
+      return false;
+    }
+
+    if (excelFile && excelFile.size > 5 * 1024 * 1024) {
+      alert('엑셀 파일 크기는 5MB 이하여야 합니다.');
       return false;
     }
 
@@ -138,22 +156,41 @@ const EventCreatePage = () => {
     try {
       const formDataToSend = new FormData();
       
-      // 이벤트 정보 추가
-      formDataToSend.append('name', formData.name);
-      formDataToSend.append('startAt', formData.startAt);
-      formDataToSend.append('endAt', formData.endAt);
-      formDataToSend.append('breaktime', formData.breaktime.toString());
-      formDataToSend.append('calltime', formData.calltime.toString());
-      formDataToSend.append('notice', formData.notice);
+      // userInfo 객체 생성 (서버 요구사항에 맞게)
+      const userInfo = {
+        name: formData.name.trim(),
+        startAt: formData.startAt,
+        endAt: formData.endAt,
+        breaktime: formData.breaktime,
+        calltime: formData.calltime,
+        notice: formData.notice || '',
+        description: formData.description || ''
+      };
 
-      // 이미지 파일 추가
+      // userInfo를 JSON 문자열로 변환하여 추가
+      formDataToSend.append('userInfo', JSON.stringify(userInfo));
+
+      // 이미지 파일 추가 (실제 파일로 전송)
       if (imageFile) {
-        formDataToSend.append('imageFile', imageFile);
+        formDataToSend.append('image', imageFile);
       }
 
-      // 엑셀 파일 추가
+      // 엑셀 파일 추가 (실제 파일로 전송)
       if (excelFile) {
         formDataToSend.append('fanList', excelFile);
+      }
+
+      // 디버깅을 위한 FormData 내용 출력
+      console.log('📤 전송할 FormData 내용:');
+      console.log('📋 userInfo:', userInfo);
+      console.log('📁 imageFile:', imageFile?.name, imageFile?.size, 'bytes');
+      console.log('📁 excelFile:', excelFile?.name, excelFile?.size, 'bytes');
+      for (let [key, value] of formDataToSend.entries()) {
+        if (value instanceof File) {
+          console.log(`${key}:`, value.name, value.size, 'bytes', value.type);
+        } else {
+          console.log(`${key}:`, value);
+        }
       }
 
       // 실제 API 호출
@@ -166,9 +203,21 @@ const EventCreatePage = () => {
         alert(response.message || '이벤트 생성에 실패했습니다.');
       }
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('이벤트 생성 중 오류가 발생했습니다:', error);
-      alert('이벤트 생성에 실패했습니다. 다시 시도해주세요.');
+      
+      // 서버에서 받은 에러 메시지가 있으면 표시
+      if (error.response?.data?.message) {
+        alert(`이벤트 생성 실패: ${error.response.data.message}`);
+      } else if (error.response?.status === 400) {
+        alert('잘못된 요청입니다. 입력 정보를 확인해주세요.');
+      } else if (error.response?.status === 401) {
+        alert('인증이 필요합니다. 다시 로그인해주세요.');
+      } else if (error.response?.status === 413) {
+        alert('파일 크기가 너무 큽니다. 더 작은 파일을 업로드해주세요.');
+      } else {
+        alert('이벤트 생성에 실패했습니다. 다시 시도해주세요.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -329,22 +378,38 @@ const EventCreatePage = () => {
               </div>
             </div>
 
-            {/* 공지사항 섹션 */}
+            {/* 공지사항 및 설명 섹션 */}
             <div>
-              <h2 className="text-xl font-semibold mb-4 text-gray-800">공지사항</h2>
-              <div>
-                <label htmlFor="notice" className="block text-sm font-medium text-gray-700 mb-2">
-                  공지사항
-                </label>
-                <textarea
-                  id="notice"
-                  name="notice"
-                  value={formData.notice}
-                  onChange={handleInputChange}
-                  rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="이벤트에 대한 공지사항을 입력하세요"
-                />
+              <h2 className="text-xl font-semibold mb-4 text-gray-800">공지사항 및 설명</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label htmlFor="notice" className="block text-sm font-medium text-gray-700 mb-2">
+                    공지사항
+                  </label>
+                  <textarea
+                    id="notice"
+                    name="notice"
+                    value={formData.notice}
+                    onChange={handleInputChange}
+                    rows={4}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="이벤트에 대한 공지사항을 입력하세요"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                    이벤트 설명
+                  </label>
+                  <textarea
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleInputChange}
+                    rows={4}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="이벤트에 대한 설명을 입력하세요"
+                  />
+                </div>
               </div>
             </div>
 

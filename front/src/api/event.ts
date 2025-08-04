@@ -14,6 +14,7 @@ export const eventAPI = {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+      timeout: 30000, // 파일 업로드를 위해 타임아웃 증가
     })
     return response.data
   },
