@@ -5,7 +5,16 @@ import type {
   FanSignupRequest,
   ManagerSignupRequest,
   EmailVerificationResponse,
-  User 
+  User,
+  MyPageData,
+  MyPageUpdateRequest,
+  PasswordChangeRequest,
+  NicknameCheckResponse,
+  ArtistInfo,
+  ArtistListResponse,
+  ArtistSignupRequest,
+  ArtistUpdateRequest,
+  ArtistDeleteRequest
 } from '@/types/auth'
 import axios from 'axios'
 
@@ -18,8 +27,13 @@ const AUTH_ENDPOINTS = {
   VERIFY: '/auth/verify',
   LOGOUT: '/auth/logout',
   VERIFY_IDENTIFICATION: '/auth/verify-identification',
-  SEND_EMAIL_VERIFICATION: '/auth/send-email-verification',
-  VERIFY_EMAIL_CODE: '/auth/verify-email-code'
+  SEND_EMAIL_VERIFICATION: '/auth/verify/email/send_code',
+  VERIFY_EMAIL_CODE: '/auth/verify/email/check_code',
+  // 아티스트 관리 관련 엔드포인트
+  ARTIST_LIST: '/auth/inquiry/artist_list',
+  ARTIST_SIGNUP: '/auth/signup/artist',
+  ARTIST_UPDATE: '/auth/update/artist',
+  ARTIST_DELETE: '/auth/delete/artist'
 }
 
 // 인증 API 서비스
@@ -242,39 +256,43 @@ export const authAPI = {
       console.error('본인인증 API 에러:', error)
       throw error
     }
-  },
-
-  /**
-   * 이메일 인증 코드 발송 API
-   */
-  async sendEmailVerification(email: string): Promise<EmailVerificationResponse> {
-    try {
-      const response = await apiClient.post<EmailVerificationResponse>(
-        AUTH_ENDPOINTS.SEND_EMAIL_VERIFICATION,
-        { email }
-      )
-      return response.data
-    } catch (error) {
-      console.error('이메일 인증 코드 발송 API 에러:', error)
-      throw error
-    }
-  },
-
-  /**
-   * 이메일 인증 코드 확인 API
-   */
-  async verifyEmailCode(email: string, code: string): Promise<EmailVerificationResponse> {
-    try {
-      const response = await apiClient.post<EmailVerificationResponse>(
-        AUTH_ENDPOINTS.VERIFY_EMAIL_CODE,
-        { email, code }
-      )
-      return response.data
-    } catch (error) {
-      console.error('이메일 인증 코드 확인 API 에러:', error)
-      throw error
-    }
   }
+}
+
+// 마이페이지 관련 API
+export const getMyPageData = async (): Promise<MyPageData> => {
+  const response = await apiClient.get('/api/mypage')
+  return response.data
+}
+
+export const updateMyPageData = async (data: MyPageUpdateRequest): Promise<MyPageData> => {
+  const formData = new FormData()
+  
+  // 일반 필드들 추가
+  if (data.nickname) formData.append('nickname', data.nickname)
+  if (data.email) formData.append('email', data.email)
+  if (data.language) formData.append('language', data.language)
+  if (data.groupName) formData.append('groupName', data.groupName)
+  
+  // 파일 필드들 추가
+  if (data.groupImage) formData.append('groupImage', data.groupImage)
+  if (data.artistImage) formData.append('artistImage', data.artistImage)
+  
+  const response = await apiClient.put('/api/mypage', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  })
+  return response.data
+}
+
+export const changePassword = async (data: PasswordChangeRequest): Promise<void> => {
+  await apiClient.put('/api/mypage/password', data)
+}
+
+export const checkNickname = async (nickname: string): Promise<NicknameCheckResponse> => {
+  const response = await apiClient.post('/api/mypage/check-nickname', { nickname })
+  return response.data
 }
 
 // 인증 에러 타입
@@ -325,3 +343,204 @@ export type AuthErrorCode =
   | 'IDENTIFICATION_NOT_VERIFIED'
   | 'COMPANY_VERIFICATION_FAILED'
   | 'POSITION_VERIFICATION_FAILED' 
+
+// 이메일 인증 관련 API
+export const sendVerificationCode = async (email: string): Promise<EmailVerificationResponse> => {
+  try {
+    const response = await apiClient.post<EmailVerificationResponse>(
+      AUTH_ENDPOINTS.SEND_EMAIL_VERIFICATION, 
+      { email }
+    )
+    
+    // 응답 데이터 검증
+    if (!response.data) {
+      throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
+    }
+    
+    console.log('이메일 인증 코드 발송 응답:', response.data)
+    return response.data
+  } catch (error) {
+    console.error('이메일 인증 코드 발송 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 400) {
+        throw new Error('올바르지 않은 이메일 형식입니다.')
+      } else if (error.response?.status === 429) {
+        throw new Error('너무 많은 요청이 발생했습니다. 잠시 후 다시 시도해주세요.')
+      } else if (error.response?.status === 500) {
+        throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
+      } else {
+        throw new Error(error.response?.data?.message || '인증 코드 발송에 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
+}
+
+export const verifyEmailCode = async (email: string, code: string): Promise<EmailVerificationResponse> => {
+  try {
+    const response = await apiClient.post<EmailVerificationResponse>(
+      AUTH_ENDPOINTS.VERIFY_EMAIL_CODE, 
+      { email, code }
+    )
+    
+    // 응답 데이터 검증
+    if (!response.data) {
+      throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
+    }
+    
+    console.log('이메일 인증 코드 검증 응답:', response.data)
+    return response.data
+  } catch (error) {
+    console.error('이메일 인증 코드 검증 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 400) {
+        throw new Error('인증 코드가 올바르지 않습니다.')
+      } else if (error.response?.status === 404) {
+        throw new Error('인증 코드가 만료되었습니다.')
+      } else if (error.response?.status === 500) {
+        throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
+      } else {
+        throw new Error(error.response?.data?.message || '인증 코드 검증에 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
+}
+
+// 아티스트 관리 관련 API
+export const artistAPI = {
+  /**
+   * 아티스트 목록 조회
+   */
+  async getArtistList(): Promise<ArtistListResponse> {
+    try {
+      const response = await apiClient.get(AUTH_ENDPOINTS.ARTIST_LIST)
+      console.log('아티스트 목록 조회 응답:', response.data)
+      return response.data
+    } catch (error) {
+      console.error('아티스트 목록 조회 에러:', error)
+      
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          throw new Error('인증이 필요합니다.')
+        } else if (error.response?.status === 403) {
+          throw new Error('매니저 권한이 필요합니다.')
+        } else {
+          throw new Error(error.response?.data?.message || '아티스트 목록 조회에 실패했습니다.')
+        }
+      }
+      
+      throw error
+    }
+  },
+
+  /**
+   * 아티스트 등록
+   */
+  async signupArtist(signupData: ArtistSignupRequest): Promise<{ success: boolean; message: string }> {
+    try {
+      const formData = new FormData()
+      formData.append('name', signupData.name)
+      formData.append('email', signupData.email)
+      
+      if (signupData.profileImage) {
+        formData.append('profileImage', signupData.profileImage)
+      }
+      
+      const response = await apiClient.post(AUTH_ENDPOINTS.ARTIST_SIGNUP, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+      
+      console.log('아티스트 등록 응답:', response.data)
+      return response.data
+    } catch (error) {
+      console.error('아티스트 등록 에러:', error)
+      
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 400) {
+          throw new Error('입력 정보가 올바르지 않습니다.')
+        } else if (error.response?.status === 409) {
+          throw new Error('이미 존재하는 이메일입니다.')
+        } else if (error.response?.status === 413) {
+          throw new Error('업로드 파일이 너무 큽니다.')
+        } else if (error.response?.status === 415) {
+          throw new Error('지원하지 않는 파일 형식입니다.')
+        } else {
+          throw new Error(error.response?.data?.message || '아티스트 등록에 실패했습니다.')
+        }
+      }
+      
+      throw error
+    }
+  },
+
+  /**
+   * 아티스트 정보 수정
+   */
+  async updateArtist(updateData: ArtistUpdateRequest): Promise<{ success: boolean; message: string }> {
+    try {
+      const formData = new FormData()
+      formData.append('uuid', updateData.uuid)
+      
+      if (updateData.name) formData.append('name', updateData.name)
+      if (updateData.email) formData.append('email', updateData.email)
+      if (updateData.profileImage) formData.append('profileImage', updateData.profileImage)
+      
+      const response = await apiClient.put(AUTH_ENDPOINTS.ARTIST_UPDATE, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+      
+      console.log('아티스트 수정 응답:', response.data)
+      return response.data
+    } catch (error) {
+      console.error('아티스트 수정 에러:', error)
+      
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 400) {
+          throw new Error('입력 정보가 올바르지 않습니다.')
+        } else if (error.response?.status === 404) {
+          throw new Error('아티스트를 찾을 수 없습니다.')
+        } else if (error.response?.status === 409) {
+          throw new Error('이미 존재하는 이메일입니다.')
+        } else {
+          throw new Error(error.response?.data?.message || '아티스트 수정에 실패했습니다.')
+        }
+      }
+      
+      throw error
+    }
+  },
+
+  /**
+   * 아티스트 삭제
+   */
+  async deleteArtist(uuid: string): Promise<{ success: boolean; message: string }> {
+    try {
+      const response = await apiClient.delete(`${AUTH_ENDPOINTS.ARTIST_DELETE}/${uuid}`)
+      console.log('아티스트 삭제 응답:', response.data)
+      return response.data
+    } catch (error) {
+      console.error('아티스트 삭제 에러:', error)
+      
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 404) {
+          throw new Error('아티스트를 찾을 수 없습니다.')
+        } else if (error.response?.status === 403) {
+          throw new Error('삭제 권한이 없습니다.')
+        } else {
+          throw new Error(error.response?.data?.message || '아티스트 삭제에 실패했습니다.')
+        }
+      }
+      
+      throw error
+    }
+  }
+} 

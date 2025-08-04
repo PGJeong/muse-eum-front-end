@@ -11,6 +11,9 @@ import ArtistVideoRoomPage from './pages/ArtistVideoRoomPage'
 import EventListPage from './pages/EventListPage'
 import EventDetailPage from './pages/EventDetailPage'
 import EventCreatePage from './pages/EventCreatePage'
+import MyPage from './pages/MyPage'
+import ArtistManagementPage from './pages/ArtistManagementPage'
+import ManagerEventsPage from './pages/ManagerEventsPage'
 import './App.css'
 
 function App() {
@@ -23,6 +26,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/mypage" element={<MyPage />} />
             <Route path="/archive" element={<ArchivePage />} />
             <Route path="/archive/:id" element={<PhotobookDetailPage />} />
             {/* <Route path="/waiting-room" element={<WaitingRoomPage />} /> */}
@@ -38,6 +42,9 @@ function App() {
             <Route path="/events" element={<EventListPage />} />
             <Route path="/events/create" element={<EventCreatePage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
+            {/* 매니저 전용 라우트 */}
+            <Route path="/manager/artists" element={<ArtistManagementPage />} />
+            <Route path="/manager/events" element={<ManagerEventsPage />} />
           </Routes>
         </main>
       </div>
