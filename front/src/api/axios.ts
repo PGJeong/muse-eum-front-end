@@ -1,13 +1,16 @@
 import axios from 'axios'
 import { authAPI } from './auth'
 
-// API 기본 설정
-const API_BASE_URL = 'https://i13e204.p.ssafy.io'
+// 🔄 환경별 API 설정 (수정된 부분)
+const isDevelopment = import.meta.env.DEV // Vite 환경변수 사용
+const API_BASE_URL = isDevelopment
+  ? '' // 개발 환경: 빈 문자열 (프록시 사용)
+  : 'https://i13e204.p.ssafy.io' // 프로덕션: 실제 서버 주소
 const API_VERSION = '/api/v1'
 
 // axios 인스턴스 생성 (기본 설정 포함)
 export const apiClient = axios.create({
-  baseURL: `${API_BASE_URL}${API_VERSION}`,
+  baseURL: `${API_BASE_URL}${API_VERSION}`, // 환경에 따라 다른 baseURL
   timeout: 10000,
   withCredentials: true, // 쿠키 자동 전송을 위해 true로 설정
   headers: {
@@ -15,7 +18,40 @@ export const apiClient = axios.create({
   },
 })
 
-// 인증을 위한 요청 인터셉터
+// 🐛 개발 환경에서 요청/응답 로깅 (새로 추가된 부분)
+if (isDevelopment) {
+  // 요청 로그
+  apiClient.interceptors.request.use((request) => {
+    console.log('🚀 API Request:', request.method?.toUpperCase(), request.url)
+    if (request.data) {
+      console.log('📤 Request Data:', request.data)
+    }
+    return request
+  })
+
+  // 응답 로그
+  apiClient.interceptors.response.use(
+    (response) => {
+      console.log('✅ API Response:', response.status, response.config.url)
+      console.log('📥 Response Data:', response.data)
+      return response
+    },
+    (error) => {
+      console.log(
+        '❌ API Error:',
+        error.response?.status,
+        error.config?.url,
+        error.message,
+      )
+      if (error.response?.data) {
+        console.log('📥 Error Data:', error.response.data)
+      }
+      return Promise.reject(error)
+    },
+  )
+}
+
+// 인증을 위한 요청 인터셉터 (기존과 동일)
 apiClient.interceptors.request.use(
   (config) => {
     // localStorage에서 액세스 토큰 가져오기
@@ -30,7 +66,7 @@ apiClient.interceptors.request.use(
   },
 )
 
-// 에러 처리를 위한 응답 인터셉터
+// 에러 처리를 위한 응답 인터셉터 (기존과 동일)
 apiClient.interceptors.response.use(
   (response) => {
     return response
@@ -76,3 +112,24 @@ apiClient.interceptors.response.use(
 )
 
 export default apiClient
+
+/*
+📝 수정 내용 요약:
+
+🔄 주요 변경사항:
+1. API_BASE_URL을 환경별로 설정
+   - 개발환경: '' (빈 문자열) → 프록시 사용
+   - 프로덕션: 'https://i13e204.p.ssafy.io' → 직접 통신
+
+2. 개발환경 디버깅 로그 추가
+   - 모든 API 요청/응답을 콘솔에서 확인 가능
+   - 에러 발생 시 상세 정보 출력
+
+🎯 작동 원리:
+- 개발환경: localhost:5173/api/v1/events → Vite 프록시 → https://i13e204.p.ssafy.io/api/v1/events
+- 프로덕션: 배포된사이트/api/v1/events → 직접 → https://i13e204.p.ssafy.io/api/v1/events
+
+✅ 기존 설정 유지:
+- 토큰 관리, 인터셉터, 에러 처리 로직은 그대로 유지
+- withCredentials, timeout 등 기본 설정도 동일
+*/
