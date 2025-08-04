@@ -47,6 +47,8 @@ const EmailVerification: React.FC<EmailVerificationProps> = ({
   const handleSendVerificationCode = useCallback(async () => {
     if (!email || disabled) return
 
+    console.log('이메일 인증 코드 발송 시작:', { email, disabled })
+
     setVerificationState(prev => ({
       ...prev,
       isSending: true,
@@ -55,7 +57,10 @@ const EmailVerification: React.FC<EmailVerificationProps> = ({
     }))
 
     try {
-      await sendVerificationCode(email)
+      console.log('sendVerificationCode API 호출:', email)
+      const response = await sendVerificationCode(email)
+      console.log('이메일 인증 코드 발송 성공:', response)
+      
       setVerificationState(prev => ({
         ...prev,
         isSending: false,
@@ -63,6 +68,7 @@ const EmailVerification: React.FC<EmailVerificationProps> = ({
         remainingTime: 180 // 3분
       }))
     } catch (error) {
+      console.error('이메일 인증 코드 발송 실패:', error)
       setVerificationState(prev => ({
         ...prev,
         isSending: false,
@@ -100,6 +106,8 @@ const EmailVerification: React.FC<EmailVerificationProps> = ({
     const code = verificationCode.join('')
     if (code.length !== 6) return
 
+    console.log('이메일 인증 코드 검증 시작:', { email, code })
+
     setVerificationState(prev => ({
       ...prev,
       isChecking: true,
@@ -107,9 +115,14 @@ const EmailVerification: React.FC<EmailVerificationProps> = ({
     }))
 
     try {
+      console.log('verifyEmailCode API 호출:', { email, code })
       const response = await verifyEmailCode(email, code)
+      console.log('이메일 인증 코드 검증 응답:', response)
       
-      if (response.isSuccess && response.result?.verified) {
+      // isSuccess만으로 인증 완료 판단
+      if (response.isSuccess) {
+        console.log('인증 성공:', response)
+        
         setVerificationState(prev => ({
           ...prev,
           isChecking: false,
@@ -122,6 +135,7 @@ const EmailVerification: React.FC<EmailVerificationProps> = ({
         throw new Error(response.message || '인증에 실패했습니다.')
       }
     } catch (error) {
+      console.error('이메일 인증 코드 검증 실패:', error)
       setVerificationState(prev => ({
         ...prev,
         isChecking: false,
@@ -165,7 +179,7 @@ const EmailVerification: React.FC<EmailVerificationProps> = ({
             {verificationCode.map((digit, index) => (
               <input
                 key={index}
-                ref={el => inputRefs.current[index] = el}
+                ref={(el) => { inputRefs.current[index] = el }}
                 type="text"
                 maxLength={1}
                 value={digit}

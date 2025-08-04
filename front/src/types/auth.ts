@@ -84,9 +84,12 @@ export interface EmailVerificationResponse {
   isSuccess: boolean
   message?: string
   result?: {
-    verified: boolean
+    verified?: boolean
     email?: string
-  }
+  } | null
+  // 서버 응답 구조에 따라 추가 필드들
+  code?: number
+  httpStatus?: string
 }
 
 export interface EmailVerificationState {
