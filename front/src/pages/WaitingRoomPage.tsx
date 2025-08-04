@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useParams } from 'react-router-dom' // 🆕 useParams import 추가
+import { useParams } from 'react-router-dom'
 import Header from '../components/common/Header'
 import VideoSection from '../components/video/VideoSection'
 import Sidebar from '../components/sidebar/Sidebar'
@@ -12,7 +12,6 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import type { TutorialStep } from '../types/tutorial.types'
 
 const WaitingRoomPage: React.FC = () => {
-  // 🆕 URL에서 eventId 가져오기
   const { eventId } = useParams<{ eventId: string }>()
 
   const {
@@ -45,14 +44,9 @@ const WaitingRoomPage: React.FC = () => {
         '화면 하단의 차단 버튼을 눌러 실시간 번역 차단을 켜거나 끌 수 있습니다. 차단이 켜져 있으면 영상의 음성이 실시간으로 번역되어 화면에 표시됩니다.',
     },
     {
-      title: '모드 전환',
+      title: '실시간 기념사진 촬영',
       content:
-        '화면 상단에서 두 가지 모드로 전환할 수 있습니다. "실시간 인식내용 활영 모드"와 "영통끝낸 모드" 중에서 원하는 모드를 선택하여 다양한 방식으로 콘텐츠를 즐겨보세요.',
-    },
-    {
-      title: '채팅',
-      content:
-        '우측 패널의 채팅 기능을 통해 다른 시청자들과 실시간으로 소통할 수 있습니다. 질문이나 의견을 자유롭게 나누어 보세요.',
+        '실시간 인생네컷 촬영 모드 버튼을 클릭하면 특별한 순간을 기념사진으로 남길 수 있습니다. 다양한 프레임과 효과를 선택해서 나만의 추억을 만들어보세요.',
     },
     {
       title: '대본',
@@ -60,9 +54,14 @@ const WaitingRoomPage: React.FC = () => {
         '대본 탭에서 전체 영상의 스크립트를 확인할 수 있습니다. 특정 부분으로 바로 이동하거나 내용을 검색할 수 있습니다.',
     },
     {
-      title: '남은 시간 안내',
+      title: '채팅',
       content:
-        '하단 프로그레스 바에서 현재 재생 위치와 남은 시간을 확인할 수 있습니다. 마우스를 올려놓으면 더 자세한 정보를 볼 수 있습니다.',
+        '우측 패널의 채팅 기능을 통해 다른 시청자들과 실시간으로 소통할 수 있습니다. 질문이나 의견을 자유롭게 나누어 보세요.',
+    },
+    {
+      title: '시간 확인',
+      content:
+        '화면 상단 중앙의 타이머를 통해 현재 시간을 확인할 수 있습니다. 이벤트 진행 시간과 남은 시간을 파악하여 더 나은 시청 경험을 즐기세요.',
     },
   ]
 
@@ -91,10 +90,10 @@ const WaitingRoomPage: React.FC = () => {
     setTutorialStep(1)
   }
 
-  // 모달이 열려있을 때 배경 흐림 처리
-  const shouldBlurBackground = isSettingsModalOpen || isTutorialOpen
+  // 모달이 열려있을 때 배경 흐림 처리 (단, 튜토리얼은 제외)
+  const shouldBlurBackground = isSettingsModalOpen
 
-  // 🆕 eventId가 없는 경우 에러 처리
+  // eventId가 없는 경우 에러 처리
   if (!eventId) {
     return (
       <div
@@ -216,7 +215,7 @@ const WaitingRoomPage: React.FC = () => {
         />
       )}
 
-      {/* 🆕 설정 모달에 eventId 전달 */}
+      {/* 설정 모달에 eventId 전달 */}
       <SettingsModal eventId={eventId} onComplete={handleSettingsComplete} />
 
       {/* 튜토리얼 모달 */}

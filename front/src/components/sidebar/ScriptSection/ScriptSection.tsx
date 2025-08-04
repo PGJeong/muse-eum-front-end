@@ -293,6 +293,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
 
   return (
     <div
+      data-tutorial="script-section"
       style={{
         border: '2px solid #999',
         backgroundColor: 'white',
