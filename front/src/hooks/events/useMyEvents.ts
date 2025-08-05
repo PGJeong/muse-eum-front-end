@@ -92,45 +92,41 @@ export const useMyEvents = (): UseMyEventsReturn => {
   }, [loadEvents])
 
   // 영상통화 입장 핸들러 (팬용)
-  const handleJoinVideoCall = useCallback(async (eventId: number) => {
-    try {
-      console.log('=== 팬 대기실 토큰 발급 시작 ===')
-      console.log('eventId:', eventId)
+  const handleJoinVideoCall = useCallback(
+    async (eventId: number) => {
+      try {
+        console.log('=== 팬 대기실 토큰 발급 시작 ===')
+        console.log('eventId:', eventId)
 
-      const response = await eventAPI.getFanWaitingRoomToken(eventId)
+        const response = await eventAPI.getFanWaitingRoomToken(eventId)
 
-      if (response.isSuccess) {
-        console.log('토큰 발급 성공:', response.result)
+        if (response.isSuccess) {
+          console.log('토큰 발급 성공:', response.result)
 
-        // 성공 시 대기실 입장 처리
-        const { token, connectionId } = response.result
+          // 성공 시 대기실 페이지로 즉시 이동
+          console.log(`대기실 페이지로 이동: /waiting-room/${eventId}`)
+          navigate(`/waiting-room/${eventId}`)
+        }
+      } catch (err: any) {
+        console.error('=== 팬 토큰 발급 에러 ===')
+        console.error('eventId:', eventId)
+        console.error('전체 에러:', err)
 
-        // TODO: 실제로는 대기실 페이지로 이동하거나 WebRTC 연결
-        alert(
-          `대기실 입장 토큰을 받았습니다!\nToken: ${token.substring(0, 20)}...\nConnection ID: ${connectionId}`,
-        )
-
-        // 대기실 페이지로 이동 (예시)
-        // navigate(`/waiting-room?token=${token}&connectionId=${connectionId}`)
+        if (err?.response?.status === 404) {
+          alert(
+            '대기실이 아직 생성되지 않았습니다.\n매니저가 대기실을 생성할 때까지 기다려주세요.',
+          )
+        } else if (err?.response?.status === 401) {
+          alert('로그인이 필요합니다.')
+        } else if (err?.response?.status === 403) {
+          alert('참여 권한이 없습니다.')
+        } else {
+          alert('대기실 입장에 실패했습니다. 다시 시도해주세요.')
+        }
       }
-    } catch (err: any) {
-      console.error('=== 팬 토큰 발급 에러 ===')
-      console.error('eventId:', eventId)
-      console.error('전체 에러:', err)
-
-      if (err?.response?.status === 404) {
-        alert(
-          '대기실이 아직 생성되지 않았습니다.\n매니저가 대기실을 생성할 때까지 기다려주세요.',
-        )
-      } else if (err?.response?.status === 401) {
-        alert('로그인이 필요합니다.')
-      } else if (err?.response?.status === 403) {
-        alert('참여 권한이 없습니다.')
-      } else {
-        alert('대기실 입장에 실패했습니다. 다시 시도해주세요.')
-      }
-    }
-  }, [])
+    },
+    [navigate],
+  )
 
   // 대본 작성 핸들러
   const handleWriteScript = useCallback((eventId: number) => {

@@ -139,7 +139,9 @@ export const eventAPI = {
       // const response = await apiClient.post(`/manager/events/${eventId}/waiting-rooms`)
 
       // 현재 경로 (수정하세요!)
-      const response = await apiClient.post(`/events/${eventId}/waiting-rooms`)
+      const response = await apiClient.post(
+        `/rooms/waiting-room/events/${eventId}`,
+      )
 
       return response.data
     } catch (error) {

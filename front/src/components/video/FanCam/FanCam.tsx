@@ -1,4 +1,6 @@
-import React, { useRef, useEffect } from 'react'
+// src/components/video/FanCam/FanCam.tsx
+import React, { useEffect, useRef } from 'react'
+import { useWaitingRoomStore } from '../../../store/useWaitingRoomStore'
 
 interface FanCamProps {
   camOn: boolean
@@ -7,125 +9,136 @@ interface FanCamProps {
 
 const FanCam: React.FC<FanCamProps> = ({ camOn, stream }) => {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const { publisher } = useWaitingRoomStore()
 
-  // 스트림이 변경될 때 비디오 요소에 연결
   useEffect(() => {
-    const video = videoRef.current
-    if (!video) return
+    const videoElement = videoRef.current
+    if (!videoElement) return
 
-    if (stream && camOn) {
-      console.log('FanCam: 스트림 연결 중...', stream)
-      video.srcObject = stream
+    if (camOn && publisher) {
+      // OpenVidu 퍼블리셔를 비디오 엘리먼트에 연결
+      try {
+        publisher.addVideoElement(videoElement)
+        console.log('OpenVidu 퍼블리셔를 비디오 엘리먼트에 연결됨')
+      } catch (error) {
+        console.error('OpenVidu 비디오 엘리먼트 연결 실패:', error)
 
-      // 비디오가 로드되면 재생
-      const handleLoadedMetadata = () => {
-        console.log('FanCam: 비디오 메타데이터 로드됨')
-        video.play().catch((error) => {
-          console.error('FanCam: 비디오 재생 오류:', error)
-        })
+        // 폴백: 기존 방식으로 스트림 연결
+        if (stream) {
+          videoElement.srcObject = stream
+          videoElement.play().catch(console.error)
+        }
       }
-
-      video.addEventListener('loadedmetadata', handleLoadedMetadata)
-
-      // 이미 메타데이터가 로드된 경우 즉시 재생
-      if (video.readyState >= 1) {
-        video.play().catch((error) => {
-          console.error('FanCam: 비디오 재생 오류:', error)
-        })
-      }
-
-      return () => {
-        video.removeEventListener('loadedmetadata', handleLoadedMetadata)
-      }
+    } else if (camOn && stream) {
+      // 폴백: 기존 MediaStream 방식
+      videoElement.srcObject = stream
+      videoElement.play().catch((error) => {
+        console.error('비디오 재생 실패:', error)
+      })
     } else {
-      console.log('FanCam: 스트림 제거')
-      video.srcObject = null
+      // 카메라가 꺼져있을 때
+      videoElement.srcObject = null
     }
-  }, [stream, camOn])
 
-  // 디버깅을 위한 로그
-  useEffect(() => {
-    console.log('FanCam 상태:', { camOn, hasStream: !!stream })
-  }, [camOn, stream])
+    // 컴포넌트 언마운트 시 정리
+    return () => {
+      if (videoElement) {
+        videoElement.srcObject = null
+      }
+    }
+  }, [camOn, stream, publisher])
 
   return (
     <div
       style={{
         flex: 1,
-        border: '2px solid #999',
-        backgroundColor: camOn ? '#000' : '#f0f0f0',
+        backgroundColor: '#000',
+        borderRadius: '8px',
+        overflow: 'hidden',
         position: 'relative',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        overflow: 'hidden',
+        minHeight: '200px',
       }}
     >
-      {camOn && stream ? (
+      {camOn ? (
         <video
           ref={videoRef}
           autoPlay
           muted
           playsInline
-          onLoadedMetadata={() => {
-            console.log('FanCam: 비디오 onLoadedMetadata 호출됨')
-          }}
-          onCanPlay={() => {
-            console.log('FanCam: 비디오 재생 준비됨')
-          }}
-          onPlay={() => {
-            console.log('FanCam: 비디오 재생 시작됨')
-          }}
-          onError={(e) => {
-            console.error('FanCam: 비디오 에러:', e)
-          }}
           style={{
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            backgroundColor: '#000',
+            transform: 'scaleX(-1)', // 셀프카메라처럼 좌우 반전
           }}
         />
       ) : (
-        <span style={{ fontSize: '18px', color: '#666' }}>Fan CAM</span>
-      )}
-
-      {/* 카메라 상태 표시 */}
-      {camOn && stream && (
         <div
           style={{
-            position: 'absolute',
-            top: '8px',
-            right: '8px',
-            backgroundColor: 'rgba(76, 175, 80, 0.8)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
             color: 'white',
-            padding: '4px 8px',
-            borderRadius: '12px',
-            fontSize: '10px',
-            fontWeight: 'bold',
+            textAlign: 'center',
+            padding: '20px',
           }}
         >
-          LIVE
+          <div
+            style={{
+              width: '60px',
+              height: '60px',
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: '15px',
+              fontSize: '24px',
+            }}
+          >
+            📷
+          </div>
+          <p style={{ margin: 0, fontSize: '14px', opacity: 0.8 }}>
+            카메라가 꺼져 있습니다
+          </p>
         </div>
       )}
 
-      {/* 디버깅 정보 (개발 중에만 표시) */}
-      {process.env.NODE_ENV === 'development' && (
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '8px',
-            left: '8px',
-            backgroundColor: 'rgba(0,0,0,0.7)',
-            color: 'white',
-            padding: '4px 8px',
-            borderRadius: '4px',
-            fontSize: '10px',
-          }}
-        >
-          Cam: {camOn ? 'ON' : 'OFF'} | Stream: {stream ? 'YES' : 'NO'}
-        </div>
-      )}
+      {/* 연결 상태 표시 */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '10px',
+          left: '10px',
+          backgroundColor: 'rgba(0, 0, 0, 0.7)',
+          color: 'white',
+          padding: '4px 8px',
+          borderRadius: '4px',
+          fontSize: '12px',
+        }}
+      >
+        {publisher ? 'OpenVidu 연결됨' : '연결 대기 중...'}
+      </div>
+
+      {/* 팬 카메라 라벨 */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: '10px',
+          left: '10px',
+          backgroundColor: 'rgba(0, 0, 0, 0.7)',
+          color: 'white',
+          padding: '4px 8px',
+          borderRadius: '4px',
+          fontSize: '12px',
+        }}
+      >
+        나
+      </div>
     </div>
   )
 }

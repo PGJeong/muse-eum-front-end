@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import Header from '../components/common/Header'
 import VideoSection from '../components/video/VideoSection'
@@ -22,6 +22,8 @@ const WaitingRoomPage: React.FC = () => {
     photoModeOpen,
     stream,
     currentPhotoIndex,
+    isConnecting,
+    connectionError,
     setMicOn,
     setTranslationOn,
     setSidebarOpen,
@@ -29,6 +31,9 @@ const WaitingRoomPage: React.FC = () => {
     setCurrentPhotoIndex,
     resetPhotoMode,
     toggleCamera,
+    toggleMicrophone,
+    connectToWaitingRoom,
+    disconnectFromWaitingRoom,
   } = useWaitingRoomStore()
 
   const { isOpen: isSettingsModalOpen } = useSettingsStore()
@@ -65,6 +70,20 @@ const WaitingRoomPage: React.FC = () => {
     },
   ]
 
+  // OpenVidu 연결 (페이지 로드 시 자동 실행)
+  useEffect(() => {
+    if (eventId && !isConnecting && !stream) {
+      console.log('페이지 로드 시 대기실 자동 연결 시작')
+      connectToWaitingRoom(eventId)
+    }
+
+    // 컴포넌트 언마운트 시 연결 해제
+    return () => {
+      console.log('페이지 언마운트 시 대기실 연결 해제')
+      disconnectFromWaitingRoom()
+    }
+  }, [eventId])
+
   // 설정 모달 완료 시 튜토리얼 시작
   const handleSettingsComplete = () => {
     setIsTutorialOpen(true)
@@ -90,6 +109,13 @@ const WaitingRoomPage: React.FC = () => {
     setTutorialStep(1)
   }
 
+  // 마이크 토글 핸들러 (OpenVidu 기반)
+  const handleMicToggle = (value: boolean) => {
+    if (micOn !== value) {
+      toggleMicrophone()
+    }
+  }
+
   // 모달이 열려있을 때 배경 흐림 처리 (단, 튜토리얼은 제외)
   const shouldBlurBackground = isSettingsModalOpen
 
@@ -112,6 +138,67 @@ const WaitingRoomPage: React.FC = () => {
         <div style={{ textAlign: 'center' }}>
           <h2>이벤트 ID를 찾을 수 없습니다</h2>
           <p>올바른 이벤트 URL로 접근해주세요.</p>
+        </div>
+      </div>
+    )
+  }
+
+  // 연결 중 또는 에러 상태 표시
+  if (isConnecting) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <h2>대기실에 연결 중...</h2>
+          <p>잠시만 기다려주세요.</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (connectionError) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <h2>연결 실패</h2>
+          <p>{connectionError}</p>
+          <button
+            onClick={() => connectToWaitingRoom(eventId)}
+            style={{
+              padding: '10px 20px',
+              marginTop: '10px',
+              backgroundColor: '#007bff',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            다시 시도
+          </button>
         </div>
       </div>
     )
@@ -145,19 +232,20 @@ const WaitingRoomPage: React.FC = () => {
                 whiteSpace: 'nowrap',
               }}
             >
-              입장번호 / 전체인원
+              대기실 연결됨
             </div>
             <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
-                backgroundColor: '#e9e9e9',
+                backgroundColor: connectionError ? '#ffebee' : '#e8f5e8',
                 marginBottom: '3px',
                 fontSize: '12px',
                 whiteSpace: 'nowrap',
+                color: connectionError ? '#c62828' : '#2e7d32',
               }}
             >
-              남은 대기인원 &nbsp;&nbsp; N
+              {connectionError ? '연결 오류' : 'OpenVidu 연결됨'}
             </div>
           </>
         }
@@ -196,7 +284,7 @@ const WaitingRoomPage: React.FC = () => {
           camOn={camOn}
           translationOn={translationOn}
           sidebarOpen={sidebarOpen}
-          setMicOn={setMicOn}
+          setMicOn={handleMicToggle}
           setTranslationOn={setTranslationOn}
           setSidebarOpen={setSidebarOpen}
           setPhotoModeOpen={setPhotoModeOpen}
