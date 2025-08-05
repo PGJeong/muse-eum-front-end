@@ -1,40 +1,40 @@
-import { useParams } from 'react-router-dom'
-import { useState, useEffect } from 'react'
-import { eventAPI } from '../api/event'
-import type { Event } from '../types/event'
+// src/components/events/EventDetailCard.tsx
 
-const EventDetailPage = () => {
-  const { id } = useParams<{ id: string }>()
-  const [event, setEvent] = useState<Event | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+import React from 'react'
+import type { Event } from '@/types/event'
 
-  useEffect(() => {
-    const fetchEvent = async () => {
-      if (!id) {
-        setError('이벤트 ID가 없습니다.')
-        setLoading(false)
-        return
-      }
+interface EventDetailCardProps {
+  event: Event
+  onJoinVideoCall: (eventId: number) => void
+  onWriteScript: (eventId: number) => void
+}
 
-      try {
-        setLoading(true)
-        setError(null)
+const EventDetailCard: React.FC<EventDetailCardProps> = ({
+  event,
+  onJoinVideoCall,
+  onWriteScript,
+}) => {
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('ko-KR', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    })
+  }
 
-        const response = await eventAPI.getEvent(id)
-
-        // 실제 서버 응답: response.result.event가 Event 객체
-        setEvent(response.result.event)
-      } catch (err) {
-        console.error('이벤트 상세 정보 로드 실패:', err)
-        setError('이벤트 정보를 불러오는데 실패했습니다.')
-      } finally {
-        setLoading(false)
-      }
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'ONAIR':
+        return 'bg-red-100 text-red-800 border-red-300'
+      case 'WAITING':
+        return 'bg-blue-100 text-blue-800 border-blue-300'
+      case 'ENDED':
+        return 'bg-gray-100 text-gray-800 border-gray-300'
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-300'
     }
-
-    fetchEvent()
-  }, [id])
+  }
 
   const getStatusText = (status: string) => {
     switch (status) {
@@ -49,242 +49,93 @@ const EventDetailPage = () => {
     }
   }
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'WAITING':
-        return 'bg-blue-500'
-      case 'ONAIR':
-        return 'bg-red-500'
-      case 'ENDED':
-        return 'bg-gray-500'
-      default:
-        return 'bg-gray-500'
-    }
-  }
-
-  // 날짜 포맷팅 함수
-  const formatDate = (dateString: string) => {
-    try {
-      const date = new Date(dateString)
-      return date.toLocaleDateString('ko-KR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    } catch {
-      return dateString
-    }
-  }
-
-  const handleRetry = () => {
-    if (id) {
-      const fetchEvent = async () => {
-        try {
-          setLoading(true)
-          setError(null)
-          const response = await eventAPI.getEvent(id)
-          setEvent(response.result.event)
-        } catch (err) {
-          console.error('이벤트 상세 정보 로드 실패:', err)
-          setError('이벤트 정보를 불러오는데 실패했습니다.')
-        } finally {
-          setLoading(false)
-        }
-      }
-      fetchEvent()
-    }
-  }
-
-  if (loading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
-          {/* 로딩 스켈레톤 */}
-          <div className="animate-pulse">
-            <div className="w-full h-96 bg-gray-300 rounded-lg mb-8"></div>
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <div className="flex items-center justify-between mb-6">
-                <div className="h-8 bg-gray-300 rounded w-1/2"></div>
-                <div className="h-8 bg-gray-300 rounded w-20"></div>
-              </div>
-              <div className="mb-6">
-                <div className="h-6 bg-gray-300 rounded w-1/4 mb-4"></div>
-              </div>
-              <div className="space-y-3">
-                <div className="h-4 bg-gray-300 rounded"></div>
-                <div className="h-4 bg-gray-300 rounded"></div>
-                <div className="h-4 bg-gray-300 rounded w-3/4"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center py-12">
-          <div className="mb-4">
-            <svg
-              className="w-16 h-16 mx-auto text-red-500"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </div>
-          <h1 className="text-2xl font-bold text-gray-800 mb-4">
-            오류가 발생했습니다
-          </h1>
-          <p className="text-gray-600 mb-6">{error}</p>
-          <button
-            onClick={handleRetry}
-            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
-          >
-            다시 시도
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  if (!event) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center py-12">
-          <div className="mb-4">
-            <svg
-              className="w-16 h-16 mx-auto text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.02-5.324-2.709"
-              />
-            </svg>
-          </div>
-          <h1 className="text-2xl font-bold text-gray-800 mb-4">
-            이벤트를 찾을 수 없습니다
-          </h1>
-          <p className="text-gray-600 mb-6">
-            요청하신 이벤트가 존재하지 않거나 삭제되었을 수 있습니다.
-          </p>
-          <button
-            onClick={() => window.history.back()}
-            className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
-          >
-            돌아가기
-          </button>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-4xl mx-auto">
-        {/* 이벤트 이미지 */}
-        <div className="aspect-w-16 aspect-h-9 mb-8">
-          <img
-            src={event.imageUrl}
-            alt={event.name}
-            className="w-full h-96 object-cover rounded-lg"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement
-              target.src =
-                'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDgwMCA2MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNjAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0zMjAgMzAwQzMyMCAyNzguMTc5IDMzNy4xNzkgMjYxIDM1OSAyNjFDMzgwLjgyMSAyNjEgMzk4IDI3OC4xNzkgMzk4IDMwMEMzOTggMzIxLjgyMSAzODAuODIxIDMzOSAzNTkgMzM5QzMzNy4xNzkgMzM5IDMyMCAzMjEuODIxIDMyMCAzMDBaIiBmaWxsPSIjOUI5QkEwIi8+CjxwYXRoIGQ9Ik0zNTkgNDgwQzM4MC44MjEgNDgwIDM5OCA0OTguMTc5IDM5OCA1MjBDMzk4IDU0MS44MjEgMzgwLjgyMSA1NTkgMzU5IDU1OUMzMzcuMTc5IDU1OSAzMjAgNTQxLjgyMSAzMjAgNTIwQzMyMCA0OTguMTc5IDMzNy4xNzkgNDgwIDM1OSA0ODBaIiBmaWxsPSIjOUI5QkEwIi8+Cjwvc3ZnPgo='
-            }}
-          />
+    <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-4">
+      <div className="flex flex-col md:flex-row gap-6">
+        {/* 왼쪽: 이벤트 이미지 */}
+        <div className="flex-shrink-0">
+          <div className="w-48 h-48 bg-gray-200 rounded-lg overflow-hidden">
+            {event.imageUrl ? (
+              <img
+                src={event.imageUrl}
+                alt={event.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-gray-500">
+                <svg
+                  className="w-16 h-16"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* 이벤트 정보 */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold text-gray-800">{event.name}</h1>
-            <span
-              className={`px-4 py-2 text-white rounded-full text-sm font-medium ${getStatusColor(event.status)}`}
-            >
-              {getStatusText(event.status)}
-            </span>
-          </div>
-
+        {/* 오른쪽: 이벤트 정보 및 버튼들 */}
+        <div className="flex-1 flex flex-col justify-between">
+          {/* 이벤트 정보 */}
           <div className="mb-6">
-            <div className="flex items-center text-gray-600 mb-4">
-              <svg
-                className="w-5 h-5 mr-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
-              <span className="text-lg">{formatDate(event.startAt)}</span>
-            </div>
-          </div>
-
-          {/* 이벤트 설명 */}
-          {event.description && (
-            <div className="prose max-w-none mb-8">
-              <h2 className="text-xl font-semibold mb-4 text-gray-800">
-                이벤트 소개
+            <div className="flex items-start justify-between mb-2">
+              <h2 className="text-xl font-bold text-gray-900 leading-tight">
+                {event.name}
               </h2>
-              <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
-                {event.description}
-              </p>
+              <span
+                className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(
+                  event.status,
+                )}`}
+              >
+                {getStatusText(event.status)}
+              </span>
             </div>
-          )}
 
-          {/* 추가 정보 섹션 */}
-          <div className="mt-8 pt-6 border-t border-gray-200">
-            <h3 className="text-lg font-semibold mb-4 text-gray-800">
-              이벤트 정보
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-medium text-gray-800 mb-2">시작 시간</h4>
-                <p className="text-gray-600">{formatDate(event.startAt)}</p>
-              </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-medium text-gray-800 mb-2">종료 시간</h4>
-                <p className="text-gray-600">{formatDate(event.endAt)}</p>
-              </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-medium text-gray-800 mb-2">상태</h4>
-                <p className="text-gray-600">{getStatusText(event.status)}</p>
-              </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-medium text-gray-800 mb-2">이벤트 ID</h4>
-                <p className="text-gray-600">{event.id}</p>
-              </div>
-            </div>
+            {/* 날짜 */}
+            <p className="text-gray-500 text-base">
+              {formatDate(event.startAt)}
+            </p>
           </div>
 
-          {/* 돌아가기 버튼 */}
-          <div className="mt-8 pt-6 border-t border-gray-200">
+          {/* 액션 버튼들 */}
+          <div className="space-y-3">
+            {/* 영상통화 참여하기 버튼 */}
             <button
-              onClick={() => window.history.back()}
-              className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
+              onClick={() => onJoinVideoCall(event.id)}
+              disabled={event.status === 'ENDED'}
+              className={`w-full py-3 px-4 rounded-lg font-medium transition-colors ${
+                event.status === 'ENDED'
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : event.status === 'ONAIR'
+                    ? 'bg-red-500 text-white hover:bg-red-600'
+                    : 'bg-blue-500 text-white hover:bg-blue-600'
+              }`}
             >
-              목록으로 돌아가기
+              {event.status === 'ONAIR'
+                ? '영상통화 입장하기'
+                : event.status === 'ENDED'
+                  ? '종료된 이벤트'
+                  : '영상통화 대기하기'}
+            </button>
+
+            {/* 대본 작성하기 버튼 */}
+            <button
+              onClick={() => onWriteScript(event.id)}
+              disabled={event.status === 'ENDED'}
+              className={`w-full py-3 px-4 rounded-lg font-medium border transition-colors ${
+                event.status === 'ENDED'
+                  ? 'border-gray-300 text-gray-400 cursor-not-allowed'
+                  : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              대본 작성하기
             </button>
           </div>
         </div>
@@ -293,4 +144,4 @@ const EventDetailPage = () => {
   )
 }
 
-export default EventDetailPage
+export default EventDetailCard

@@ -6,14 +6,41 @@ import type { Event } from '@/types/event'
 interface EventDetailCardProps {
   event: Event
   onJoinVideoCall: (eventId: number) => void
-  onWriteScript: (eventId: number) => void
+  onWriteScript?: (eventId: number) => void
+  onSecondAction?: (eventId: number) => void
+  primaryActionText?: string
+  secondActionText?: string
+  isManager?: boolean
 }
 
 const EventDetailCard: React.FC<EventDetailCardProps> = ({
   event,
   onJoinVideoCall,
   onWriteScript,
+  onSecondAction,
+  primaryActionText,
+  secondActionText = '대본 작성하기',
+  isManager = false,
 }) => {
+  // event가 없는 경우 방어 처리
+  if (!event) {
+    return (
+      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-4">
+        <div className="text-center py-8 text-gray-500">
+          이벤트 정보를 불러올 수 없습니다.
+        </div>
+      </div>
+    )
+  }
+
+  // 디버깅을 위한 콘솔 로그
+  console.log('EventDetailCard props:', {
+    secondActionText,
+    isManager,
+    hasOnSecondAction: !!onSecondAction,
+    hasOnWriteScript: !!onWriteScript,
+  })
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
     return date.toLocaleDateString('ko-KR', {
@@ -46,6 +73,40 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
         return '완료'
       default:
         return status
+    }
+  }
+
+  const getPrimaryActionText = () => {
+    if (primaryActionText) return primaryActionText
+
+    if (isManager) {
+      return event.status === 'ONAIR'
+        ? '영상통화 관리하기'
+        : event.status === 'ENDED'
+          ? '종료된 이벤트'
+          : '영상통화 준비하기'
+    } else {
+      return event.status === 'ONAIR'
+        ? '영상통화 입장하기'
+        : event.status === 'ENDED'
+          ? '종료된 이벤트'
+          : '영상통화 대기하기'
+    }
+  }
+
+  const handleSecondAction = () => {
+    console.log('=== EventDetailCard 디버깅 ===')
+    console.log('handleSecondAction 클릭됨')
+    console.log('event 객체:', event)
+    console.log('event.id:', event.id)
+    console.log('event.id 타입:', typeof event.id)
+
+    if (onSecondAction) {
+      console.log('onSecondAction 호출됨, eventId:', event.id)
+      onSecondAction(event.id)
+    } else if (onWriteScript) {
+      console.log('onWriteScript 호출됨, eventId:', event.id)
+      onWriteScript(event.id)
     }
   }
 
@@ -106,7 +167,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
 
           {/* 액션 버튼들 */}
           <div className="space-y-3">
-            {/* 영상통화 참여하기 버튼 */}
+            {/* 영상통화 관련 버튼 */}
             <button
               onClick={() => onJoinVideoCall(event.id)}
               disabled={event.status === 'ENDED'}
@@ -118,16 +179,12 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                     : 'bg-blue-500 text-white hover:bg-blue-600'
               }`}
             >
-              {event.status === 'ONAIR'
-                ? '영상통화 입장하기'
-                : event.status === 'ENDED'
-                  ? '종료된 이벤트'
-                  : '영상통화 대기하기'}
+              {getPrimaryActionText()}
             </button>
 
-            {/* 대본 작성하기 버튼 */}
+            {/* 두 번째 액션 버튼 */}
             <button
-              onClick={() => onWriteScript(event.id)}
+              onClick={handleSecondAction}
               disabled={event.status === 'ENDED'}
               className={`w-full py-3 px-4 rounded-lg font-medium border transition-colors ${
                 event.status === 'ENDED'
@@ -135,7 +192,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                   : 'border-gray-300 text-gray-700 hover:bg-gray-50'
               }`}
             >
-              대본 작성하기
+              {secondActionText}
             </button>
           </div>
         </div>

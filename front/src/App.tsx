@@ -14,7 +14,7 @@ import EventDetailPage from './pages/EventDetailPage'
 import EventCreatePage from './pages/EventCreatePage'
 import MyPage from './pages/MyPage'
 import ArtistManagementPage from './pages/ArtistManagementPage'
-import ManagerEventsPage from './pages/ManagerEventsPage'
+import ManagerEventsPage from './pages/events/ManagerEventsPage'
 import './App.css'
 import MyEventsPage from './pages/events/MyEventsPage'
 
