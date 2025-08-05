@@ -25,9 +25,9 @@ interface SignupFormData {
   identificationVerified: boolean
   language: string
   // Manager specific fields
-  phone: string
+  agencyName: string // 소속사명 추가
   groupName: string
-  groupImage: File | undefined
+  profileImg: File | undefined // groupImage를 profileImg로 변경
 }
 
 // 기본 유효성 검사 규칙 (공통 필드)
@@ -53,10 +53,6 @@ const BASE_VALIDATION_RULES = {
       }
       return null
     }
-  },
-  phone: {
-    required: true,
-    pattern: /^010\d{8}$/
   }
 }
 
@@ -74,6 +70,10 @@ const FAN_VALIDATION_RULES = {
 // MANAGER 전용 유효성 검사 규칙
 const MANAGER_VALIDATION_RULES = {
   ...BASE_VALIDATION_RULES,
+  agencyName: {
+    required: true,
+    minLength: 2
+  },
   groupName: {
     required: true,
     minLength: 2
@@ -108,9 +108,9 @@ const SignupPage: React.FC = () => {
     identificationVerified: false,
     language: 'ko',
     // Manager specific fields
-    phone: '',
+    agencyName: '',
     groupName: '',
-    groupImage: undefined
+    profileImg: undefined
   })
 
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -144,7 +144,7 @@ const SignupPage: React.FC = () => {
     const file = e.target.files?.[0] || undefined
     setFormData((prev: SignupFormData) => ({
       ...prev,
-      groupImage: file
+      profileImg: file
     }))
   }, [])
 
@@ -182,7 +182,7 @@ const SignupPage: React.FC = () => {
     const newErrors: Record<string, string | null> = {}
     
     // 공통 필드 검증
-    const commonFields = ['name', 'email', 'password', 'confirmPassword', 'phone']
+    const commonFields = ['name', 'email', 'password', 'confirmPassword']
     commonFields.forEach(field => {
       const error = validateSingleField(field, formDataForValidation[field] || '')
       if (error) {
@@ -205,7 +205,7 @@ const SignupPage: React.FC = () => {
     
     // MANAGER 전용 필드 검증
     if (userType === 'manager') {
-      const managerFields = ['groupName']
+      const managerFields = ['agencyName', 'groupName']
       managerFields.forEach(field => {
         const error = validateSingleField(field, formDataForValidation[field] || '')
         if (error) {
@@ -228,7 +228,6 @@ const SignupPage: React.FC = () => {
           password: formData.password || '',
           birthDate: formData.birthDate || '',
           language: formData.language || '',
-          phone: formData.phone || '',
           identificationVerified: formData.identificationVerified
         }
         
@@ -238,9 +237,9 @@ const SignupPage: React.FC = () => {
           name: formData.name,
           email: formData.email,
           password: formData.password,
-          phone: formData.phone,
+          agencyName: formData.agencyName,
           groupName: formData.groupName,
-          groupImage: formData.groupImage
+          profileImg: formData.profileImg
         }
         
         await signupManager(managerSignupData)
@@ -375,16 +374,16 @@ const SignupPage: React.FC = () => {
               </>
             ) : (
               <>
-                {/* 휴대폰 번호 */}
+                {/* 소속사명 */}
                 <FormField
-                  id="phone"
-                  label="휴대폰 번호"
-                  name="phone"
-                  type="tel"
-                  value={formData.phone}
+                  id="agencyName"
+                  label="소속사명"
+                  name="agencyName"
+                  type="text"
+                  value={formData.agencyName}
                   onChange={handleInputChange}
-                  placeholder="01012345678"
-                  error={errors.phone || undefined}
+                  placeholder="소속사명을 입력하세요"
+                  error={errors.agencyName || undefined}
                 />
 
                 {/* 그룹명 */}
