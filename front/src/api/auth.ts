@@ -120,21 +120,21 @@ export const authAPI = {
       let requestData: FormData | ManagerSignupRequest
       let headers: Record<string, string> = {}
       
-      if (signupData.groupImage) {
+      if (signupData.profileImg) {
         requestData = new FormData()
         requestData.append('name', signupData.name)
         requestData.append('email', signupData.email)
         requestData.append('password', signupData.password)
-        requestData.append('phone', signupData.phone)
+        requestData.append('agencyName', signupData.agencyName)
         requestData.append('groupName', signupData.groupName)
-        requestData.append('groupImage', signupData.groupImage)
+        requestData.append('profileImg', signupData.profileImg)
         headers['Content-Type'] = 'multipart/form-data'
       } else {
         requestData = {
           name: signupData.name,
           email: signupData.email,
           password: signupData.password,
-          phone: signupData.phone,
+          agencyName: signupData.agencyName,
           groupName: signupData.groupName
         }
       }
