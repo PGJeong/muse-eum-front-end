@@ -10,7 +10,7 @@ const Navigation: React.FC = () => {
   const [isManagerMenuOpen, setIsManagerMenuOpen] = useState(false)
   const { user, isAuthenticated, logout } = useAuthStore()
   const managerMenuRef = useRef<HTMLDivElement>(null)
-  
+
   const handleLogout = async () => {
     try {
       await logout()
@@ -24,7 +24,10 @@ const Navigation: React.FC = () => {
   // 드롭다운 메뉴 외부 클릭 감지
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (managerMenuRef.current && !managerMenuRef.current.contains(event.target as Node)) {
+      if (
+        managerMenuRef.current &&
+        !managerMenuRef.current.contains(event.target as Node)
+      ) {
         setIsManagerMenuOpen(false)
       }
     }
@@ -51,7 +54,12 @@ const Navigation: React.FC = () => {
           <div className="hidden md:flex items-center space-x-8">
             <NavLink to="/">홈</NavLink>
             <NavLink to="/events">이벤트</NavLink>
-            
+
+            {/* 팬/아티스트 전용 입장하기 메뉴 */}
+            {isAuthenticated && !isManager && (
+              <NavLink to="/enter">입장하기</NavLink>
+            )}
+
             {/* 매니저 전용 메뉴 */}
             {isAuthenticated && isManager && (
               <div className="relative" ref={managerMenuRef}>
@@ -66,22 +74,27 @@ const Navigation: React.FC = () => {
                     stroke="currentColor"
                     viewBox="0 0 24 24"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
                   </svg>
                 </button>
-                
+
                 {/* 드롭다운 메뉴 */}
                 {isManagerMenuOpen && (
                   <div className="absolute top-full left-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
-                    <NavLink 
-                      to="/manager/artists" 
+                    <NavLink
+                      to="/manager/artists"
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       onClick={() => setIsManagerMenuOpen(false)}
                     >
                       아티스트 관리
                     </NavLink>
-                    <NavLink 
-                      to="/manager/events" 
+                    <NavLink
+                      to="/manager/events"
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       onClick={() => setIsManagerMenuOpen(false)}
                     >
@@ -102,7 +115,10 @@ const Navigation: React.FC = () => {
               />
             ) : (
               <div className="flex items-center space-x-4">
-                <AuthButtons isAuthenticated={isAuthenticated} onLogout={handleLogout} />
+                <AuthButtons
+                  isAuthenticated={isAuthenticated}
+                  onLogout={handleLogout}
+                />
               </div>
             )}
           </div>
@@ -134,22 +150,35 @@ const Navigation: React.FC = () => {
               >
                 이벤트
               </NavLink>
-              
+
+              {/* 모바일 팬/아티스트 전용 입장하기 메뉴 */}
+              {isAuthenticated && !isManager && (
+                <NavLink
+                  to="/enter"
+                  isMobile
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  입장하기
+                </NavLink>
+              )}
+
               {/* 모바일 매니저 메뉴 */}
               {isAuthenticated && isManager && (
                 <>
                   <div className="pt-2 pb-1 border-t border-gray-200">
-                    <div className="px-3 py-2 text-sm font-medium text-gray-500">내 그룹</div>
-                    <NavLink 
-                      to="/manager/artists" 
-                      isMobile 
+                    <div className="px-3 py-2 text-sm font-medium text-gray-500">
+                      내 그룹
+                    </div>
+                    <NavLink
+                      to="/manager/artists"
+                      isMobile
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       아티스트 관리
                     </NavLink>
-                    <NavLink 
-                      to="/manager/events" 
-                      isMobile 
+                    <NavLink
+                      to="/manager/events"
+                      isMobile
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       나의 이벤트
@@ -157,7 +186,7 @@ const Navigation: React.FC = () => {
                   </div>
                 </>
               )}
-              
+
               <div className="pt-4 pb-3 border-t border-gray-200">
                 {!isAuthenticated ? (
                   <AuthButtons
@@ -167,8 +196,8 @@ const Navigation: React.FC = () => {
                   />
                 ) : (
                   <div className="space-y-2">
-                    <AuthButtons 
-                      isAuthenticated={isAuthenticated} 
+                    <AuthButtons
+                      isAuthenticated={isAuthenticated}
                       onLogout={() => {
                         handleLogout()
                         setIsMobileMenuOpen(false)

@@ -6,7 +6,7 @@ import type {
   EventDetailResponse,
   NoticeResponse,
 } from '../types/event'
-import type { Photobook } from '../types/photobook';
+import type { Photobook } from '../types/photobook'
 
 export const eventAPI = {
   // 이벤트 생성 (FormData 사용)
@@ -69,15 +69,31 @@ export const eventAPI = {
     return response.data
   },
 
+  /**
+   * 내가 참여하는 이벤트 목록 조회
+   * 인증된 사용자만 호출 가능
+   */
+  getMyEvents: async () => {
+    try {
+      const response = await apiClient.get('/events/myevents')
+      return response.data
+    } catch (error) {
+      console.error('내 이벤트 조회 실패:', error)
+      throw error
+    }
+  },
+
   // 내 아카이브 목록 조회
   getMyArchives: async (): Promise<{ success: boolean; data: Photobook[] }> => {
-    const response = await apiClient.get('/photobooks');
-    return response.data;
+    const response = await apiClient.get('/photobooks')
+    return response.data
   },
 
   // 아카이브 상세 조회
-  getArchiveDetail: async (id: string): Promise<{ success: boolean; data: Photobook }> => {
-    const response = await apiClient.get(`/photobooks/${id}`);
-    return response.data;
+  getArchiveDetail: async (
+    id: string,
+  ): Promise<{ success: boolean; data: Photobook }> => {
+    const response = await apiClient.get(`/photobooks/${id}`)
+    return response.data
   },
-}; 
+}
