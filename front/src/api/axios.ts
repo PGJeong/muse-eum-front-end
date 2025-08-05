@@ -3,10 +3,15 @@ import { authAPI } from './auth'
 
 // 🔄 환경별 API 설정 (수정된 부분)
 const isDevelopment = import.meta.env.DEV // Vite 환경변수 사용
-const API_BASE_URL = isDevelopment
-  ? '' // 개발 환경: 빈 문자열 (프록시 사용)
-  : 'https://i13e204.p.ssafy.io' // 프로덕션: 실제 서버 주소
+const API_BASE_URL = 'https://i13e204.p.ssafy.io'
 const API_VERSION = '/api/v1'
+
+// 개발 환경 확인 로그
+console.log('🔧 환경 설정:', {
+  isDevelopment,
+  API_BASE_URL,
+  fullBaseURL: `${API_BASE_URL}${API_VERSION}`
+})
 
 // axios 인스턴스 생성 (기본 설정 포함)
 export const apiClient = axios.create({
@@ -45,6 +50,7 @@ if (isDevelopment) {
       )
       if (error.response?.data) {
         console.log('📥 Error Data:', error.response.data)
+        console.log('📥 Error Details:', JSON.stringify(error.response.data, null, 2))
       }
       return Promise.reject(error)
     },

@@ -11,6 +11,7 @@ interface EventCreateForm {
   breaktime: number;
   calltime: number;
   notice: string;
+  description: string;
 }
 
 const EventCreatePage = () => {
@@ -22,7 +23,8 @@ const EventCreatePage = () => {
     endAt: '',
     breaktime: 0,
     calltime: 0,
-    notice: ''
+    notice: '',
+    description: ''
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [excelFile, setExcelFile] = useState<File | null>(null);
@@ -35,7 +37,7 @@ const EventCreatePage = () => {
       ...prev,
       [name]: value
     }));
-    // 에러 메시지 초기화
+    
     if (errors[name as keyof EventCreateForm]) {
       setErrors(prev => ({
         ...prev,
@@ -56,7 +58,6 @@ const EventCreatePage = () => {
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // 이미지 파일 확장자 검증
       const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
       const fileExtension = file.name.toLowerCase().substring(file.name.lastIndexOf('.'));
       
@@ -66,7 +67,6 @@ const EventCreatePage = () => {
       }
       
       setImageFile(file);
-      // 이미지 URL을 파일명으로 설정 (실제로는 서버에서 처리)
       setFormData(prev => ({
         ...prev,
         imageUrl: file.name
@@ -77,7 +77,6 @@ const EventCreatePage = () => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // 엑셀 파일 확장자 검증
       const allowedExtensions = ['.xlsx', '.xls'];
       const fileExtension = file.name.toLowerCase().substring(file.name.lastIndexOf('.'));
       
@@ -117,8 +116,23 @@ const EventCreatePage = () => {
       newErrors.breaktime = '쉬는 시간은 0 이상이어야 합니다.';
     }
 
+    if (!imageFile) {
+      alert('이벤트 이미지를 업로드해주세요.');
+      return false;
+    }
+
     if (!excelFile) {
       alert('팬 목록 엑셀 파일을 업로드해주세요.');
+      return false;
+    }
+
+    if (imageFile && imageFile.size > 10 * 1024 * 1024) {
+      alert('이미지 파일 크기는 10MB 이하여야 합니다.');
+      return false;
+    }
+
+    if (excelFile && excelFile.size > 5 * 1024 * 1024) {
+      alert('엑셀 파일 크기는 5MB 이하여야 합니다.');
       return false;
     }
 
@@ -138,25 +152,29 @@ const EventCreatePage = () => {
     try {
       const formDataToSend = new FormData();
       
-      // 이벤트 정보 추가
-      formDataToSend.append('name', formData.name);
-      formDataToSend.append('startAt', formData.startAt);
-      formDataToSend.append('endAt', formData.endAt);
-      formDataToSend.append('breaktime', formData.breaktime.toString());
-      formDataToSend.append('calltime', formData.calltime.toString());
-      formDataToSend.append('notice', formData.notice);
+      const eventInfo = {
+        name: formData.name.trim(),
+        startAt: formData.startAt,
+        endAt: formData.endAt,
+        breaktime: formData.breaktime,
+        calltime: formData.calltime,
+        notice: formData.notice || '',
+        description: formData.description || ''
+      };
 
-      // 이미지 파일 추가
+      const eventInfoBlob = new Blob([JSON.stringify(eventInfo)], {
+        type: 'application/json'
+      });
+      formDataToSend.append('eventInfo', eventInfoBlob, 'eventInfo.json');
+
       if (imageFile) {
-        formDataToSend.append('imageFile', imageFile);
+        formDataToSend.append('image', imageFile);
       }
 
-      // 엑셀 파일 추가
       if (excelFile) {
         formDataToSend.append('fanList', excelFile);
       }
 
-      // 실제 API 호출
       const response: EventCreateResponse = await eventAPI.createEvent(formDataToSend);
       
       if (response.isSuccess) {
@@ -166,9 +184,20 @@ const EventCreatePage = () => {
         alert(response.message || '이벤트 생성에 실패했습니다.');
       }
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('이벤트 생성 중 오류가 발생했습니다:', error);
-      alert('이벤트 생성에 실패했습니다. 다시 시도해주세요.');
+      
+      if (error.response?.data?.message) {
+        alert(`이벤트 생성 실패: ${error.response.data.message}`);
+      } else if (error.response?.status === 400) {
+        alert('잘못된 요청입니다. 입력 정보를 확인해주세요.');
+      } else if (error.response?.status === 401) {
+        alert('인증이 필요합니다. 다시 로그인해주세요.');
+      } else if (error.response?.status === 413) {
+        alert('파일 크기가 너무 큽니다. 더 작은 파일을 업로드해주세요.');
+      } else {
+        alert('이벤트 생성에 실패했습니다. 다시 시도해주세요.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -177,15 +206,12 @@ const EventCreatePage = () => {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-4xl mx-auto">
-        {/* 헤더 */}
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold">이벤트 생성</h1>
         </div>
 
-        {/* 폼 */}
         <div className="bg-white rounded-lg shadow-md p-6">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* 기본 정보 섹션 */}
             <div>
               <h2 className="text-xl font-semibold mb-4 text-gray-800">기본 정보</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -237,7 +263,6 @@ const EventCreatePage = () => {
               </div>
             </div>
 
-            {/* 시간 정보 섹션 */}
             <div>
               <h2 className="text-xl font-semibold mb-4 text-gray-800">시간 정보</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -281,7 +306,6 @@ const EventCreatePage = () => {
               </div>
             </div>
 
-            {/* 통화 설정 섹션 */}
             <div>
               <h2 className="text-xl font-semibold mb-4 text-gray-800">통화 설정</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -329,26 +353,40 @@ const EventCreatePage = () => {
               </div>
             </div>
 
-            {/* 공지사항 섹션 */}
             <div>
-              <h2 className="text-xl font-semibold mb-4 text-gray-800">공지사항</h2>
-              <div>
-                <label htmlFor="notice" className="block text-sm font-medium text-gray-700 mb-2">
-                  공지사항
-                </label>
-                <textarea
-                  id="notice"
-                  name="notice"
-                  value={formData.notice}
-                  onChange={handleInputChange}
-                  rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="이벤트에 대한 공지사항을 입력하세요"
-                />
+              <h2 className="text-xl font-semibold mb-4 text-gray-800">공지사항 및 설명</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label htmlFor="notice" className="block text-sm font-medium text-gray-700 mb-2">
+                    공지사항
+                  </label>
+                  <textarea
+                    id="notice"
+                    name="notice"
+                    value={formData.notice}
+                    onChange={handleInputChange}
+                    rows={4}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="이벤트에 대한 공지사항을 입력하세요"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                    이벤트 설명
+                  </label>
+                  <textarea
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleInputChange}
+                    rows={4}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="이벤트에 대한 설명을 입력하세요"
+                  />
+                </div>
               </div>
             </div>
 
-            {/* 팬 목록 업로드 섹션 */}
             <div>
               <h2 className="text-xl font-semibold mb-4 text-gray-800">팬 목록 업로드</h2>
               <div>
@@ -373,7 +411,6 @@ const EventCreatePage = () => {
               </div>
             </div>
 
-            {/* 제출 버튼 */}
             <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
               <Link
                 to="/events"
@@ -403,4 +440,4 @@ const EventCreatePage = () => {
   );
 };
 
-export default EventCreatePage; 
+export default EventCreatePage;
