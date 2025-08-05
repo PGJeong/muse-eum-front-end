@@ -52,22 +52,38 @@ const AuthButtons: React.FC<AuthButtonsProps> = ({
 
   if (isMobile) {
     return (
-      <button
-        onClick={onLogout}
-        className="block w-full text-left px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:text-red-600 hover:bg-red-50 transition-all duration-200"
-      >
-        로그아웃
-      </button>
+      <>
+        <Link
+          to="/mypage"
+          className="block w-full text-left px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:text-purple-600 hover:bg-purple-50 transition-all duration-200"
+        >
+          마이페이지
+        </Link>
+        <button
+          onClick={onLogout}
+          className="block w-full text-left px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:text-red-600 hover:bg-red-50 transition-all duration-200"
+        >
+          로그아웃
+        </button>
+      </>
     )
   }
 
   return (
-    <button
-      onClick={onLogout}
-      className="text-gray-700 hover:text-red-600 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-red-50"
-    >
-      로그아웃
-    </button>
+    <>
+      <Link
+        to="/mypage"
+        className="text-gray-700 hover:text-purple-600 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-purple-50"
+      >
+        마이페이지
+      </Link>
+      <button
+        onClick={onLogout}
+        className="text-gray-700 hover:text-red-600 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-red-50"
+      >
+        로그아웃
+      </button>
+    </>
   )
 }
 

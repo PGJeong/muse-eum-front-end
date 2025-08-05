@@ -75,15 +75,30 @@ export interface EmailVerificationRequest {
   email: string
 }
 
-export interface EmailVerificationResponse {
-  success: boolean
-  message: string
-  verificationCode?: string
-}
-
-export interface VerifyEmailCodeRequest {
+export interface EmailVerificationCodeRequest {
   email: string
   code: string
+}
+
+export interface EmailVerificationResponse {
+  isSuccess: boolean
+  message?: string
+  result?: {
+    verified?: boolean
+    email?: string
+  } | null
+  // 서버 응답 구조에 따라 추가 필드들
+  code?: number
+  httpStatus?: string
+}
+
+export interface EmailVerificationState {
+  isVerified: boolean
+  isSending: boolean
+  isChecking: boolean
+  error: string | null
+  successMessage: string | null
+  remainingTime: number | null
 }
 
 // Separate signup request types for better type safety and API clarity
@@ -149,3 +164,76 @@ export interface BaseUserInfo {
 export type User = Fan | Artist | Manager | BaseUserInfo 
 
 export type AuthResponse = ApiResponse<AuthResult>
+
+// 마이페이지 관련 타입들
+export interface MyPageData {
+  name: string
+  nickname: string
+  email: string
+  role: string
+  // FAN 전용 필드
+  language?: string
+  birthDate?: string
+  phone?: string
+  // MANAGER 전용 필드
+  groupName?: string
+  groupImage?: string
+  // ARTIST 전용 필드
+  artistGroupName?: string
+  artistImage?: string
+}
+
+export interface MyPageUpdateRequest {
+  nickname?: string
+  email?: string
+  language?: string
+  groupName?: string
+  groupImage?: File
+  artistImage?: File
+}
+
+export interface PasswordChangeRequest {
+  currentPassword: string
+  newPassword: string
+  confirmPassword: string
+}
+
+export interface NicknameCheckRequest {
+  nickname: string
+}
+
+export interface NicknameCheckResponse {
+  available: boolean
+  message?: string
+}
+
+// 아티스트 관리 관련 타입들
+export interface ArtistInfo {
+  uuid: string
+  name: string
+  email: string
+  profileImageUrl?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ArtistListResponse {
+  artists: ArtistInfo[]
+}
+
+export interface ArtistSignupRequest {
+  name: string
+  email: string
+  profileImage?: File
+}
+
+export interface ArtistUpdateRequest {
+  uuid: string
+  name?: string
+  email?: string
+  profileImage?: File
+}
+
+export interface ArtistDeleteRequest {
+  uuid: string
+}
