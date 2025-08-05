@@ -5,9 +5,9 @@ export interface Connection {
   token: string
   role: string
   status: string
-  clientData: string
-  createAt: number
-  activeAt: number
+  clientData: string | null
+  createAt: number | null
+  activeAt: number | null
 }
 
 export interface WaitingRoomInfo {
@@ -16,7 +16,7 @@ export interface WaitingRoomInfo {
   managerUuid: string
   status: string
   createdAt: string
-  activeAt: number
+  activeAt: number | null
   waitingRoomQueueKey: string
 }
 
@@ -35,6 +35,23 @@ export interface WaitingRoomResponse {
   result: {
     connection: Connection
     waitingRoomInfo: WaitingRoomInfo
+  }
+}
+
+// 팬용 토큰 발급 응답 (매니저 응답과 거의 동일하지만 별도 타입으로 관리)
+export interface FanTokenResponse {
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result: {
+    connectionId: string
+    token: string
+    role: string
+    status: string
+    clientData: string | null
+    createAt: number | null
+    activeAt: number | null
   }
 }
 

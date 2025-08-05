@@ -8,7 +8,7 @@ import type {
   NoticeResponse,
 } from '@/types/event'
 import type { Photobook } from '@/types/photobook'
-import type { WaitingRoomResponse } from '@/types/waitingRoom'
+import type { WaitingRoomResponse, FanTokenResponse } from '@/types/waitingRoom'
 
 export const eventAPI = {
   // ==================== 이벤트 CRUD ====================
@@ -125,13 +125,43 @@ export const eventAPI = {
    */
   createWaitingRoom: async (eventId: number): Promise<WaitingRoomResponse> => {
     try {
-      const response = await apiClient.post(
-        `/rooms/waiting-room/events/${eventId}`,
-      )
+      // 여기서 엔드포인트 경로를 변경하세요!
+      // 현재: /events/${eventId}/waiting-rooms
+      // 예시들:
+
+      // 옵션 1: 단수형
+      // const response = await apiClient.post(`/events/${eventId}/waiting-room`)
+
+      // 옵션 2: 다른 구조
+      // const response = await apiClient.post(`/waiting-rooms/${eventId}`)
+
+      // 옵션 3: 매니저 전용 경로
+      // const response = await apiClient.post(`/manager/events/${eventId}/waiting-rooms`)
+
+      // 현재 경로 (수정하세요!)
+      const response = await apiClient.post(`/events/${eventId}/waiting-rooms`)
 
       return response.data
     } catch (error) {
       console.error('대기실 생성 실패:', error)
+      throw error
+    }
+  },
+
+  /**
+   * 팬용 대기실 입장 토큰 발급
+   * 팬만 호출 가능
+   */
+  getFanWaitingRoomToken: async (
+    eventId: number,
+  ): Promise<FanTokenResponse> => {
+    try {
+      const response = await apiClient.post(
+        `/rooms/waiting-room/events/${eventId}/fans`,
+      )
+      return response.data
+    } catch (error) {
+      console.error('팬 대기실 토큰 발급 실패:', error)
       throw error
     }
   },
