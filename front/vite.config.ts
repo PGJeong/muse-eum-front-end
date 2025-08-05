@@ -23,6 +23,23 @@ export default defineConfig({
       '@lib': path.resolve(__dirname, './src/lib'),
     },
   },
+  // 여기부터 feature-archive 브랜치 내용
+  // server: {
+  //   proxy: {
+  //     '/api/v1': {
+  //       target: 'https://i13e204.p.ssafy.io',
+  //       changeOrigin: true,
+  //       secure: false,
+  //       configure: (proxy, options) => {
+  //         proxy.on('proxyReq', (proxyReq, req, res) => {
+  //           // CORS 헤더 추가
+  //           proxyReq.setHeader('Origin', 'https://i13e204.p.ssafy.io')
+  //         })
+  //       }
+  //     }
+  //   }
+  // },
+  // 여기까지 feature-archive 브랜치
 
   // ⭐ 새로 추가된 부분: CORS 문제 해결을 위한 개발 서버 프록시 설정
   server: {
@@ -109,3 +126,4 @@ export default defineConfig({
 //     },
 //   },
 // })
+

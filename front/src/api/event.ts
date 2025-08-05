@@ -6,13 +6,25 @@ import type {
   EventDetailResponse,
   NoticeResponse,
 } from '../types/event'
+import type { Photobook } from '../types/photobook';
 
 export const eventAPI = {
-  // 이벤트 생성
+  // 이벤트 생성 (FormData 사용)
   createEvent: async (formData: FormData): Promise<EventCreateResponse> => {
     const response = await apiClient.post('/events', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
+      },
+      timeout: 30000, // 파일 업로드를 위해 타임아웃 증가
+    })
+    return response.data
+  },
+
+  // 이벤트 생성 (JSON 사용) - 새로 추가
+  createEventJson: async (eventInfo: any): Promise<EventCreateResponse> => {
+    const response = await apiClient.post('/events', eventInfo, {
+      headers: {
+        'Content-Type': 'application/json',
       },
     })
     return response.data
@@ -71,3 +83,15 @@ export const eventAPI = {
     }
   },
 }
+  // 내 아카이브 목록 조회
+  getMyArchives: async (): Promise<{ success: boolean; data: Photobook[] }> => {
+    const response = await apiClient.get('/photobooks');
+    return response.data;
+  },
+
+  // 아카이브 상세 조회
+  getArchiveDetail: async (id: string): Promise<{ success: boolean; data: Photobook }> => {
+    const response = await apiClient.get(`/photobooks/${id}`);
+    return response.data;
+  },
+}; 
