@@ -33,6 +33,7 @@ const ScriptPage: React.FC = () => {
       try {
         setLoading(true)
         setError(null)
+        // TODO: 실제 스크립트 API로 변경 필요
         const response = await eventAPI.getArchiveDetail(id) // 임시로 아카이브 API 사용
         
         if (response.success) {

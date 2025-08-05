@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { eventAPI } from '../api/event'
-import type { Photobook, PhotobookSearchParams } from '../types/photobook'
+import { useAuthStore } from '../store/useAuthStore'
+import type { Photobook, PhotobookSearchParams, PhotobookListItem } from '../types/photobook'
 
 const ArchivePage: React.FC = () => {
   const [photobooks, setPhotobooks] = useState<Photobook[]>([])
@@ -11,6 +12,9 @@ const ArchivePage: React.FC = () => {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  
+  // 인증 상태 가져오기
+  const { isAuthenticated, token, checkTokenStorage } = useAuthStore()
 
   // 실제 API 호출로 아카이브 목록 가져오기
   useEffect(() => {
@@ -18,11 +22,44 @@ const ArchivePage: React.FC = () => {
       try {
         setIsLoading(true)
         setError(null)
+        
+        // 토큰 상태 확인
+        const hasToken = checkTokenStorage()
+        const accessToken = localStorage.getItem('accessToken')
+        
+        console.log('아카이브 API 호출 전 토큰 상태:')
+        console.log('- 인증 상태:', isAuthenticated)
+        console.log('- 토큰 존재 여부:', hasToken)
+        console.log('- 액세스 토큰:', accessToken ? '존재' : '없음')
+        
+        if (!hasToken || !accessToken) {
+          setError('인증 토큰이 없습니다. 다시 로그인해주세요.')
+          setIsLoading(false)
+          return
+        }
+        
         const response = await eventAPI.getMyArchives()
         
-        if (response.success) {
-          setPhotobooks(response.data)
-          setFilteredPhotobooks(response.data)
+        console.log('아카이브 API 응답:')
+        console.log('- 응답 상태:', response.isSuccess)
+        console.log('- 응답 데이터:', response)
+        
+        if (response.isSuccess) {
+          // 백엔드 응답을 프론트엔드 형식으로 변환
+          const convertedPhotobooks: Photobook[] = response.result.photobookList.map((item: PhotobookListItem) => ({
+            id: item.photobookId.toString(),
+            title: item.eventName,
+            artist: '아티스트', // 백엔드에서 제공하지 않는 정보
+            coverImage: `https://via.placeholder.com/300x400/6366f1/ffffff?text=${encodeURIComponent(item.eventName)}`,
+            releaseDate: '2024-01-01', // 백엔드에서 제공하지 않는 정보
+            eventName: item.eventName,
+            description: `${item.eventName}에 대한 설명입니다.`,
+            members: [], // 백엔드에서 제공하지 않는 정보
+            smileDetectionCompleted: false // 백엔드에서 제공하지 않는 정보
+          }))
+          
+          setPhotobooks(convertedPhotobooks)
+          setFilteredPhotobooks(convertedPhotobooks)
         } else {
           setError('아카이브를 불러오는데 실패했습니다.')
         }
@@ -35,7 +72,7 @@ const ArchivePage: React.FC = () => {
     }
 
     fetchArchives()
-  }, [])
+  }, [isAuthenticated, checkTokenStorage])
 
   // 검색 필터링
   useEffect(() => {

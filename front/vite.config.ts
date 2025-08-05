@@ -22,6 +22,21 @@ export default defineConfig({
       '@store': path.resolve(__dirname, './src/store'),
       '@lib': path.resolve(__dirname, './src/lib')
     }
+  },
+  server: {
+    proxy: {
+      '/api/v1': {
+        target: 'https://i13e204.p.ssafy.io',
+        changeOrigin: true,
+        secure: false,
+        configure: (proxy, options) => {
+          proxy.on('proxyReq', (proxyReq, req, res) => {
+            // CORS 헤더 추가
+            proxyReq.setHeader('Origin', 'https://i13e204.p.ssafy.io')
+          })
+        }
+      }
+    }
   }
 })
 
