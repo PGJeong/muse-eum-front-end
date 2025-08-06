@@ -106,7 +106,6 @@ export interface FanSignupRequest {
   name: string
   email: string
   password: string
-  phone: string
   birthDate: string // Required for age verification
   identificationVerified: boolean // Required for KYC compliance
   language: string
@@ -116,9 +115,9 @@ export interface ManagerSignupRequest {
   name: string
   email: string
   password: string
-  phone: string
+  agencyName: string // 소속사명 추가
   groupName: string // Required for group identification
-  groupImage?: File // Optional group image file
+  profileImg?: File // 그룹 이미지를 profileImg로 변경
 }
 
 // Legacy type for backward compatibility (if needed)
@@ -212,13 +211,19 @@ export interface ArtistInfo {
   uuid: string
   name: string
   email: string
-  profileImageUrl?: string
-  createdAt: string
-  updatedAt: string
+  profileImg?: string // 서버 응답에서는 profileImg로 오므로 수정
+  createdAt?: string
+  updatedAt?: string
 }
 
-export interface ArtistListResponse {
-  artists: ArtistInfo[]
+export interface ArtistListResult {
+  agencyName: string | null
+  groupName: string
+  content: ArtistInfo[] // 서버 응답에서는 content 배열로 오므로 수정
+}
+
+export interface ArtistListResponse extends ApiResponse<ArtistListResult> {
+  // ApiResponse를 상속하여 서버 응답 구조와 일치
 }
 
 export interface ArtistSignupRequest {

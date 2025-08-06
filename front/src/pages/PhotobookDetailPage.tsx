@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { eventAPI } from '../api/event'
-import type { Photobook, PhotobookSearchParams, Photo, Member } from '../types/photobook'
+import type { Photo, Member } from '../types/photobook'
 import SmileDetectionModal from '../components/modals/SmileDetectionModal'
 import VideoEditModal from '../components/modals/VideoEditModal'
 
@@ -340,7 +340,7 @@ const PhotobookDetailPage: React.FC = () => {
 
           {/* 우측 콘텐츠 영역 */}
           <div className="flex-1">
-            {photobookData.members?.map((member, memberIndex) => (
+            {photobookData.members?.map((member) => (
               <div key={member.id} id={`member-${member.id}`} className="mb-12">
                 <div className="bg-white rounded-lg shadow-lg p-6">
                   <h3 className="text-2xl font-bold text-gray-900 mb-6">{member.name}</h3>

@@ -96,9 +96,8 @@ const MyPage: React.FC = () => {
     }
 
     if (!userRole) {
-      console.log('역할을 추출할 수 없음 - 로그아웃 후 로그인 페이지로 이동')
       logout()
-      navigate('/login')
+      navigate('/')
       return
     }
 

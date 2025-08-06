@@ -96,10 +96,10 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
   const currentMemberSelectedPhotos = selectedPhotos[currentMember?.id] || []
   
-  // 모든 멤버가 4장씩 선택했는지 확인
-  const allMembersCompleted = members.every(member => 
-    (selectedPhotos[member.id]?.length || 0) === 4
-  )
+  // 모든 멤버가 4장씩 선택했는지 확인 (현재 사용하지 않음)
+  // const allMembersCompleted = members.every(member => 
+  //   (selectedPhotos[member.id]?.length || 0) === 4
+  // )
   
   // 현재 멤버가 마지막 멤버인지 확인
   const isLastMember = currentMemberIndex === members.length - 1

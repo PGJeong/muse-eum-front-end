@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { eventAPI } from '../api/event'
 import { useAuthStore } from '../store/useAuthStore'
-import type { Photobook, PhotobookSearchParams, PhotobookListItem } from '../types/photobook'
+import type { Photobook, PhotobookSearchParams } from '../types/photobook'
 
 const ArchivePage: React.FC = () => {
   const [photobooks, setPhotobooks] = useState<Photobook[]>([])
@@ -14,7 +14,7 @@ const ArchivePage: React.FC = () => {
   const [error, setError] = useState<string | null>(null)
   
   // 인증 상태 가져오기
-  const { isAuthenticated, token, checkTokenStorage } = useAuthStore()
+  const { isAuthenticated, checkTokenStorage } = useAuthStore()
 
   // 실제 API 호출로 아카이브 목록 가져오기
   useEffect(() => {
@@ -41,21 +41,20 @@ const ArchivePage: React.FC = () => {
         const response = await eventAPI.getMyArchives()
         
         console.log('아카이브 API 응답:')
-        console.log('- 응답 상태:', response.isSuccess)
+        console.log('- 응답 상태:', response.success)
         console.log('- 응답 데이터:', response)
         
-        if (response.isSuccess) {
+        if (response.success) {
           // 백엔드 응답을 프론트엔드 형식으로 변환
-          const convertedPhotobooks: Photobook[] = response.result.photobookList.map((item: PhotobookListItem) => ({
-            id: item.photobookId.toString(),
-            title: item.eventName,
-            artist: '아티스트', // 백엔드에서 제공하지 않는 정보
-            coverImage: `https://via.placeholder.com/300x400/6366f1/ffffff?text=${encodeURIComponent(item.eventName)}`,
-            releaseDate: '2024-01-01', // 백엔드에서 제공하지 않는 정보
-            eventName: item.eventName,
-            description: `${item.eventName}에 대한 설명입니다.`,
-            members: [], // 백엔드에서 제공하지 않는 정보
-            smileDetectionCompleted: false // 백엔드에서 제공하지 않는 정보
+          const convertedPhotobooks: Photobook[] = response.data.map((item: Photobook) => ({
+            ...item,
+            // 백엔드에서 제공하지 않는 정보들은 기본값으로 설정
+            artist: item.artist || '아티스트',
+            coverImage: item.coverImage || `https://via.placeholder.com/300x400/6366f1/ffffff?text=${encodeURIComponent(item.eventName)}`,
+            releaseDate: item.releaseDate || '2024-01-01',
+            description: item.description || `${item.eventName}에 대한 설명입니다.`,
+            members: item.members || [],
+            smileDetectionCompleted: item.smileDetectionCompleted || false
           }))
           
           setPhotobooks(convertedPhotobooks)

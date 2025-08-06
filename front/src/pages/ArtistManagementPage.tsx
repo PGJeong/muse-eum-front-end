@@ -6,6 +6,10 @@ import type { ArtistInfo, ArtistSignupRequest, ArtistUpdateRequest } from '@/typ
 const ArtistManagementPage: React.FC = () => {
   const { user, isAuthenticated } = useAuthStore()
   const [artists, setArtists] = useState<ArtistInfo[]>([])
+  const [groupInfo, setGroupInfo] = useState<{ agencyName: string | null; groupName: string }>({
+    agencyName: null,
+    groupName: ''
+  })
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
@@ -46,7 +50,13 @@ const ArtistManagementPage: React.FC = () => {
     
     try {
       const response = await artistAPI.getArtistList()
-      setArtists(response.artists || [])
+      // 서버 응답 구조에 맞게 수정: response.result.content 사용
+      setArtists(response.result.content || [])
+      // 그룹 정보도 저장
+      setGroupInfo({
+        agencyName: response.result.agencyName,
+        groupName: response.result.groupName
+      })
     } catch (error) {
       setError(error instanceof Error ? error.message : '아티스트 목록 조회에 실패했습니다.')
     } finally {
@@ -336,6 +346,21 @@ const ArtistManagementPage: React.FC = () => {
             <div>
               <h2 className="text-lg font-semibold text-gray-900 mb-4">아티스트 목록</h2>
               
+              {/* 그룹 정보 표시 */}
+              {groupInfo.groupName && (
+                <div className="mb-4 p-4 bg-blue-50 rounded-lg">
+                  <div className="flex items-center space-x-4">
+                    <div>
+                      <h3 className="text-sm font-medium text-blue-900">그룹 정보</h3>
+                      <p className="text-sm text-blue-700">
+                        그룹명: {groupInfo.groupName}
+                        {groupInfo.agencyName && ` | 소속사: ${groupInfo.agencyName}`}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
               {isLoading && artists.length === 0 ? (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
@@ -348,26 +373,26 @@ const ArtistManagementPage: React.FC = () => {
               ) : (
                 <div className="space-y-4">
                   {artists.map((artist) => (
-                    <div key={artist.uuid} className="border border-gray-200 rounded-lg p-4">
+                    <div key={artist.uuid} className="border border-gray-200 rounded-lg p-6 bg-white shadow-sm">
                       {editingArtist?.uuid === artist.uuid ? (
                         // 수정 폼
-                        <form onSubmit={handleUpdate} className="flex items-start space-x-4">
+                        <form onSubmit={handleUpdate} className="flex items-start space-x-6">
                           <div className="flex-shrink-0">
-                            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
+                            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center border-2 border-dashed border-gray-300">
                               {editFormData.profileImage ? (
                                 <img
                                   src={getImagePreview(editFormData.profileImage, 'edit')}
                                   alt="프로필 미리보기"
-                                  className="w-14 h-14 rounded-full object-cover"
+                                  className="w-16 h-16 rounded-full object-cover"
                                 />
-                              ) : artist.profileImageUrl ? (
+                              ) : artist.profileImg ? (
                                 <img
-                                  src={artist.profileImageUrl}
+                                  src={artist.profileImg}
                                   alt={artist.name}
-                                  className="w-14 h-14 rounded-full object-cover"
+                                  className="w-16 h-16 rounded-full object-cover"
                                 />
                               ) : (
-                                <span className="text-gray-400 text-xs">사진</span>
+                                <span className="text-gray-400 text-xs text-center">프로필<br />이미지</span>
                               )}
                             </div>
                             <input
@@ -375,35 +400,37 @@ const ArtistManagementPage: React.FC = () => {
                               type="file"
                               accept="image/*"
                               onChange={(e) => handleFileSelect(e, true)}
-                              className="mt-1 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-medium file:bg-blue-50 file:text-blue-700"
+                              className="mt-2 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-medium file:bg-blue-50 file:text-blue-700"
                             />
                           </div>
 
-                          <div className="flex-1 space-y-2">
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1">
-                                이름
-                              </label>
-                              <input
-                                type="text"
-                                value={editFormData.name}
-                                onChange={(e) => setEditFormData(prev => ({ ...prev, name: e.target.value }))}
-                                className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                required
-                              />
-                            </div>
+                          <div className="flex-1 space-y-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                  이름 *
+                                </label>
+                                <input
+                                  type="text"
+                                  value={editFormData.name}
+                                  onChange={(e) => setEditFormData(prev => ({ ...prev, name: e.target.value }))}
+                                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  required
+                                />
+                              </div>
 
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1">
-                                이메일
-                              </label>
-                              <input
-                                type="email"
-                                value={editFormData.email}
-                                onChange={(e) => setEditFormData(prev => ({ ...prev, email: e.target.value }))}
-                                className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                required
-                              />
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                  이메일 *
+                                </label>
+                                <input
+                                  type="email"
+                                  value={editFormData.email}
+                                  onChange={(e) => setEditFormData(prev => ({ ...prev, email: e.target.value }))}
+                                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  required
+                                />
+                              </div>
                             </div>
                           </div>
 
@@ -411,14 +438,14 @@ const ArtistManagementPage: React.FC = () => {
                             <button
                               type="submit"
                               disabled={isLoading}
-                              className="bg-green-600 text-white px-3 py-1 text-sm rounded hover:bg-green-700 disabled:opacity-50"
+                              className="bg-green-600 text-white px-4 py-2 text-sm rounded-md hover:bg-green-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-green-500"
                             >
                               {isLoading ? '저장 중...' : '저장'}
                             </button>
                             <button
                               type="button"
                               onClick={handleCancelEdit}
-                              className="bg-gray-500 text-white px-3 py-1 text-sm rounded hover:bg-gray-600"
+                              className="bg-gray-500 text-white px-4 py-2 text-sm rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500"
                             >
                               취소
                             </button>
@@ -426,40 +453,36 @@ const ArtistManagementPage: React.FC = () => {
                         </form>
                       ) : (
                         // 일반 표시
-                        <div className="flex items-center space-x-4">
+                        <div className="flex items-center space-x-6">
                           <div className="flex-shrink-0">
-                            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
-                              {artist.profileImageUrl ? (
+                            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center">
+                              {artist.profileImg ? (
                                 <img
-                                  src={artist.profileImageUrl}
+                                  src={artist.profileImg}
                                   alt={artist.name}
-                                  className="w-14 h-14 rounded-full object-cover"
+                                  className="w-16 h-16 rounded-full object-cover"
                                 />
                               ) : (
-                                <span className="text-gray-400 text-xs">사진</span>
+                                <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
+                                  <span className="text-gray-400 text-xs">프로필</span>
+                                </div>
                               )}
                             </div>
                           </div>
 
                           <div className="flex-1">
-                            <div className="flex items-center space-x-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                               <div>
-                                <label className="block text-xs font-medium text-gray-700 mb-1">이름</label>
-                                <input
-                                  type="text"
-                                  value={artist.name}
-                                  readOnly
-                                  className="w-full px-2 py-1 text-sm border border-gray-200 rounded bg-gray-50"
-                                />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">이름</label>
+                                <div className="px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-md">
+                                  {artist.name}
+                                </div>
                               </div>
                               <div>
-                                <label className="block text-xs font-medium text-gray-700 mb-1">이메일</label>
-                                <input
-                                  type="email"
-                                  value={artist.email}
-                                  readOnly
-                                  className="w-full px-2 py-1 text-sm border border-gray-200 rounded bg-gray-50"
-                                />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">이메일</label>
+                                <div className="px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-md">
+                                  {artist.email}
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -467,13 +490,13 @@ const ArtistManagementPage: React.FC = () => {
                           <div className="flex space-x-2">
                             <button
                               onClick={() => handleEdit(artist)}
-                              className="bg-blue-600 text-white px-3 py-1 text-sm rounded hover:bg-blue-700"
+                              className="bg-blue-600 text-white px-4 py-2 text-sm rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                               수정
                             </button>
                             <button
                               onClick={() => handleDelete(artist.uuid)}
-                              className="bg-red-600 text-white px-3 py-1 text-sm rounded hover:bg-red-700"
+                              className="bg-red-600 text-white px-4 py-2 text-sm rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
                             >
                               삭제
                             </button>

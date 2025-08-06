@@ -1,15 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
-
-export interface ChatMessage {
-  id: string;
-  text: string;
-  isUser: boolean;
-  timestamp: Date;
-}
+import type { LegacyChatMessage } from '../types';
 
 export const useChat = () => {
   const [chatMessage, setChatMessage] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<LegacyChatMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // 메시지가 업데이트될 때마다 스크롤을 맨 아래로
@@ -24,7 +18,7 @@ export const useChat = () => {
   const sendMessage = () => {
     if (!chatMessage.trim()) return;
 
-    const newMessage: ChatMessage = {
+    const newMessage: LegacyChatMessage = {
       id: Date.now().toString(),
       text: chatMessage.trim(),
       isUser: true,
@@ -39,7 +33,7 @@ export const useChat = () => {
   };
 
   const addMessage = (text: string, isUser: boolean = false) => {
-    const newMessage: ChatMessage = {
+    const newMessage: LegacyChatMessage = {
       id: Date.now().toString(),
       text,
       isUser,

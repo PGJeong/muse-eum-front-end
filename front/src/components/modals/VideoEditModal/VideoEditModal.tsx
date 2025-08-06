@@ -11,8 +11,9 @@ const VideoEditModal: React.FC<VideoEditModalProps> = ({ isOpen, onClose, onSave
   const [startTime, setStartTime] = useState(0)
   const [endTime, setEndTime] = useState(0)
   const [duration, setDuration] = useState(0)
-  const [isDraggingStart, setIsDraggingStart] = useState(false)
-  const [isDraggingEnd, setIsDraggingEnd] = useState(false)
+  // 드래그 상태 관리 (현재 사용하지 않음)
+  // const [isDraggingStart, setIsDraggingStart] = useState(false)
+  // const [isDraggingEnd, setIsDraggingEnd] = useState(false)
 
   useEffect(() => {
     if (isOpen) {
@@ -87,13 +88,13 @@ const VideoEditModal: React.FC<VideoEditModalProps> = ({ isOpen, onClose, onSave
                 <div
                   className="absolute top-0 w-4 h-8 bg-blue-500 cursor-pointer rounded"
                   style={{ left: `${(startTime / duration) * 100}%` }}
-                  onMouseDown={() => setIsDraggingStart(true)}
+                  // onMouseDown={() => setIsDraggingStart(true)}
                 />
                 {/* 끝 포인터 */}
                 <div
                   className="absolute top-0 w-4 h-8 bg-red-500 cursor-pointer rounded"
                   style={{ left: `${(endTime / duration) * 100}%` }}
-                  onMouseDown={() => setIsDraggingEnd(true)}
+                  // onMouseDown={() => setIsDraggingEnd(true)}
                 />
                 {/* 선택된 구간 */}
                 <div
