@@ -44,6 +44,13 @@ const restoreTokensFromStorage = (set: any) => {
       isAuthenticated: true
     })
     console.log('토큰 복원 완료')
+  } else {
+    // 토큰이 없으면 인증 상태를 false로 설정
+    console.log('토큰이 없음 - 인증되지 않은 상태로 설정')
+    set({
+      token: null,
+      isAuthenticated: false
+    })
   }
 }
 
@@ -205,7 +212,13 @@ export const useAuthStore = create<AuthState>()(
         } catch (error) {
           console.error('로그아웃 에러:', error)
         } finally {
-          // 상태 및 localStorage 정리
+          // localStorage에서 토큰 제거
+          localStorage.removeItem('accessToken')
+          
+          // Zustand persist 저장소도 초기화
+          localStorage.removeItem('auth-storage')
+          
+          // 상태 초기화
           set({
             user: null,
             token: null,
@@ -213,9 +226,6 @@ export const useAuthStore = create<AuthState>()(
             isLoading: false,
             error: null
           })
-          
-          // localStorage에서 토큰 제거
-          localStorage.removeItem('accessToken')
         }
       },
 

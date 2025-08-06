@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useAuthStore } from '@/store/useAuthStore'
+import { useNavigate } from 'react-router-dom'
 import Logo from '@/components/common/Logo'
 import NavLink from '@/components/common/NavLink'
 import AuthButtons from '@/components/common/AuthButtons'
 import MobileMenuButton from '@/components/common/MobileMenuButton'
 
 const Navigation: React.FC = () => {
+  const navigate = useNavigate()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isManagerMenuOpen, setIsManagerMenuOpen] = useState(false)
   const { user, isAuthenticated, logout } = useAuthStore()
@@ -14,6 +16,8 @@ const Navigation: React.FC = () => {
   const handleLogout = async () => {
     try {
       await logout()
+      // 로그아웃 후 홈페이지로 이동
+      navigate('/')
     } catch (error) {
       console.error('로그아웃 실패:', error)
     }
@@ -62,47 +66,50 @@ const Navigation: React.FC = () => {
 
             {/* 매니저 전용 메뉴 */}
             {isAuthenticated && isManager && (
-              <div className="relative" ref={managerMenuRef}>
-                <button
-                  onClick={() => setIsManagerMenuOpen(!isManagerMenuOpen)}
-                  className="flex items-center space-x-1 px-3 py-2 text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
-                >
-                  <span>내 그룹</span>
-                  <svg
-                    className={`w-4 h-4 transition-transform ${isManagerMenuOpen ? 'rotate-180' : ''}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+              <>
+                <NavLink to="/manager/chat">1:1 채팅</NavLink>
+                <div className="relative" ref={managerMenuRef}>
+                  <button
+                    onClick={() => setIsManagerMenuOpen(!isManagerMenuOpen)}
+                    className="flex items-center space-x-1 px-3 py-2 text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </button>
+                    <span>내 그룹</span>
+                    <svg
+                      className={`w-4 h-4 transition-transform ${isManagerMenuOpen ? 'rotate-180' : ''}`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </button>
 
-                {/* 드롭다운 메뉴 */}
-                {isManagerMenuOpen && (
-                  <div className="absolute top-full left-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
-                    <NavLink
-                      to="/manager/artists"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                      onClick={() => setIsManagerMenuOpen(false)}
-                    >
-                      아티스트 관리
-                    </NavLink>
-                    <NavLink
-                      to="/manager/events"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                      onClick={() => setIsManagerMenuOpen(false)}
-                    >
-                      나의 이벤트
-                    </NavLink>
-                  </div>
-                )}
-              </div>
+                  {/* 드롭다운 메뉴 */}
+                  {isManagerMenuOpen && (
+                    <div className="absolute top-full left-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+                      <NavLink
+                        to="/manager/artists"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={() => setIsManagerMenuOpen(false)}
+                      >
+                        아티스트 관리
+                      </NavLink>
+                      <NavLink
+                        to="/manager/events"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={() => setIsManagerMenuOpen(false)}
+                      >
+                        나의 이벤트
+                      </NavLink>
+                    </div>
+                  )}
+                </div>
+              </>
             )}
           </div>
 
@@ -165,6 +172,13 @@ const Navigation: React.FC = () => {
               {/* 모바일 매니저 메뉴 */}
               {isAuthenticated && isManager && (
                 <>
+                  <NavLink
+                    to="/manager/chat"
+                    isMobile
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    1:1 채팅
+                  </NavLink>
                   <div className="pt-2 pb-1 border-t border-gray-200">
                     <div className="px-3 py-2 text-sm font-medium text-gray-500">
                       내 그룹

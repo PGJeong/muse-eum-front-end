@@ -27,6 +27,7 @@ const AUTH_ENDPOINTS = {
   VERIFY_IDENTIFICATION: '/auth/verify-identification',
   SEND_EMAIL_VERIFICATION: '/auth/verify/email/send_code',
   VERIFY_EMAIL_CODE: '/auth/verify/email/check_code',
+  CHECK_EMAIL_DUPLICATE: '/auth/verify/email/check_duplicate',
   // 아티스트 관리 관련 엔드포인트
   ARTIST_LIST: '/auth/inquiry/artist_list',
   ARTIST_SIGNUP: '/auth/signup/artist',
@@ -402,6 +403,35 @@ export const verifyEmailCode = async (email: string, code: string): Promise<Emai
         throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
       } else {
         throw new Error(error.response?.data?.message || '인증 코드 검증에 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
+}
+
+/**
+ * 이메일 중복 확인 API
+ */
+export const checkEmailDuplicate = async (email: string): Promise<{ isSuccess: boolean; message?: string }> => {
+  try {
+    const response = await apiClient.post<{ isSuccess: boolean; message?: string }>(
+      AUTH_ENDPOINTS.CHECK_EMAIL_DUPLICATE,
+      { email }
+    )
+    
+    console.log('이메일 중복 확인 응답:', response.data)
+    return response.data
+  } catch (error) {
+    console.error('이메일 중복 확인 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 400) {
+        throw new Error('올바르지 않은 이메일 형식입니다.')
+      } else if (error.response?.status === 500) {
+        throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
+      } else {
+        throw new Error(error.response?.data?.message || '이메일 중복 확인에 실패했습니다.')
       }
     }
     

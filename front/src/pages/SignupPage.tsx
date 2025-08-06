@@ -10,6 +10,8 @@ import ErrorMessage from '@/components/forms/ErrorMessage'
 import SubmitButton from '@/components/forms/SubmitButton'
 import UserTypeSelector from '@/components/forms/UserTypeSelector'
 import EmailVerification from '@/components/forms/EmailVerification'
+import PasswordConfirmField from '@/components/forms/PasswordConfirmField'
+import EmailDuplicateCheck from '@/components/forms/EmailDuplicateCheck'
 import Logo from '@/components/common/Logo'
 
 type UserType = 'fan' | 'manager'
@@ -93,7 +95,9 @@ const SignupPage: React.FC = () => {
   
   const [userType, setUserType] = useState<UserType>('fan')
   const [isEmailVerified, setIsEmailVerified] = useState(false)
-  
+  const [isEmailDuplicateChecked, setIsEmailDuplicateChecked] = useState(false)
+  const [isEmailAvailable, setIsEmailAvailable] = useState(false)
+
   // 사용자 타입에 따른 유효성 검사 규칙 선택
   const validationRules = userType === 'fan' ? FAN_VALIDATION_RULES : MANAGER_VALIDATION_RULES
   const { errors, validateSingleField } = useFormValidation(validationRules)
@@ -134,9 +138,11 @@ const SignupPage: React.FC = () => {
       clearError()
     }
 
-    // 이메일이 변경되면 인증 상태 초기화
+    // 이메일이 변경되면 인증 상태와 중복 확인 상태 초기화
     if (name === 'email') {
       setIsEmailVerified(false)
+      setIsEmailDuplicateChecked(false)
+      setIsEmailAvailable(false)
     }
   }, [validateSingleField, error, clearError])
 
@@ -160,6 +166,11 @@ const SignupPage: React.FC = () => {
     setIsEmailVerified(verified)
   }, [])
 
+  const handleEmailDuplicateCheck = useCallback((isAvailable: boolean) => {
+    setIsEmailDuplicateChecked(true)
+    setIsEmailAvailable(isAvailable)
+  }, [])
+
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
     
@@ -168,6 +179,12 @@ const SignupPage: React.FC = () => {
     // 이메일 인증 확인
     if (!isEmailVerified) {
       console.error('이메일 인증이 완료되지 않았습니다.')
+      return
+    }
+    
+    // 이메일 중복 확인 확인
+    if (!isEmailDuplicateChecked || !isEmailAvailable) {
+      console.error('이메일 중복 확인이 완료되지 않았습니다.')
       return
     }
     
@@ -245,7 +262,8 @@ const SignupPage: React.FC = () => {
         await signupManager(managerSignupData)
       }
       
-      // 회원가입 성공 시 로그인 페이지로 이동
+      // 회원가입 성공 시 성공 알림과 함께 로그인 페이지로 이동
+      alert('회원가입이 완료되었습니다! 로그인 페이지로 이동합니다.')
       navigate('/login', { 
         state: { 
           message: '회원가입이 완료되었습니다. 로그인해주세요.' 
@@ -303,8 +321,17 @@ const SignupPage: React.FC = () => {
                 error={errors.email || undefined}
               />
               
-              {/* 이메일 인증 */}
+              {/* 이메일 중복 확인 */}
               {formData.email && !errors.email && (
+                <EmailDuplicateCheck
+                email={formData.email}
+                onDuplicateCheck={handleEmailDuplicateCheck}
+                disabled={!formData.email || !!errors.email}
+              />
+            )}
+            
+            {/* 이메일 인증 */}
+            {formData.email && !errors.email && isEmailDuplicateChecked && isEmailAvailable && (
                 <EmailVerification
                   email={formData.email}
                   onVerificationComplete={handleEmailVerificationComplete}
@@ -326,12 +353,12 @@ const SignupPage: React.FC = () => {
             />
 
             {/* 비밀번호 확인 */}
-            <FormField
+            <PasswordConfirmField
               id="confirmPassword"
               label="비밀번호 확인"
               name="confirmPassword"
-              type="password"
               value={formData.confirmPassword}
+              password={formData.password}
               onChange={handleInputChange}
               placeholder="비밀번호를 다시 입력하세요"
               error={errors.confirmPassword || undefined}
@@ -420,7 +447,7 @@ const SignupPage: React.FC = () => {
             <SubmitButton
               isLoading={isLoading}
               loadingText="가입 중..."
-              disabled={!isEmailVerified}
+              disabled={!isEmailVerified || !isEmailDuplicateChecked || !isEmailAvailable}
             >
               회원가입
             </SubmitButton>

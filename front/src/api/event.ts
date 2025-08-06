@@ -75,7 +75,8 @@ export const eventAPI = {
    */
   getMyEvents: async () => {
     try {
-      const response = await apiClient.get('/events/myevents')
+      // 백엔드 측에서 myevents -> my-events 로 변경됨
+      const response = await apiClient.get('/events/my-events')
       return response.data
     } catch (error) {
       console.error('내 이벤트 조회 실패:', error)
