@@ -1,4 +1,8 @@
+// src/store/useArtistVideoRoomStore.ts
 import { create } from 'zustand'
+import { Session, Publisher } from 'openvidu-browser'
+import { openViduService } from '../services/OpenViduService'
+import { eventAPI } from '../api/event'
 
 interface VideoRoomState {
   // 기본 상태
@@ -7,11 +11,15 @@ interface VideoRoomState {
   translationOn: boolean
   sidebarOpen: boolean
   photoModeOpen: boolean
-  reportModalOpen: boolean // 추가: 신고 모달 상태
+  reportModalOpen: boolean
   currentPhotoIndex: number
 
-  // 카메라 스트림
-  stream: MediaStream | null
+  // OpenVidu 관련 상태
+  session: Session | null
+  publisher: Publisher | null
+  stream: MediaStream | null // 기존 호환성을 위해 유지
+  isConnecting: boolean
+  connectionError: string | null
 
   // Actions
   setMicOn: (value: boolean) => void
@@ -19,12 +27,19 @@ interface VideoRoomState {
   setTranslationOn: (value: boolean) => void
   setSidebarOpen: (value: boolean) => void
   setPhotoModeOpen: (value: boolean) => void
-  setReportModalOpen: (value: boolean) => void // 추가: 신고 모달 setter
+  setReportModalOpen: (value: boolean) => void
   setCurrentPhotoIndex: (value: number) => void
   setStream: (stream: MediaStream | null) => void
+  setSession: (session: Session | null) => void
+  setPublisher: (publisher: Publisher | null) => void
+  setIsConnecting: (value: boolean) => void
+  setConnectionError: (error: string | null) => void
 
-  // 복합 액션
+  // OpenVidu 복합 액션
+  connectToVideoRoom: (eventId: string) => Promise<void>
   toggleCamera: () => Promise<void>
+  toggleMicrophone: () => void
+  disconnectFromVideoRoom: () => void
   resetPhotoMode: () => void
 }
 
@@ -35,9 +50,13 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   translationOn: true,
   sidebarOpen: true,
   photoModeOpen: false,
-  reportModalOpen: false, // 추가: 신고 모달 초기값
-  currentPhotoIndex: 1, // 1로 변경 (PhotoModeModal 표시용)
+  reportModalOpen: false,
+  currentPhotoIndex: 1,
+  session: null,
+  publisher: null,
   stream: null,
+  isConnecting: false,
+  connectionError: null,
 
   // 기본 setter들
   setMicOn: (value) => set({ micOn: value }),
@@ -45,49 +64,131 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   setTranslationOn: (value) => set({ translationOn: value }),
   setSidebarOpen: (value) => set({ sidebarOpen: value }),
   setPhotoModeOpen: (value) => set({ photoModeOpen: value }),
-  setReportModalOpen: (value) => set({ reportModalOpen: value }), // 추가: 신고 모달 setter 구현
+  setReportModalOpen: (value) => set({ reportModalOpen: value }),
   setCurrentPhotoIndex: (value) => set({ currentPhotoIndex: value }),
   setStream: (stream) => set({ stream }),
+  setSession: (session) => set({ session }),
+  setPublisher: (publisher) => set({ publisher }),
+  setIsConnecting: (value) => set({ isConnecting: value }),
+  setConnectionError: (error) => set({ connectionError: error }),
 
-  // 카메라 토글 로직
-  toggleCamera: async () => {
-    const { camOn, stream, setCamOn, setStream } = get()
+  // OpenVidu 영상통화 연결
+  connectToVideoRoom: async (eventId: string) => {
+    const {
+      setIsConnecting,
+      setConnectionError,
+      setSession,
+      setPublisher,
+      setStream,
+      setCamOn,
+      setMicOn,
+    } = get()
 
-    if (camOn && stream) {
-      // 카메라 끄기
-      console.log('카메라 끄기: 스트림 정지')
-      stream.getTracks().forEach((track) => {
-        track.stop()
-        console.log('트랙 정지됨:', track.kind)
+    try {
+      setIsConnecting(true)
+      setConnectionError(null)
+      console.log('아티스트 영상통화 연결 시작, eventId:', eventId)
+
+      // 1. API에서 토큰 발급
+      const tokenResponse = await eventAPI.getArtistVideoRoomToken(
+        parseInt(eventId),
+      )
+      console.log('아티스트 토큰 발급 성공:', tokenResponse)
+
+      if (!tokenResponse.result?.token) {
+        throw new Error('토큰이 응답에 포함되지 않았습니다')
+      }
+
+      // 2. OpenVidu 연결
+      const { session, publisher } = await openViduService.connect({
+        token: tokenResponse.result.token,
+        sessionId: tokenResponse.result.connectionId,
       })
+
+      // 3. 상태 업데이트
+      setSession(session)
+      setPublisher(publisher)
+
+      // 4. 스트림 상태 동기화 (기존 컴포넌트 호환성을 위해)
+      if (publisher && publisher.stream && publisher.stream.getMediaStream()) {
+        setStream(publisher.stream.getMediaStream())
+      }
+
+      // 5. 초기 카메라/마이크 상태 설정
+      setCamOn(true)
+      setMicOn(true)
+
+      console.log('아티스트 영상통화 연결 완료')
+    } catch (error) {
+      console.error('아티스트 영상통화 연결 실패:', error)
+      const errorMessage =
+        error instanceof Error ? error.message : '연결에 실패했습니다'
+      setConnectionError(errorMessage)
+
+      // 실패 시 상태 초기화
+      setSession(null)
+      setPublisher(null)
       setStream(null)
       setCamOn(false)
+      setMicOn(false)
+    } finally {
+      setIsConnecting(false)
+    }
+  },
+
+  // 카메라 토글 (OpenVidu 기반)
+  toggleCamera: async () => {
+    const { camOn, publisher, setCamOn } = get()
+
+    if (publisher) {
+      // OpenVidu 퍼블리셔를 통한 카메라 토글
+      openViduService.toggleCamera()
+      setCamOn(!camOn)
+      console.log('아티스트 OpenVidu 카메라 토글:', !camOn)
     } else {
-      // 카메라 켜기
-      console.log('카메라 켜기 시도')
-      try {
-        const mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            width: { ideal: 640 },
-            height: { ideal: 480 },
-            facingMode: 'user',
-          },
-          audio: false,
-        })
+      console.warn('퍼블리셔가 없어 카메라를 토글할 수 없습니다')
+    }
+  },
 
-        console.log('미디어 스트림 획득:', mediaStream)
-        console.log('비디오 트랙 수:', mediaStream.getVideoTracks().length)
+  // 마이크 토글 (OpenVidu 기반)
+  toggleMicrophone: () => {
+    const { micOn, publisher, setMicOn } = get()
 
-        setStream(mediaStream)
-        setCamOn(true)
+    if (publisher) {
+      // OpenVidu 퍼블리셔를 통한 마이크 토글
+      openViduService.toggleMicrophone()
+      setMicOn(!micOn)
+      console.log('아티스트 OpenVidu 마이크 토글:', !micOn)
+    } else {
+      console.warn('퍼블리셔가 없어 마이크를 토글할 수 없습니다')
+    }
+  },
 
-        console.log('카메라 상태 업데이트 완료')
-      } catch (error) {
-        console.error('카메라 접근 오류:', error)
-        alert('카메라에 접근할 수 없습니다. 브라우저 설정을 확인해주세요.')
-        setCamOn(false)
-        setStream(null)
-      }
+  // 영상통화 연결 해제
+  disconnectFromVideoRoom: () => {
+    const {
+      setSession,
+      setPublisher,
+      setStream,
+      setCamOn,
+      setMicOn,
+      setConnectionError,
+    } = get()
+
+    try {
+      openViduService.disconnect()
+
+      // 상태 초기화
+      setSession(null)
+      setPublisher(null)
+      setStream(null)
+      setCamOn(false)
+      setMicOn(false)
+      setConnectionError(null)
+
+      console.log('아티스트 영상통화 연결 해제 완료')
+    } catch (error) {
+      console.error('아티스트 영상통화 연결 해제 중 오류:', error)
     }
   },
 
@@ -95,6 +196,6 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   resetPhotoMode: () =>
     set({
       photoModeOpen: false,
-      currentPhotoIndex: 1, // 1로 리셋 (PhotoModeModal 표시용)
+      currentPhotoIndex: 1,
     }),
 }))

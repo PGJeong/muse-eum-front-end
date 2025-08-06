@@ -168,6 +168,22 @@ export const eventAPI = {
     }
   },
 
+  /**
+   * 아티스트용 영상통화 입장 토큰 발급
+   * 아티스트만 호출 가능
+   */
+  getArtistVideoRoomToken: async (
+    eventId: number,
+  ): Promise<ArtistTokenResponse> => {
+    try {
+      const response = await apiClient.get(`/rooms/events/${eventId}`)
+      return response.data
+    } catch (error) {
+      console.error('아티스트 영상통화 토큰 발급 실패:', error)
+      throw error
+    }
+  },
+
   // ==================== 아카이브 관련 ====================
 
   /**

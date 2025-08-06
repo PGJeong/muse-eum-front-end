@@ -1,44 +1,72 @@
-import React from 'react'
+import React, { useEffect } from 'react'
+import { useParams } from 'react-router-dom'
 import Header from '../components/common/Header'
 import VideoSection from '../components/video/VideoSection'
 import Sidebar from '../components/sidebar/Sidebar'
 import ControlBar from '../components/common/ControlBar'
 import PhotoModeModal from '../components/modals/PhotoModeModal'
-import ReportModal from '../components/modals/ReportModal' // 추가: 신고 모달 import
+import ReportModal from '../components/modals/ReportModal'
 import { useArtistVideoRoomStore } from '../store/useArtistVideoRoomStore'
 
 const ArtistVideoRoomPage: React.FC = () => {
+  const { eventId } = useParams<{ eventId: string }>()
+
   const {
     micOn,
     camOn,
     translationOn,
     sidebarOpen,
     photoModeOpen,
-    reportModalOpen, // 추가: 신고 모달 상태
+    reportModalOpen,
     stream,
     currentPhotoIndex,
+    isConnecting,
+    connectionError,
     setMicOn,
-    // setCamOn,
     setTranslationOn,
     setSidebarOpen,
     setPhotoModeOpen,
-    setReportModalOpen, // 추가: 신고 모달 상태 setter
+    setReportModalOpen,
     setCurrentPhotoIndex,
     resetPhotoMode,
     toggleCamera,
+    toggleMicrophone,
+    connectToVideoRoom,
+    disconnectFromVideoRoom,
   } = useArtistVideoRoomStore()
 
-  // 추가: 신고 버튼 클릭 핸들러
+  // OpenVidu 연결 (페이지 로드 시 자동 실행)
+  useEffect(() => {
+    if (eventId && !isConnecting && !stream) {
+      console.log('아티스트 페이지 로드 시 영상통화 자동 연결 시작')
+      connectToVideoRoom(eventId)
+    }
+
+    // 컴포넌트 언마운트 시 연결 해제
+    return () => {
+      console.log('아티스트 페이지 언마운트 시 영상통화 연결 해제')
+      disconnectFromVideoRoom()
+    }
+  }, [eventId])
+
+  // 마이크 토글 핸들러 (OpenVidu 기반)
+  const handleMicToggle = (value: boolean) => {
+    if (micOn !== value) {
+      toggleMicrophone()
+    }
+  }
+
+  // 신고 버튼 클릭 핸들러
   const handleReport = () => {
     setReportModalOpen(true)
   }
 
-  // 추가: 신고 모달 닫기 핸들러
+  // 신고 모달 닫기 핸들러
   const handleReportModalClose = () => {
     setReportModalOpen(false)
   }
 
-  // 추가: 신고 제출 핸들러
+  // 신고 제출 핸들러
   const handleReportSubmit = async (reason: string, details: string) => {
     try {
       // TODO: 실제 신고 API 호출 로직 구현
@@ -48,7 +76,7 @@ const ArtistVideoRoomPage: React.FC = () => {
       // await submitReport({
       //   reason,
       //   details,
-      //   targetUserId: 'artist_id',
+      //   targetUserId: 'fan_id',
       //   roomId: 'current_room_id',
       //   timestamp: new Date()
       // })
@@ -59,6 +87,91 @@ const ArtistVideoRoomPage: React.FC = () => {
       console.error('신고 접수 오류:', error)
       alert('신고 접수 중 오류가 발생했습니다.')
     }
+  }
+
+  // eventId가 없는 경우 에러 처리
+  if (!eventId) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <h2>이벤트 ID를 찾을 수 없습니다</h2>
+          <p>올바른 이벤트 URL로 접근해주세요.</p>
+        </div>
+      </div>
+    )
+  }
+
+  // 연결 중 또는 에러 상태 표시
+  if (isConnecting) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <h2>영상통화에 연결 중...</h2>
+          <p>잠시만 기다려주세요.</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (connectionError) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <h2>연결 실패</h2>
+          <p>{connectionError}</p>
+          <button
+            onClick={() => connectToVideoRoom(eventId)}
+            style={{
+              padding: '10px 20px',
+              marginTop: '10px',
+              backgroundColor: '#007bff',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            다시 시도
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -78,17 +191,33 @@ const ArtistVideoRoomPage: React.FC = () => {
     >
       <Header
         rightTopElement={
-          <div
-            style={{
-              border: '1px solid #666',
-              padding: '4px 10px',
-              backgroundColor: '#e9e9e9',
-              fontSize: '12px',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Next 선우
-          </div>
+          <>
+            <div
+              style={{
+                border: '1px solid #666',
+                padding: '4px 10px',
+                backgroundColor: '#e9e9e9',
+                marginBottom: '3px',
+                fontSize: '12px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              아티스트 영상통화
+            </div>
+            <div
+              style={{
+                border: '1px solid #666',
+                padding: '4px 10px',
+                backgroundColor: connectionError ? '#ffebee' : '#e8f5e8',
+                marginBottom: '3px',
+                fontSize: '12px',
+                whiteSpace: 'nowrap',
+                color: connectionError ? '#c62828' : '#2e7d32',
+              }}
+            >
+              {connectionError ? '연결 오류' : 'OpenVidu 연결됨'}
+            </div>
+          </>
         }
       />
 
@@ -102,7 +231,6 @@ const ArtistVideoRoomPage: React.FC = () => {
           padding: '10px',
         }}
       >
-        {/* VideoSection에 Props 전달 */}
         <VideoSection
           camOn={camOn}
           stream={stream}
@@ -110,21 +238,21 @@ const ArtistVideoRoomPage: React.FC = () => {
         />
         {sidebarOpen && <Sidebar />}
       </div>
+
       <ControlBar
         micOn={micOn}
         camOn={camOn}
         translationOn={translationOn}
         sidebarOpen={sidebarOpen}
-        setMicOn={setMicOn}
-        // setCamOn={setCamOn}
+        setMicOn={handleMicToggle}
         setTranslationOn={setTranslationOn}
         setSidebarOpen={setSidebarOpen}
         setPhotoModeOpen={setPhotoModeOpen}
         toggleCamera={toggleCamera}
-        onReport={handleReport} // 추가: 신고 핸들러 전달
+        onReport={handleReport}
       />
 
-      {/* VideoRoomPage에서 PhotoModeModal 렌더링 부분에 로그 추가 */}
+      {/* PhotoModeModal */}
       {photoModeOpen && (
         <>
           {console.log('PhotoModeModal Props:', {
@@ -142,7 +270,7 @@ const ArtistVideoRoomPage: React.FC = () => {
         </>
       )}
 
-      {/* 추가: 신고 모달 */}
+      {/* 신고 모달 */}
       <ReportModal
         isOpen={reportModalOpen}
         onClose={handleReportModalClose}

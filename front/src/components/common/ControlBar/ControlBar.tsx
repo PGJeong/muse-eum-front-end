@@ -29,7 +29,7 @@ const ControlBar: React.FC<ControlBarProps> = ({
   onReport,
 }) => {
   const location = useLocation()
-  const isArtistVideoRoom = location.pathname === '/artist-video-room'
+  const isArtistVideoRoom = location.pathname.startsWith('/artist-video-room')
 
   const handleReport = () => {
     if (onReport) {
