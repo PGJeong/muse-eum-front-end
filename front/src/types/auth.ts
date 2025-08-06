@@ -164,31 +164,39 @@ export type User = Fan | Artist | Manager | BaseUserInfo
 
 export type AuthResponse = ApiResponse<AuthResult>
 
-// 마이페이지 관련 타입들
+// 마이페이지 관련 타입들 - API 스펙에 맞게 업데이트
 export interface MyPageData {
   name: string
-  nickname: string
   email: string
-  role: string
+  type: 'FAN' | 'MANAGER' | 'ARTIST'
+  provider: 'NONE' | 'GOOGLE' | 'KAKAO' | 'NAVER'
   // FAN 전용 필드
-  language?: string
-  birthDate?: string
-  phone?: string
+  fan?: {
+    nickname: string
+    language: string
+    phone: string
+    birthDate: string
+  }
   // MANAGER 전용 필드
-  groupName?: string
-  groupImage?: string
-  // ARTIST 전용 필드
-  artistGroupName?: string
-  artistImage?: string
+  manager?: {
+    agencyName: string
+    groupName: string
+    profileImg: string
+  }
+  // ARTIST 전용 필드 (읽기 전용)
+  artist?: {
+    // 아티스트는 수정 불가
+  }
 }
 
 export interface MyPageUpdateRequest {
+  // FAN 수정 가능 필드
   nickname?: string
-  email?: string
   language?: string
+  // MANAGER 수정 가능 필드
+  agencyName?: string
   groupName?: string
-  groupImage?: File
-  artistImage?: File
+  profileImg?: File | string // File 객체(새 이미지) 또는 string(기존 이미지 URL)
 }
 
 export interface PasswordChangeRequest {
@@ -205,6 +213,15 @@ export interface NicknameCheckResponse {
   available: boolean
   message?: string
 }
+
+// 마이페이지 API 응답 타입
+export interface MyPageResponse extends ApiResponse<MyPageData> {}
+
+// 닉네임 중복 확인 API 응답 타입
+export interface NicknameDuplicateResponse extends ApiResponse<{
+  available: boolean
+  message?: string
+}> {}
 
 // 아티스트 관리 관련 타입들
 export interface ArtistInfo {
@@ -242,3 +259,5 @@ export interface ArtistUpdateRequest {
 export interface ArtistDeleteRequest {
   uuid: string
 }
+
+
