@@ -1,11 +1,12 @@
 import React, { useState, useCallback } from 'react'
-import FormField from '@/components/forms/FormField'
 import { useFormValidation } from '@/hooks/useFormValidation'
+import { checkNickname } from '@/api/auth'
 
 interface CommonFieldsProps {
   name: string
-  nickname: string
+  nickname: string | undefined
   email: string
+  userType?: 'FAN' | 'MANAGER' | 'ARTIST'
   onFieldChange: (field: string, value: string) => void
   errors: Record<string, string | undefined>
   onNicknameCheckResult?: (result: {
@@ -18,6 +19,7 @@ const CommonFields: React.FC<CommonFieldsProps> = ({
   name,
   nickname,
   email,
+  userType,
   onFieldChange,
   errors,
   onNicknameCheckResult
@@ -73,28 +75,15 @@ const CommonFields: React.FC<CommonFieldsProps> = ({
     onNicknameCheckResult?.(null)
 
     try {
-      // API 연동 시 실제 API 호출로 변경
-      console.log('닉네임 중복 체크:', nickname)
-      
-      // 임시 중복 체크 로직 (API 연동 시 실제 API 호출로 변경)
-      await new Promise(resolve => setTimeout(resolve, 500))
-      
-      // 임시로 랜덤하게 사용 가능/불가능 결정
-      const isAvailable = Math.random() > 0.5
-      
-      const result = {
-        available: isAvailable,
-        message: isAvailable 
-          ? '사용 가능한 닉네임입니다.' 
-          : '이미 사용 중인 닉네임입니다.'
-      }
+      // 실제 API 호출
+      const result = await checkNickname(nickname)
       
       setNicknameCheckResult(result)
       onNicknameCheckResult?.(result)
     } catch (error) {
       const result = {
         available: false,
-        message: '닉네임 중복 체크에 실패했습니다.'
+        message: error instanceof Error ? error.message : '닉네임 중복 체크에 실패했습니다.'
       }
       setNicknameCheckResult(result)
       onNicknameCheckResult?.(result)
@@ -118,59 +107,59 @@ const CommonFields: React.FC<CommonFieldsProps> = ({
           disabled
           className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
         />
-        <p className="text-xs text-gray-500 mt-1">이름은 수정할 수 없습니다.</p>
       </div>
 
-      {/* 닉네임 */}
+      {/* 닉네임 - FAN 계정에서만 수정 가능 */}
+      {userType === 'FAN' ? (
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            닉네임
+          </label>
+          <div className="flex space-x-2">
+            <input
+              type="text"
+              name="nickname"
+              value={nickname || ''}
+              onChange={handleInputChange}
+              placeholder="닉네임을 입력하세요"
+              className={`flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 ${
+                errors.nickname ? 'border-red-500' : 'border-gray-300'
+              }`}
+            />
+            <button
+              type="button"
+              onClick={handleNicknameCheck}
+              disabled={isCheckingNickname || !nickname}
+              className="px-4 py-2 bg-purple-600 text-white rounded-md text-sm font-medium hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+            >
+              {isCheckingNickname ? '확인 중...' : '중복 체크'}
+            </button>
+          </div>
+          
+          {errors.nickname && (
+            <p className="text-red-500 text-sm mt-1">{errors.nickname}</p>
+          )}
+          
+          {nicknameCheckResult && (
+            <p className={`text-sm mt-1 ${
+              nicknameCheckResult.available ? 'text-green-600' : 'text-red-500'
+            }`}>
+              {nicknameCheckResult.message}
+            </p>
+          )}
+        </div>
+      ) : null}
+
+      {/* 이메일 (수정 불가) */}
       <div className="mb-4">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          닉네임
+          이메일
         </label>
-        <div className="flex space-x-2">
-          <input
-            type="text"
-            name="nickname"
-            value={nickname}
-            onChange={handleInputChange}
-            placeholder="닉네임을 입력하세요"
-            className={`flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 ${
-              errors.nickname ? 'border-red-500' : 'border-gray-300'
-            }`}
-          />
-          <button
-            type="button"
-            onClick={handleNicknameCheck}
-            disabled={isCheckingNickname || !nickname}
-            className="px-4 py-2 bg-purple-600 text-white rounded-md text-sm font-medium hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-          >
-            {isCheckingNickname ? '확인 중...' : '중복 체크'}
-          </button>
-        </div>
-        
-        {errors.nickname && (
-          <p className="text-red-500 text-sm mt-1">{errors.nickname}</p>
-        )}
-        
-        {nicknameCheckResult && (
-          <p className={`text-sm mt-1 ${
-            nicknameCheckResult.available ? 'text-green-600' : 'text-red-500'
-          }`}>
-            {nicknameCheckResult.message}
-          </p>
-        )}
-      </div>
-
-      {/* 이메일 */}
-      <div className="mb-4">
-        <FormField
-          id="email"
-          label="이메일"
-          name="email"
+        <input
           type="email"
           value={email}
-          onChange={handleInputChange}
-          placeholder="이메일을 입력하세요"
-          error={errors.email}
+          disabled
+          className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
         />
       </div>
     </div>

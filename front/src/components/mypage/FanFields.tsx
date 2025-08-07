@@ -2,7 +2,7 @@ import React, { useCallback } from 'react'
 import SelectField from '@/components/forms/SelectField'
 
 interface FanFieldsProps {
-  language: string
+  language: string | undefined
   birthDate: string
   phone: string
   onFieldChange: (field: string, value: string) => void
@@ -35,7 +35,7 @@ const FanFields: React.FC<FanFieldsProps> = ({
           label="언어"
           id="language"
           name="language"
-          value={language}
+          value={language || ''}
           onChange={handleLanguageChange}
           options={LANGUAGE_OPTIONS}
         />
@@ -52,7 +52,6 @@ const FanFields: React.FC<FanFieldsProps> = ({
           disabled
           className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
         />
-        <p className="text-xs text-gray-500 mt-1">생년월일은 수정할 수 없습니다.</p>
       </div>
 
       {/* 휴대폰 번호 (수정 불가) */}
@@ -66,7 +65,6 @@ const FanFields: React.FC<FanFieldsProps> = ({
           disabled
           className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
         />
-        <p className="text-xs text-gray-500 mt-1">휴대폰 번호는 수정할 수 없습니다.</p>
       </div>
     </div>
   )

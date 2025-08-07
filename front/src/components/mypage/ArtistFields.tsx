@@ -1,29 +1,14 @@
-import React, { useCallback, useRef } from 'react'
+import React from 'react'
 
 interface ArtistFieldsProps {
   groupName: string
   artistImage?: string
-  onFieldChange: (field: string, value: string | File) => void
 }
 
 const ArtistFields: React.FC<ArtistFieldsProps> = ({
   groupName,
-  artistImage,
-  onFieldChange
+  artistImage
 }) => {
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const handleImageChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      onFieldChange('artistImage', file)
-    }
-  }, [onFieldChange])
-
-  const handleImageClick = useCallback(() => {
-    fileInputRef.current?.click()
-  }, [])
-
   return (
     <div className="bg-white rounded-lg shadow-md p-6 mb-6">
       <h2 className="text-xl font-semibold text-gray-900 mb-4">아티스트 정보</h2>
@@ -39,13 +24,12 @@ const ArtistFields: React.FC<ArtistFieldsProps> = ({
           disabled
           className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
         />
-        <p className="text-xs text-gray-500 mt-1">그룹명은 수정할 수 없습니다.</p>
       </div>
 
-      {/* 아티스트 사진 */}
+      {/* 아티스트 사진 (수정 불가) */}
       <div className="mb-4">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          아티스트 사진
+          사진
         </label>
         
         <div className="flex items-center space-x-4">
@@ -59,27 +43,11 @@ const ArtistFields: React.FC<ArtistFieldsProps> = ({
               />
             </div>
           )}
-          
-          {/* 이미지 업로드 버튼 */}
-          <button
-            type="button"
-            onClick={handleImageClick}
-            className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-          >
-            {artistImage ? '사진 변경' : '사진 업로드'}
-          </button>
+
         </div>
         
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          onChange={handleImageChange}
-          className="hidden"
-        />
-        
         <p className="text-xs text-gray-500 mt-1">
-          JPG, PNG, GIF 파일만 업로드 가능합니다. (최대 5MB)
+          아티스트 계정은 마이페이지에서 정보 수정이 불가능합니다.
         </p>
       </div>
     </div>
