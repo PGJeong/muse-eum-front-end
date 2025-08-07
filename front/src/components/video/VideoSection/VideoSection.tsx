@@ -1,4 +1,6 @@
+// src/components/video/VideoSection/VideoSection.tsx
 import React from 'react'
+import { useLocation } from 'react-router-dom'
 import ArtistCam from '../ArtistCam'
 import FanCam from '../FanCam'
 import SubtitleBar from '../SubtitleBar'
@@ -14,6 +16,14 @@ const VideoSection: React.FC<VideoSectionProps> = ({
   stream,
   translationOn,
 }) => {
+  const location = useLocation()
+
+  // 현재 페이지 타입 감지
+  const isArtistVideoRoom = location.pathname.startsWith('/artist-video-room')
+
+  console.log('VideoSection - 현재 경로:', location.pathname)
+  console.log('VideoSection - 아티스트 영상통화방 여부:', isArtistVideoRoom)
+
   return (
     <div
       style={{
@@ -33,8 +43,19 @@ const VideoSection: React.FC<VideoSectionProps> = ({
           minHeight: '300px',
         }}
       >
-        <ArtistCam />
-        <FanCam camOn={camOn} stream={stream} />
+        {isArtistVideoRoom ? (
+          // 아티스트 영상통화방: 아티스트가 제어권을 가짐
+          <>
+            <ArtistCam camOn={camOn} stream={stream} />
+            <FanCam pageType="artist-video-room" />
+          </>
+        ) : (
+          // 대기실: 팬이 제어권을 가짐
+          <>
+            <ArtistCam />
+            <FanCam camOn={camOn} stream={stream} pageType="waiting-room" />
+          </>
+        )}
       </div>
 
       <SubtitleBar translationOn={translationOn} />

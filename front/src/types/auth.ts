@@ -75,15 +75,30 @@ export interface EmailVerificationRequest {
   email: string
 }
 
-export interface EmailVerificationResponse {
-  success: boolean
-  message: string
-  verificationCode?: string
-}
-
-export interface VerifyEmailCodeRequest {
+export interface EmailVerificationCodeRequest {
   email: string
   code: string
+}
+
+export interface EmailVerificationResponse {
+  isSuccess: boolean
+  message?: string
+  result?: {
+    verified?: boolean
+    email?: string
+  } | null
+  // 서버 응답 구조에 따라 추가 필드들
+  code?: number
+  httpStatus?: string
+}
+
+export interface EmailVerificationState {
+  isVerified: boolean
+  isSending: boolean
+  isChecking: boolean
+  error: string | null
+  successMessage: string | null
+  remainingTime: number | null
 }
 
 // Separate signup request types for better type safety and API clarity
@@ -91,7 +106,6 @@ export interface FanSignupRequest {
   name: string
   email: string
   password: string
-  phone: string
   birthDate: string // Required for age verification
   identificationVerified: boolean // Required for KYC compliance
   language: string
@@ -101,9 +115,9 @@ export interface ManagerSignupRequest {
   name: string
   email: string
   password: string
-  phone: string
-  companyName: string // Required for business verification
-  position: string // Required for role verification
+  agencyName: string // 소속사명 추가
+  groupName: string // Required for group identification
+  profileImg?: File // 그룹 이미지를 profileImg로 변경
 }
 
 // Legacy type for backward compatibility (if needed)
@@ -149,3 +163,99 @@ export interface BaseUserInfo {
 export type User = Fan | Artist | Manager | BaseUserInfo 
 
 export type AuthResponse = ApiResponse<AuthResult>
+
+// 마이페이지 관련 타입들 - API 스펙에 맞게 업데이트
+export interface MyPageData {
+  name: string
+  email: string
+  type: 'FAN' | 'MANAGER' | 'ARTIST'
+  provider: 'NONE' | 'GOOGLE' | 'KAKAO' | 'NAVER'
+  // FAN 전용 필드
+  fan?: {
+    nickname: string
+    language: string
+    phone: string
+    birthDate: string
+  }
+  // MANAGER 전용 필드
+  manager?: {
+    agencyName: string
+    groupName: string
+    profileImg: string
+  }
+  // ARTIST 전용 필드 (읽기 전용)
+  artist?: {
+    profileImg?: string
+  }
+}
+
+export interface MyPageUpdateRequest {
+  // FAN 수정 가능 필드
+  nickname?: string
+  language?: string
+  // MANAGER 수정 가능 필드
+  agencyName?: string
+  groupName?: string
+  profileImg?: File | string // File 객체(새 이미지) 또는 string(기존 이미지 URL)
+}
+
+export interface PasswordChangeRequest {
+  oldPassword: string
+  newPassword: string
+}
+
+export interface NicknameCheckRequest {
+  nickname: string
+}
+
+export interface NicknameCheckResponse {
+  available: boolean
+  message?: string
+}
+
+// 마이페이지 API 응답 타입
+export interface MyPageResponse extends ApiResponse<MyPageData> {}
+
+// 닉네임 중복 확인 API 응답 타입
+export interface NicknameDuplicateResponse {
+  isSuccess: boolean
+  message?: string
+}
+
+// 아티스트 관리 관련 타입들
+export interface ArtistInfo {
+  uuid: string
+  name: string
+  email: string
+  profileImg?: string // 서버 응답에서는 profileImg로 오므로 수정
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface ArtistListResult {
+  agencyName: string | null
+  groupName: string
+  content: ArtistInfo[] // 서버 응답에서는 content 배열로 오므로 수정
+}
+
+export interface ArtistListResponse extends ApiResponse<ArtistListResult> {
+  // ApiResponse를 상속하여 서버 응답 구조와 일치
+}
+
+export interface ArtistSignupRequest {
+  name: string
+  email: string
+  profileImg?: File
+}
+
+export interface ArtistUpdateRequest {
+  artistUuid: string
+  name?: string
+  profileImg?: File
+}
+
+export interface ArtistDeleteRequest {
+  uuid: string
+}
+
+

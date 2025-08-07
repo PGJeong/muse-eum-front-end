@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import React, { useState, useCallback, useEffect } from 'react'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useFormValidation } from '@/hooks/useFormValidation'
 import FormField from '@/components/forms/FormField'
@@ -25,13 +25,25 @@ const VALIDATION_RULES = {
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   const { login, isLoading, error, clearError } = useAuthStore()
   const { errors, validateForm, validateSingleField } = useFormValidation(VALIDATION_RULES)
+  
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
   
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',
     password: ''
   })
+
+  // 회원가입 성공 메시지 처리
+  useEffect(() => {
+    if (location.state?.message) {
+      setSuccessMessage(location.state.message)
+      // URL에서 state 제거
+      navigate(location.pathname, { replace: true })
+    }
+  }, [location.state, navigate])
 
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -83,6 +95,20 @@ const LoginPage: React.FC = () => {
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-gray-200/50 p-8 space-y-6">
+            {successMessage && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <div className="flex">
+                    <div className="flex-shrink-0">
+                      <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div className="ml-3">
+                      <p className="text-sm font-medium text-green-800">{successMessage}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
             <ErrorMessage message={error} />
             
             <FormField
@@ -113,15 +139,8 @@ const LoginPage: React.FC = () => {
 
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <input
-                  id="remember-me"
-                  name="remember-me"
-                  type="checkbox"
-                  className="h-5 w-5 text-purple-600 focus:ring-purple-500 border-gray-300 rounded"
-                  disabled={isLoading}
-                />
                 <label htmlFor="remember-me" className="ml-3 block text-lg text-gray-700">
-                  로그인 상태 유지
+                  비밀번호를 잊으셨나요?
                 </label>
               </div>
 
@@ -149,25 +168,6 @@ const LoginPage: React.FC = () => {
                 회원가입하기
               </Link>
             </p>
-          </div>
-
-          {/* 사용자 타입 정보 */}
-          <div className="bg-blue-50/80 backdrop-blur-sm border border-blue-200/50 rounded-2xl p-6">
-            <h3 className="text-lg font-semibold text-blue-800 mb-4">로그인 가능한 계정 유형</h3>
-            <div className="space-y-3 text-base text-blue-700">
-              <div className="flex items-center">
-                <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
-                <span>팬 계정 - 아티스트와 영상통화를 즐기세요</span>
-              </div>
-              <div className="flex items-center">
-                <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
-                <span>매니저 계정 - 이벤트를 관리하세요</span>
-              </div>
-              <div className="flex items-center">
-                <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
-                <span>아티스트 계정 - 매니저가 발급한 계정으로 로그인하세요</span>
-              </div>
-            </div>
           </div>
         </form>
       </div>

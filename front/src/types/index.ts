@@ -1,21 +1,26 @@
 // ========================================
-// Chat 관련 타입
+// Manager Chat 관련 타입
 // ========================================
-export interface ChatMessage {
-    id: string;
-    text: string;
-    isUser: boolean;
-    timestamp: Date;
-  }
-  
-  export interface ChatHookReturn {
-    chatMessage: string;
-    messages: ChatMessage[];
-    setChatMessage: (message: string) => void;
-    sendMessage: () => void;
-    addMessage: (text: string, isUser?: boolean) => void;
-    clearMessages: () => void;
-  }
+export * from './chat';
+
+// ========================================
+// Legacy Chat 관련 타입 (기존 useChat 훅용)
+// ========================================
+export interface LegacyChatMessage {
+  id: string;
+  text: string;
+  isUser: boolean;
+  timestamp: Date;
+}
+
+export interface ChatHookReturn {
+  chatMessage: string;
+  messages: LegacyChatMessage[];
+  setChatMessage: (message: string) => void;
+  sendMessage: () => void;
+  addMessage: (text: string, isUser?: boolean) => void;
+  clearMessages: () => void;
+}
   
   // ========================================
   // Camera 관련 타입

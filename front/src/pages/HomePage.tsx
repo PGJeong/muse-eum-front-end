@@ -1,7 +1,9 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { useAuthStore } from '@/store/useAuthStore'
 
 const HomePage: React.FC = () => {
+  const { isAuthenticated, user } = useAuthStore()
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
       {/* Hero Section */}
@@ -18,18 +20,46 @@ const HomePage: React.FC = () => {
               팬과 아티스트가 만나는 특별한 영상통화 플랫폼
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Link
-                to="/signup"
-                className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform"
-              >
-                지금 시작하기
-              </Link>
-              <Link
-                to="/events"
-                className="border-2 border-purple-600 text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-purple-600 hover:text-white transition-all duration-300"
-              >
-                이벤트 둘러보기
-              </Link>
+              {!isAuthenticated ? (
+                <>
+                  <Link
+                    to="/signup"
+                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform"
+                  >
+                    지금 시작하기
+                  </Link>
+                  <Link
+                    to="/events"
+                    className="border-2 border-purple-600 text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-purple-600 hover:text-white transition-all duration-300"
+                  >
+                    이벤트 둘러보기
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/events"
+                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform"
+                  >
+                    이벤트 둘러보기
+                  </Link>
+                  {user?.role === 'MANAGER' ? (
+                    <Link
+                      to="/manager/chat"
+                      className="border-2 border-purple-600 text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-purple-600 hover:text-white transition-all duration-300"
+                    >
+                      1:1 채팅
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/enter"
+                      className="border-2 border-purple-600 text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-purple-600 hover:text-white transition-all duration-300"
+                    >
+                      입장하기
+                    </Link>
+                  )}
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -94,18 +124,46 @@ const HomePage: React.FC = () => {
           MUSE:EUM과 함께 특별한 추억을 만들어보세요
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              to="/signup"
-              className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl"
-            >
-              무료 회원가입
-            </Link>
-            <Link
-              to="/login"
-              className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300"
-            >
-              로그인
-            </Link>
+            {!isAuthenticated ? (
+              <>
+                <Link
+                  to="/signup"
+                  className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl"
+                >
+                  무료 회원가입
+                </Link>
+                <Link
+                  to="/login"
+                  className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300"
+                >
+                  로그인
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/events"
+                  className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl"
+                >
+                  이벤트 둘러보기
+                </Link>
+                {user?.role === 'MANAGER' ? (
+                  <Link
+                    to="/manager/chat"
+                    className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300"
+                  >
+                    1:1 채팅
+                  </Link>
+                ) : (
+                  <Link
+                    to="/enter"
+                    className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300"
+                  >
+                    입장하기
+                  </Link>
+                )}
+              </>
+            )}
           </div>
         </div>
       </section>
