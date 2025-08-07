@@ -202,7 +202,7 @@ export const eventAPI = {
   getArchiveDetail: async (
     id: string,
   ): Promise<{ success: boolean; data: Photobook }> => {
-    const response = await apiClient.get(`/photobooks/${id}/smile/view-mode`)
+    const response = await apiClient.get(`/photobooks/${id}/smile/status`)
     return response.data
   },
 }
