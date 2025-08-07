@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Navigation from '@/components/Navigation'
-import HomePage from '@/pages/HomePage'
+import HomePage from '@/pages/HomePage3'
 import LoginPage from '@/pages/LoginPage'
 import SignupPage from '@/pages/SignupPage'
 import ArchivePage from '@/pages/ArchivePage'

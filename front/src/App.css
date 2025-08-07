@@ -1,7 +1,55 @@
+@font-face {
+  font-family: 'Pretendard-Regular';
+  src: url('https://fastly.jsdelivr.net/gh/Project-Noonnu/noonfonts_2107@1.1/Pretendard-Regular.woff')
+    format('woff');
+  font-weight: 400;
+  font-style: normal;
+}
+
+* {
+  font-family: 'PyeojinGothic-Bold', sans-serif;
+}
+
+/* CSS 변수로 네비바 높이 정의 */
+:root {
+  --navbar-height: 11vh;
+}
+
+/* App 컨테이너 전체 높이 설정 */
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 메인 콘텐츠 영역 - 네비바가 스크롤에 따라 나타나므로 패딩 제거 */
+main {
+  flex: 1; /* 남은 공간 모두 차지 */
+  width: 100%;
+  /* padding-top 제거 - 네비바가 스크롤 시에만 나타나므로 불필요 */
+}
+
+/* 네비바가 나타날 때 콘텐츠가 가려지지 않도록 하는 대안 방법 */
+/* 첫 번째 섹션에만 상단 여백 추가 (선택사항) */
+.first-section {
+  padding-top: 2rem; /* 네비바가 나타날 때를 대비한 최소 여백 */
+}
+
+/* 반응형을 위한 미디어 쿼리 (선택사항) */
+@media (max-width: 768px) {
+  :root {
+    --navbar-height: 12vh; /* 모바일에서 조금 더 큰 네비바 */
+  }
+
+  .first-section {
+    padding-top: 1rem; /* 모바일에서는 더 작은 여백 */
+  }
+}
+
 #root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
   text-align: center;
 }
 
