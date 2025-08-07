@@ -9,6 +9,7 @@ import type {
 } from '@/types/event'
 import type { Photobook } from '@/types/photobook'
 import type { WaitingRoomResponse, FanTokenResponse } from '@/types/waitingRoom'
+import type { ArtistTokenResponse } from '@/types/artist-videoRoom'
 
 export const eventAPI = {
   // ==================== 이벤트 CRUD ====================

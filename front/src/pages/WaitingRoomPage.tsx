@@ -24,7 +24,7 @@ const WaitingRoomPage: React.FC = () => {
     currentPhotoIndex,
     isConnecting,
     connectionError,
-    setMicOn,
+    // setMicOn,
     setTranslationOn,
     setSidebarOpen,
     setPhotoModeOpen,
