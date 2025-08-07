@@ -5,7 +5,6 @@ import { useFormValidation } from '@/hooks/useFormValidation'
 import type { FanSignupRequest, ManagerSignupRequest } from '@/types/auth'
 import FormField from '@/components/forms/FormField'
 import SelectField from '@/components/forms/SelectField'
-import CheckboxField from '@/components/forms/CheckboxField'
 import ErrorMessage from '@/components/forms/ErrorMessage'
 import SubmitButton from '@/components/forms/SubmitButton'
 import UserTypeSelector from '@/components/forms/UserTypeSelector'
@@ -388,15 +387,6 @@ const SignupPage: React.FC = () => {
                   onChange={handleInputChange}
                   options={LANGUAGE_OPTIONS}
                   error={errors.language || undefined}
-                />
-
-                {/* 본인인증 동의 */}
-                <CheckboxField
-                  id="identificationVerified"
-                  label="본인인증에 동의합니다"
-                  name="identificationVerified"
-                  checked={formData.identificationVerified}
-                  onChange={handleInputChange}
                 />
               </>
             ) : (

@@ -11,41 +11,7 @@ import PasswordChangeModal from '@/components/mypage/PasswordChangeModal'
 import SubmitButton from '@/components/forms/SubmitButton'
 import ErrorMessage from '@/components/forms/ErrorMessage'
 import type { MyPageData, MyPageUpdateRequest, PasswordChangeRequest } from '@/types/auth'
-// import { getMyPageData, updateMyPageData, changePassword } from '@/api/auth'
-
-// 임시 데이터 (API 연동 전까지 사용)
-const getMockMyPageData = (role: string): MyPageData => {
-  const baseData = {
-    name: '홍길동',
-    nickname: '길동이',
-    email: 'hong@example.com',
-    role
-  }
-
-  switch (role) {
-    case 'FAN':
-      return {
-        ...baseData,
-        language: 'ko',
-        birthDate: '1990-01-01',
-        phone: '010-1234-5678'
-      }
-    case 'MANAGER':
-      return {
-        ...baseData,
-        groupName: '샤이니',
-        groupImage: '/api/images/group-shinee.jpg'
-      }
-    case 'ARTIST':
-      return {
-        ...baseData,
-        artistGroupName: '샤이니',
-        artistImage: '/api/images/artist-shinee.jpg'
-      }
-    default:
-      return baseData
-  }
-}
+import { getMyPageData, updateMyPageData, changePassword, deleteUser } from '@/api/auth'
 
 const MyPage: React.FC = () => {
   const navigate = useNavigate()
@@ -60,21 +26,18 @@ const MyPage: React.FC = () => {
     message?: string
   } | null>(null)
   
-  // 사용자 역할 추출 및 토큰 유효성 검사
+  // 사용자 역할 추출 및 토큰 유효성 검사 - 한 번만 실행
   const getUserRole = useCallback(() => {
     if (!token) {
-      console.log('토큰이 없습니다.')
       return null
     }
 
     // 토큰 유효성 검사
     if (!isTokenValid(token)) {
-      console.log('토큰이 만료되었습니다.')
       return null
     }
 
     const role = extractRoleFromToken(token)
-    console.log('추출된 역할:', role)
     return role
   }, [token])
 
@@ -87,10 +50,7 @@ const MyPage: React.FC = () => {
 
   // 초기 데이터 로드
   useEffect(() => {
-    console.log('마이페이지 로드 - 인증 상태:', { isAuthenticated, token: !!token })
-    
     if (!isAuthenticated || !token) {
-      console.log('인증되지 않은 상태 - 로그인 페이지로 이동')
       navigate('/login')
       return
     }
@@ -104,23 +64,26 @@ const MyPage: React.FC = () => {
     const loadMyPageData = async () => {
       try {
         setIsLoading(true)
+        setError(null)
         
-        // API 연동 시 실제 API 호출로 변경
-        // const data = await getMyPageData()
-        
-        // 임시로 목 데이터 사용
-        const mockData = getMockMyPageData(userRole)
-        setMyPageData(mockData)
+        const data = await getMyPageData()
+        setMyPageData(data)
         
         // 폼 데이터 초기화
-        setFormData({
-          nickname: mockData.nickname,
-          email: mockData.email,
-          language: mockData.language,
-          groupName: mockData.groupName || mockData.artistGroupName
-        })
+        const initialFormData: MyPageUpdateRequest = {}
+        
+        if (data.type === 'FAN' && data.fan) {
+          initialFormData.nickname = data.fan.nickname
+          initialFormData.language = data.fan.language
+        } else if (data.type === 'MANAGER' && data.manager) {
+          initialFormData.agencyName = data.manager.agencyName
+          initialFormData.groupName = data.manager.groupName
+        }
+        
+        setFormData(initialFormData)
       } catch (err) {
-        setError('마이페이지 정보를 불러오는데 실패했습니다.')
+        console.error('마이페이지 데이터 로드 에러:', err)
+        setError(err instanceof Error ? err.message : '마이페이지 정보를 불러오는데 실패했습니다.')
       } finally {
         setIsLoading(false)
       }
@@ -166,37 +129,52 @@ const MyPage: React.FC = () => {
     setSuccessMessage(null)
 
     try {
-      // 닉네임 중복 체크 확인
-      if (formData.nickname && nicknameCheckResult && !nicknameCheckResult.available) {
+      // 아티스트는 수정 불가
+      if (myPageData?.type === 'ARTIST') {
+        setError('아티스트 계정은 마이페이지에서 정보 수정이 불가능합니다.')
+        setIsLoading(false)
+        return
+      }
+
+      // 닉네임 중복 체크 확인 (FAN인 경우)
+      if (myPageData?.type === 'FAN' && formData.nickname && nicknameCheckResult && !nicknameCheckResult.available) {
         setError('사용할 수 없는 닉네임입니다. 다른 닉네임을 선택해주세요.')
         setIsLoading(false)
         return
       }
 
-      // API 연동 시 실제 API 호출로 변경
-      // const updatedData = await updateMyPageData(formData)
-      console.log('마이페이지 업데이트:', formData)
-      
-      // 임시 성공 처리
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      // API 호출
+      await updateMyPageData(formData, myPageData!.type as 'FAN' | 'MANAGER')
       
       setSuccessMessage('정보가 성공적으로 업데이트되었습니다.')
       
-      // 업데이트된 데이터로 상태 갱신
-      if (myPageData) {
-        setMyPageData(prev => prev ? {
-          ...prev,
-          nickname: formData.nickname || prev.nickname,
-          email: formData.email || prev.email,
-          language: formData.language || prev.language,
-          groupName: formData.groupName || prev.groupName
-        } : null)
+      // 업데이트된 데이터로 상태 갱신을 위해 마이페이지 데이터 다시 로드
+      try {
+        const updatedData = await getMyPageData()
+        setMyPageData(updatedData)
+        
+        // 폼 데이터도 업데이트된 데이터로 초기화
+        const newFormData: MyPageUpdateRequest = {}
+        
+        if (updatedData.type === 'FAN' && updatedData.fan) {
+          newFormData.nickname = updatedData.fan.nickname
+          newFormData.language = updatedData.fan.language
+        } else if (updatedData.type === 'MANAGER' && updatedData.manager) {
+          newFormData.agencyName = updatedData.manager.agencyName
+          newFormData.groupName = updatedData.manager.groupName
+        }
+        
+        setFormData(newFormData)
+      } catch (reloadError) {
+        console.error('업데이트 후 데이터 다시 로드 에러:', reloadError)
+        // 데이터 다시 로드에 실패해도 업데이트는 성공했으므로 에러를 표시하지 않음
       }
 
       // 중복 체크 결과 초기화
       setNicknameCheckResult(null)
     } catch (err) {
-      setError('정보 업데이트에 실패했습니다. 다시 시도해주세요.')
+      console.error('마이페이지 업데이트 에러:', err)
+      setError(err instanceof Error ? err.message : '정보 업데이트에 실패했습니다.')
     } finally {
       setIsLoading(false)
     }
@@ -208,21 +186,40 @@ const MyPage: React.FC = () => {
     setError(null)
 
     try {
-      // API 연동 시 실제 API 호출로 변경
-      // await changePassword(passwordData)
-      console.log('비밀번호 변경:', passwordData)
-      
-      // 임시 성공 처리
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      await changePassword(passwordData)
       
       setSuccessMessage('비밀번호가 성공적으로 변경되었습니다.')
       setIsPasswordModalOpen(false)
     } catch (err) {
-      setError('비밀번호 변경에 실패했습니다. 다시 시도해주세요.')
+      console.error('비밀번호 변경 에러:', err)
+      setError(err instanceof Error ? err.message : '비밀번호 변경에 실패했습니다.')
     } finally {
       setIsLoading(false)
     }
   }, [])
+
+  // 회원 탈퇴 핸들러
+  const handleDeleteAccount = useCallback(async () => {
+    if (!window.confirm('정말로 회원 탈퇴를 하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) {
+      return
+    }
+
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      await deleteUser()
+      
+      setSuccessMessage('회원 탈퇴가 완료되었습니다.')
+      logout()
+      navigate('/')
+    } catch (err) {
+      console.error('회원 탈퇴 에러:', err)
+      setError(err instanceof Error ? err.message : '회원 탈퇴에 실패했습니다.')
+    } finally {
+      setIsLoading(false)
+    }
+  }, [logout, navigate])
 
   // 로딩 중이거나 데이터가 없으면 로딩 표시
   if (isLoading && !myPageData) {
@@ -251,49 +248,60 @@ const MyPage: React.FC = () => {
         {/* 공통 필드 */}
         <CommonFields
           name={myPageData.name}
-          nickname={formData.nickname || myPageData.nickname}
-          email={formData.email || myPageData.email}
+          nickname={myPageData.type === 'FAN' ? (formData.nickname !== undefined ? formData.nickname : myPageData.fan?.nickname) : undefined}
+          email={myPageData.email}
+          userType={myPageData.type}
           onFieldChange={handleFieldChange}
           errors={formErrors}
           onNicknameCheckResult={handleNicknameCheckResult}
         />
 
         {/* 역할별 전용 필드 */}
-        {userRole === 'FAN' && (
+        {myPageData.type === 'FAN' && myPageData.fan && (
           <FanFields
-            language={formData.language || myPageData.language || 'ko'}
-            birthDate={myPageData.birthDate || ''}
-            phone={myPageData.phone || ''}
+            language={formData.language !== undefined ? formData.language : myPageData.fan.language}
+            birthDate={myPageData.fan.birthDate}
+            phone={myPageData.fan.phone}
             onFieldChange={handleFieldChange}
           />
         )}
 
-        {userRole === 'MANAGER' && (
+        {myPageData.type === 'MANAGER' && myPageData.manager && (
           <ManagerFields
-            groupName={formData.groupName || myPageData.groupName || ''}
-            groupImage={myPageData.groupImage}
+            agencyName={formData.agencyName !== undefined ? formData.agencyName : myPageData.manager.agencyName}
+            groupName={formData.groupName !== undefined ? formData.groupName : myPageData.manager.groupName}
+            profileImg={myPageData.manager.profileImg}
             onFieldChange={handleFieldChange}
           />
         )}
 
-        {userRole === 'ARTIST' && (
+        {myPageData.type === 'ARTIST' && myPageData.artist && (
           <ArtistFields
-            groupName={myPageData.artistGroupName || ''}
-            artistImage={myPageData.artistImage}
-            onFieldChange={handleFieldChange}
+            groupName={myPageData.manager?.groupName || ''}
+            artistImage={myPageData.artist?.profileImg || ''}
           />
         )}
 
-        {/* 비밀번호 변경 버튼 */}
+        {/* 보안 섹션 */}
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">보안</h2>
-          <button
-            type="button"
-            onClick={() => setIsPasswordModalOpen(true)}
-            className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-          >
-            비밀번호 변경
-          </button>
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => setIsPasswordModalOpen(true)}
+              className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              비밀번호 변경
+            </button>
+            
+            <button
+              type="button"
+              onClick={handleDeleteAccount}
+              className="px-4 py-2 border border-red-300 rounded-md text-sm font-medium text-red-700 hover:bg-red-50 transition-colors ml-4"
+            >
+              회원 탈퇴
+            </button>
+          </div>
         </div>
 
         {/* 에러 메시지 */}
@@ -306,24 +314,26 @@ const MyPage: React.FC = () => {
           </div>
         )}
 
-        {/* 제출 버튼 */}
-        <div className="flex justify-end space-x-4">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="px-6 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-          >
-            취소
-          </button>
-          <SubmitButton
-            isLoading={isLoading}
-            loadingText="저장 중..."
-            className="px-6 py-2"
-            disabled={!!(nicknameCheckResult && !nicknameCheckResult.available)}
-          >
-            저장하기
-          </SubmitButton>
-        </div>
+        {/* 제출 버튼 - 아티스트는 수정 불가이므로 버튼 숨김 */}
+        {myPageData.type !== 'ARTIST' && (
+          <div className="flex justify-end space-x-4">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="px-6 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              취소
+            </button>
+            <SubmitButton
+              isLoading={isLoading}
+              loadingText="저장 중..."
+              className="px-6 py-2"
+              disabled={!!(nicknameCheckResult && !nicknameCheckResult.available)}
+            >
+              저장하기
+            </SubmitButton>
+          </div>
+        )}
       </form>
 
       {/* 비밀번호 변경 모달 */}

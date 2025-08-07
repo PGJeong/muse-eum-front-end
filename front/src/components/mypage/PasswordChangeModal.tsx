@@ -7,7 +7,7 @@ import { useFormValidation } from '@/hooks/useFormValidation'
 interface PasswordChangeModalProps {
   isOpen: boolean
   onClose: () => void
-  onSubmit: (data: { currentPassword: string; newPassword: string; confirmPassword: string }) => void
+  onSubmit: (data: { oldPassword: string; newPassword: string }) => void
   isLoading?: boolean
   error?: string | null
 }
@@ -20,27 +20,17 @@ const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
   error
 }) => {
   const [formData, setFormData] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: ''
+    oldPassword: '',
+    newPassword: ''
   })
 
   const { errors, validateForm, validateSingleField } = useFormValidation({
-    currentPassword: {
+    oldPassword: {
       required: true
     },
     newPassword: {
       required: true,
       minLength: 8
-    },
-    confirmPassword: {
-      required: true,
-      custom: (value: string) => {
-        if (value !== formData.newPassword) {
-          return '새 비밀번호가 일치하지 않습니다.'
-        }
-        return null
-      }
     }
   })
 
@@ -55,7 +45,9 @@ const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
     
     const isValid = validateForm(formData)
     if (isValid) {
-      onSubmit(formData)
+      // confirmPassword 제거하고 oldPassword, newPassword만 전달
+      const { oldPassword, newPassword } = formData
+      onSubmit({ oldPassword, newPassword })
     }
   }, [formData, validateForm, onSubmit])
 
@@ -77,14 +69,14 @@ const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
         <form onSubmit={handleSubmit}>
           <div className="space-y-4">
             <FormField
-              id="currentPassword"
+              id="oldPassword"
               label="현재 비밀번호"
-              name="currentPassword"
+              name="oldPassword"
               type="password"
-              value={formData.currentPassword}
+              value={formData.oldPassword}
               onChange={handleInputChange}
               placeholder="현재 비밀번호를 입력하세요"
-              error={errors.currentPassword || undefined}
+              error={errors.oldPassword || undefined}
             />
 
             <FormField
@@ -96,17 +88,6 @@ const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
               onChange={handleInputChange}
               placeholder="새 비밀번호를 입력하세요"
               error={errors.newPassword || undefined}
-            />
-
-            <FormField
-              id="confirmPassword"
-              label="새 비밀번호 확인"
-              name="confirmPassword"
-              type="password"
-              value={formData.confirmPassword}
-              onChange={handleInputChange}
-              placeholder="새 비밀번호를 다시 입력하세요"
-              error={errors.confirmPassword || undefined}
             />
           </div>
 

@@ -12,7 +12,9 @@ import type {
   NicknameCheckResponse,
   ArtistListResponse,
   ArtistSignupRequest,
-  ArtistUpdateRequest
+  ArtistUpdateRequest,
+  MyPageResponse,
+  NicknameDuplicateResponse
 } from '@/types/auth'
 import axios from 'axios'
 
@@ -25,14 +27,21 @@ const AUTH_ENDPOINTS = {
   VERIFY: '/auth/verify',
   LOGOUT: '/auth/logout',
   VERIFY_IDENTIFICATION: '/auth/verify-identification',
-  SEND_EMAIL_VERIFICATION: '/auth/verify/email/send_code',
-  VERIFY_EMAIL_CODE: '/auth/verify/email/check_code',
-  CHECK_EMAIL_DUPLICATE: '/auth/verify/email/check_duplicate',
+  SEND_EMAIL_VERIFICATION: '/auth/verify/email/send-code',
+  VERIFY_EMAIL_CODE: '/auth/verify/email/check-code',
+  CHECK_EMAIL_DUPLICATE: '/auth/check-duplicate/email',
+  // 마이페이지 관련 엔드포인트
+  GET_USER: '/auth/user',
+  UPDATE_FAN: '/auth/user/fan',
+  UPDATE_MANAGER: '/auth/user/manager',
+  CHANGE_PASSWORD: '/auth/user/password',
+  DELETE_USER: '/auth/user',
+  NICKNAME_CHECK: '/auth/check-duplicate/nickname',
   // 아티스트 관리 관련 엔드포인트
-  ARTIST_LIST: '/auth/inquiry/artist_list',
-  ARTIST_SIGNUP: '/auth/signup/artist',
-  ARTIST_UPDATE: '/auth/update/artist',
-  ARTIST_DELETE: '/auth/delete/artist'
+  ARTIST_LIST: '/auth/artist-manage/artist-list',
+  ARTIST_SIGNUP: '/auth/artist-manage/signup',
+  ARTIST_UPDATE: '/auth/artist-manage/update',
+  ARTIST_DELETE: '/auth/artist-manage/delete'
 }
 
 // 인증 API 서비스
@@ -260,38 +269,190 @@ export const authAPI = {
 
 // 마이페이지 관련 API
 export const getMyPageData = async (): Promise<MyPageData> => {
-  const response = await apiClient.get('/api/mypage')
-  return response.data
+  try {
+    const response = await apiClient.get<MyPageResponse>(AUTH_ENDPOINTS.GET_USER)
+    console.log('마이페이지 데이터 응답:', response.data)
+    
+    if (!response.data || !response.data.isSuccess || !response.data.result) {
+      throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
+    }
+    
+    return response.data.result
+  } catch (error) {
+    console.error('마이페이지 데이터 조회 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 401) {
+        throw new Error('인증이 필요합니다.')
+      } else if (error.response?.status === 404) {
+        throw new Error('사용자 정보를 찾을 수 없습니다.')
+      } else {
+        throw new Error(error.response?.data?.message || '마이페이지 정보를 불러오는데 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
 }
 
-export const updateMyPageData = async (data: MyPageUpdateRequest): Promise<MyPageData> => {
-  const formData = new FormData()
-  
-  // 일반 필드들 추가
-  if (data.nickname) formData.append('nickname', data.nickname)
-  if (data.email) formData.append('email', data.email)
-  if (data.language) formData.append('language', data.language)
-  if (data.groupName) formData.append('groupName', data.groupName)
-  
-  // 파일 필드들 추가
-  if (data.groupImage) formData.append('groupImage', data.groupImage)
-  if (data.artistImage) formData.append('artistImage', data.artistImage)
-  
-  const response = await apiClient.put('/api/mypage', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-  })
-  return response.data
+export const updateMyPageData = async (data: MyPageUpdateRequest, userType: 'FAN' | 'MANAGER'): Promise<MyPageData> => {
+  try {
+    const formData = new FormData()
+    
+    // FAN 수정 가능 필드들 추가 - 빈 값도 전송 가능하도록 수정
+    if (data.nickname !== undefined) formData.append('nickname', data.nickname || '')
+    if (data.language !== undefined) formData.append('language', data.language || '')
+    
+    // MANAGER 수정 가능 필드들 추가 - 빈 값도 전송 가능하도록 수정
+    if (data.agencyName !== undefined) formData.append('agencyName', data.agencyName || '')
+    if (data.groupName !== undefined) formData.append('groupName', data.groupName || '')
+    
+    // 이미지 처리: File 객체가 있으면 새 이미지, 없으면 기존 이미지 URL
+    if (data.profileImg !== undefined) {
+      if (data.profileImg instanceof File) {
+        // 새 이미지 파일인 경우
+        formData.append('profileImg', data.profileImg)
+      } else if (data.profileImg === null || data.profileImg === '') {
+        // 이미지를 제거하는 경우
+        formData.append('profileImg', '')
+      } else {
+        // 기존 이미지 URL인 경우
+        formData.append('profileImg', data.profileImg as string)
+      }
+    }
+    
+    const endpoint = userType === 'FAN' ? AUTH_ENDPOINTS.UPDATE_FAN : AUTH_ENDPOINTS.UPDATE_MANAGER
+    
+    const response = await apiClient.put<MyPageResponse>(endpoint, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+    
+    console.log('마이페이지 업데이트 응답:', response.data)
+    
+    // 응답 구조 확인 및 처리
+    if (!response.data) {
+      throw new Error('서버에서 응답을 받지 못했습니다.')
+    }
+    
+    // 성공 응답인 경우 (isSuccess가 true인 경우)
+    if (response.data.isSuccess) {
+      // result가 null이어도 성공으로 처리 (업데이트 API는 result를 반환하지 않는 경우가 있음)
+      if (response.data.result) {
+        return response.data.result
+      } else {
+        // result가 null인 경우 성공으로 처리하고 빈 객체 반환
+        return {} as MyPageData
+      }
+    }
+    
+    // 실패 응답인 경우
+    throw new Error(response.data.message || '정보 업데이트에 실패했습니다.')
+  } catch (error) {
+    console.error('마이페이지 업데이트 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 400) {
+        throw new Error('입력 정보가 올바르지 않습니다.')
+      } else if (error.response?.status === 401) {
+        throw new Error('인증이 필요합니다.')
+      } else if (error.response?.status === 409) {
+        throw new Error('이미 존재하는 닉네임입니다.')
+      } else if (error.response?.status === 413) {
+        throw new Error('업로드 파일이 너무 큽니다.')
+      } else if (error.response?.status === 415) {
+        throw new Error('지원하지 않는 파일 형식입니다.')
+      } else {
+        throw new Error(error.response?.data?.message || '정보 업데이트에 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
+}
+
+export const deleteUser = async (): Promise<void> => {
+  try {
+    await apiClient.delete(AUTH_ENDPOINTS.DELETE_USER)
+    console.log('회원 탈퇴 성공')
+  } catch (error) {
+    console.error('회원 탈퇴 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 401) {
+        throw new Error('인증이 필요합니다.')
+      } else if (error.response?.status === 404) {
+        throw new Error('사용자 정보를 찾을 수 없습니다.')
+      } else {
+        throw new Error(error.response?.data?.message || '회원 탈퇴에 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
 }
 
 export const changePassword = async (data: PasswordChangeRequest): Promise<void> => {
-  await apiClient.put('/api/mypage/password', data)
+  try {
+    await apiClient.put(AUTH_ENDPOINTS.CHANGE_PASSWORD, data)
+    console.log('비밀번호 변경 성공')
+  } catch (error) {
+    console.error('비밀번호 변경 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 400) {
+        throw new Error('현재 비밀번호가 올바르지 않습니다.')
+      } else if (error.response?.status === 401) {
+        throw new Error('인증이 필요합니다.')
+      } else {
+        throw new Error(error.response?.data?.message || '비밀번호 변경에 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
 }
 
 export const checkNickname = async (nickname: string): Promise<NicknameCheckResponse> => {
-  const response = await apiClient.post('/api/mypage/check-nickname', { nickname })
-  return response.data
+  try {
+    const response = await apiClient.get<NicknameDuplicateResponse>(AUTH_ENDPOINTS.NICKNAME_CHECK, { 
+      params: { nickname } 
+    })
+    console.log('닉네임 중복 확인 응답:', response.data)
+    
+    if (!response.data) {
+      throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
+    }
+    
+    // isSuccess 값으로 닉네임 사용 가능 여부 판단
+    // isSuccess가 true면 사용 가능, false면 이미 사용 중
+    const available = response.data.isSuccess
+    
+    // 서버 메시지 대신 사용자 친화적인 메시지 사용
+    const message = available ? '사용 가능한 닉네임입니다.' : '이미 사용 중인 닉네임입니다.'
+    
+    console.log('닉네임 중복 확인 결과:', { nickname, available, message })
+    
+    return {
+      available,
+      message
+    }
+  } catch (error) {
+    console.error('닉네임 중복 확인 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 400) {
+        throw new Error('닉네임 형식이 올바르지 않습니다.')
+      } else if (error.response?.status === 500) {
+        throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
+      } else {
+        throw new Error(error.response?.data?.message || '닉네임 중복 확인에 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
 }
 
 // 인증 에러 타입
@@ -415,9 +576,9 @@ export const verifyEmailCode = async (email: string, code: string): Promise<Emai
  */
 export const checkEmailDuplicate = async (email: string): Promise<{ isSuccess: boolean; message?: string }> => {
   try {
-    const response = await apiClient.post<{ isSuccess: boolean; message?: string }>(
+    const response = await apiClient.get<{ isSuccess: boolean; message?: string }>(
       AUTH_ENDPOINTS.CHECK_EMAIL_DUPLICATE,
-      { email }
+      { params: { email } }
     )
     
     console.log('이메일 중복 확인 응답:', response.data)
@@ -475,8 +636,8 @@ export const artistAPI = {
       formData.append('name', signupData.name)
       formData.append('email', signupData.email)
       
-      if (signupData.profileImage) {
-        formData.append('profileImage', signupData.profileImage)
+      if (signupData.profileImg) {
+        formData.append('profileImg', signupData.profileImg)
       }
       
       const response = await apiClient.post(AUTH_ENDPOINTS.ARTIST_SIGNUP, formData, {
@@ -514,13 +675,11 @@ export const artistAPI = {
   async updateArtist(updateData: ArtistUpdateRequest): Promise<{ success: boolean; message: string }> {
     try {
       const formData = new FormData()
-      formData.append('uuid', updateData.uuid)
       
       if (updateData.name) formData.append('name', updateData.name)
-      if (updateData.email) formData.append('email', updateData.email)
-      if (updateData.profileImage) formData.append('profileImage', updateData.profileImage)
+      if (updateData.profileImg) formData.append('profileImg', updateData.profileImg)
       
-      const response = await apiClient.put(AUTH_ENDPOINTS.ARTIST_UPDATE, formData, {
+      const response = await apiClient.put(`${AUTH_ENDPOINTS.ARTIST_UPDATE}/${updateData.artistUuid}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
