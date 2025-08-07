@@ -5,7 +5,7 @@ import { checkNickname } from '@/api/auth'
 
 interface CommonFieldsProps {
   name: string
-  nickname: string
+  nickname: string | undefined
   email: string
   userType?: 'FAN' | 'MANAGER' | 'ARTIST'
   onFieldChange: (field: string, value: string) => void
@@ -120,7 +120,7 @@ const CommonFields: React.FC<CommonFieldsProps> = ({
             <input
               type="text"
               name="nickname"
-              value={nickname}
+              value={nickname || ''}
               onChange={handleInputChange}
               placeholder="닉네임을 입력하세요"
               className={`flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 ${

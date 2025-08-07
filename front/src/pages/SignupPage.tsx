@@ -389,15 +389,6 @@ const SignupPage: React.FC = () => {
                   options={LANGUAGE_OPTIONS}
                   error={errors.language || undefined}
                 />
-
-                {/* 본인인증 동의 */}
-                <CheckboxField
-                  id="identificationVerified"
-                  label="본인인증에 동의합니다"
-                  name="identificationVerified"
-                  checked={formData.identificationVerified}
-                  onChange={handleInputChange}
-                />
               </>
             ) : (
               <>

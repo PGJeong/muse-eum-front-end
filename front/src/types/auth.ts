@@ -200,9 +200,8 @@ export interface MyPageUpdateRequest {
 }
 
 export interface PasswordChangeRequest {
-  currentPassword: string
+  oldPassword: string
   newPassword: string
-  confirmPassword: string
 }
 
 export interface NicknameCheckRequest {
@@ -218,10 +217,10 @@ export interface NicknameCheckResponse {
 export interface MyPageResponse extends ApiResponse<MyPageData> {}
 
 // 닉네임 중복 확인 API 응답 타입
-export interface NicknameDuplicateResponse extends ApiResponse<{
-  available: boolean
+export interface NicknameDuplicateResponse {
+  isSuccess: boolean
   message?: string
-}> {}
+}
 
 // 아티스트 관리 관련 타입들
 export interface ArtistInfo {

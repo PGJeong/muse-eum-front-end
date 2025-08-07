@@ -2,7 +2,7 @@ import React, { useCallback } from 'react'
 import SelectField from '@/components/forms/SelectField'
 
 interface FanFieldsProps {
-  language: string
+  language: string | undefined
   birthDate: string
   phone: string
   onFieldChange: (field: string, value: string) => void
@@ -35,7 +35,7 @@ const FanFields: React.FC<FanFieldsProps> = ({
           label="언어"
           id="language"
           name="language"
-          value={language}
+          value={language || ''}
           onChange={handleLanguageChange}
           options={LANGUAGE_OPTIONS}
         />

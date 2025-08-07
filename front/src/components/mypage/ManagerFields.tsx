@@ -2,8 +2,8 @@ import React, { useCallback, useRef, useState } from 'react'
 import FormField from '@/components/forms/FormField'
 
 interface ManagerFieldsProps {
-  agencyName: string
-  groupName: string
+  agencyName: string | undefined
+  groupName: string | undefined
   profileImg?: string
   onFieldChange: (field: string, value: string | File) => void
 }
@@ -55,7 +55,7 @@ const ManagerFields: React.FC<ManagerFieldsProps> = ({
           label="소속사명"
           name="agencyName"
           type="text"
-          value={agencyName}
+          value={agencyName || ''}
           onChange={handleAgencyNameChange}
           placeholder="소속사명을 입력하세요"
         />
@@ -68,7 +68,7 @@ const ManagerFields: React.FC<ManagerFieldsProps> = ({
           label="그룹명"
           name="groupName"
           type="text"
-          value={groupName}
+          value={groupName || ''}
           onChange={handleGroupNameChange}
           placeholder="그룹명을 입력하세요"
         />

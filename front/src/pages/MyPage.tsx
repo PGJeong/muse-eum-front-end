@@ -249,7 +249,7 @@ const MyPage: React.FC = () => {
         {/* 공통 필드 */}
         <CommonFields
           name={myPageData.name}
-          nickname={myPageData.type === 'FAN' ? (formData.nickname || myPageData.fan?.nickname || '') : ''}
+          nickname={myPageData.type === 'FAN' ? (formData.nickname !== undefined ? formData.nickname : myPageData.fan?.nickname) : undefined}
           email={myPageData.email}
           userType={myPageData.type}
           onFieldChange={handleFieldChange}
@@ -260,7 +260,7 @@ const MyPage: React.FC = () => {
         {/* 역할별 전용 필드 */}
         {myPageData.type === 'FAN' && myPageData.fan && (
           <FanFields
-            language={formData.language || myPageData.fan.language}
+            language={formData.language !== undefined ? formData.language : myPageData.fan.language}
             birthDate={myPageData.fan.birthDate}
             phone={myPageData.fan.phone}
             onFieldChange={handleFieldChange}
@@ -269,8 +269,8 @@ const MyPage: React.FC = () => {
 
         {myPageData.type === 'MANAGER' && myPageData.manager && (
           <ManagerFields
-            agencyName={formData.agencyName || myPageData.manager.agencyName}
-            groupName={formData.groupName || myPageData.manager.groupName}
+            agencyName={formData.agencyName !== undefined ? formData.agencyName : myPageData.manager.agencyName}
+            groupName={formData.groupName !== undefined ? formData.groupName : myPageData.manager.groupName}
             profileImg={myPageData.manager.profileImg}
             onFieldChange={handleFieldChange}
           />

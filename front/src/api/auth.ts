@@ -30,11 +30,18 @@ const AUTH_ENDPOINTS = {
   SEND_EMAIL_VERIFICATION: '/auth/verify/email/send-code',
   VERIFY_EMAIL_CODE: '/auth/verify/email/check-code',
   CHECK_EMAIL_DUPLICATE: '/auth/check-duplicate/email',
+  // 마이페이지 관련 엔드포인트
+  GET_USER: '/auth/user',
+  UPDATE_FAN: '/auth/user/fan',
+  UPDATE_MANAGER: '/auth/user/manager',
+  CHANGE_PASSWORD: '/auth/user/password',
+  DELETE_USER: '/auth/user',
+  NICKNAME_CHECK: '/auth/check-duplicate/nickname',
   // 아티스트 관리 관련 엔드포인트
-  ARTIST_LIST: '/auth/inquiry/artist-list',
-  ARTIST_SIGNUP: '/auth/signup/artist',
-  ARTIST_UPDATE: '/auth/update/artist',
-  ARTIST_DELETE: '/auth/delete/artist'
+  ARTIST_LIST: '/auth/artist-manage/artist-list',
+  ARTIST_SIGNUP: '/auth/artist-manage/signup',
+  ARTIST_UPDATE: '/auth/artist-manage/update',
+  ARTIST_DELETE: '/auth/artist-manage/delete'
 }
 
 // 인증 API 서비스
@@ -263,7 +270,7 @@ export const authAPI = {
 // 마이페이지 관련 API
 export const getMyPageData = async (): Promise<MyPageData> => {
   try {
-    const response = await apiClient.get<MyPageResponse>('/auth/user')
+    const response = await apiClient.get<MyPageResponse>(AUTH_ENDPOINTS.GET_USER)
     console.log('마이페이지 데이터 응답:', response.data)
     
     if (!response.data || !response.data.isSuccess || !response.data.result) {
@@ -292,26 +299,29 @@ export const updateMyPageData = async (data: MyPageUpdateRequest, userType: 'FAN
   try {
     const formData = new FormData()
     
-    // FAN 수정 가능 필드들 추가
-    if (data.nickname) formData.append('nickname', data.nickname)
-    if (data.language) formData.append('language', data.language)
+    // FAN 수정 가능 필드들 추가 - 빈 값도 전송 가능하도록 수정
+    if (data.nickname !== undefined) formData.append('nickname', data.nickname || '')
+    if (data.language !== undefined) formData.append('language', data.language || '')
     
-    // MANAGER 수정 가능 필드들 추가
-    if (data.agencyName) formData.append('agencyName', data.agencyName)
-    if (data.groupName) formData.append('groupName', data.groupName)
+    // MANAGER 수정 가능 필드들 추가 - 빈 값도 전송 가능하도록 수정
+    if (data.agencyName !== undefined) formData.append('agencyName', data.agencyName || '')
+    if (data.groupName !== undefined) formData.append('groupName', data.groupName || '')
     
     // 이미지 처리: File 객체가 있으면 새 이미지, 없으면 기존 이미지 URL
-    if (data.profileImg) {
+    if (data.profileImg !== undefined) {
       if (data.profileImg instanceof File) {
         // 새 이미지 파일인 경우
         formData.append('profileImg', data.profileImg)
+      } else if (data.profileImg === null || data.profileImg === '') {
+        // 이미지를 제거하는 경우
+        formData.append('profileImg', '')
       } else {
         // 기존 이미지 URL인 경우
         formData.append('profileImg', data.profileImg as string)
       }
     }
     
-    const endpoint = userType === 'FAN' ? '/auth/user/fan' : '/auth/user/manager'
+    const endpoint = userType === 'FAN' ? AUTH_ENDPOINTS.UPDATE_FAN : AUTH_ENDPOINTS.UPDATE_MANAGER
     
     const response = await apiClient.put<MyPageResponse>(endpoint, formData, {
       headers: {
@@ -364,7 +374,7 @@ export const updateMyPageData = async (data: MyPageUpdateRequest, userType: 'FAN
 
 export const deleteUser = async (): Promise<void> => {
   try {
-    await apiClient.delete('/auth/user')
+    await apiClient.delete(AUTH_ENDPOINTS.DELETE_USER)
     console.log('회원 탈퇴 성공')
   } catch (error) {
     console.error('회원 탈퇴 에러:', error)
@@ -385,7 +395,7 @@ export const deleteUser = async (): Promise<void> => {
 
 export const changePassword = async (data: PasswordChangeRequest): Promise<void> => {
   try {
-    await apiClient.put('/auth/user/password', data)
+    await apiClient.put(AUTH_ENDPOINTS.CHANGE_PASSWORD, data)
     console.log('비밀번호 변경 성공')
   } catch (error) {
     console.error('비밀번호 변경 에러:', error)
@@ -406,14 +416,28 @@ export const changePassword = async (data: PasswordChangeRequest): Promise<void>
 
 export const checkNickname = async (nickname: string): Promise<NicknameCheckResponse> => {
   try {
-    const response = await apiClient.post<NicknameDuplicateResponse>('/auth/check-duplicate/nickname', { nickname })
+    const response = await apiClient.get<NicknameDuplicateResponse>(AUTH_ENDPOINTS.NICKNAME_CHECK, { 
+      params: { nickname } 
+    })
     console.log('닉네임 중복 확인 응답:', response.data)
     
-    if (!response.data || !response.data.isSuccess) {
+    if (!response.data) {
       throw new Error('서버에서 올바른 응답을 받지 못했습니다.')
     }
     
-    return response.data.result
+    // isSuccess 값으로 닉네임 사용 가능 여부 판단
+    // isSuccess가 true면 사용 가능, false면 이미 사용 중
+    const available = response.data.isSuccess
+    
+    // 서버 메시지 대신 사용자 친화적인 메시지 사용
+    const message = available ? '사용 가능한 닉네임입니다.' : '이미 사용 중인 닉네임입니다.'
+    
+    console.log('닉네임 중복 확인 결과:', { nickname, available, message })
+    
+    return {
+      available,
+      message
+    }
   } catch (error) {
     console.error('닉네임 중복 확인 에러:', error)
     
@@ -552,9 +576,9 @@ export const verifyEmailCode = async (email: string, code: string): Promise<Emai
  */
 export const checkEmailDuplicate = async (email: string): Promise<{ isSuccess: boolean; message?: string }> => {
   try {
-    const response = await apiClient.post<{ isSuccess: boolean; message?: string }>(
+    const response = await apiClient.get<{ isSuccess: boolean; message?: string }>(
       AUTH_ENDPOINTS.CHECK_EMAIL_DUPLICATE,
-      { email }
+      { params: { email } }
     )
     
     console.log('이메일 중복 확인 응답:', response.data)
