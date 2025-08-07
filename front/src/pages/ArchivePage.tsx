@@ -41,20 +41,20 @@ const ArchivePage: React.FC = () => {
         const response = await eventAPI.getMyArchives()
         
         console.log('아카이브 API 응답:')
-        console.log('- 응답 상태:', response.success)
         console.log('- 응답 데이터:', response)
         
-        if (response.success) {
+        if (response.isSuccess) {
           // 백엔드 응답을 프론트엔드 형식으로 변환
-          const convertedPhotobooks: Photobook[] = response.data.map((item: Photobook) => ({
-            ...item,
-            // 백엔드에서 제공하지 않는 정보들은 기본값으로 설정
-            artist: item.artist || '아티스트',
-            coverImage: item.coverImage || `https://via.placeholder.com/300x400/6366f1/ffffff?text=${encodeURIComponent(item.eventName)}`,
-            releaseDate: item.releaseDate || '2024-01-01',
-            description: item.description || `${item.eventName}에 대한 설명입니다.`,
-            members: item.members || [],
-            smileDetectionCompleted: item.smileDetectionCompleted || false
+          const convertedPhotobooks: Photobook[] = response.result.photobookList.map((item) => ({
+            id: item.photobookId.toString(),
+            title: item.eventName,
+            artist: '아티스트', // 백엔드에서 제공하지 않는 정보
+            coverImage: `https://via.placeholder.com/300x400/6366f1/ffffff?text=${encodeURIComponent(item.eventName)}`,
+            releaseDate: '2024-01-01', // 백엔드에서 제공하지 않는 정보
+            eventName: item.eventName,
+            description: `${item.eventName}에 대한 설명입니다.`,
+            members: [], // 백엔드에서 제공하지 않는 정보
+            smileDetectionCompleted: false // 백엔드에서 제공하지 않는 정보
           }))
           
           setPhotobooks(convertedPhotobooks)

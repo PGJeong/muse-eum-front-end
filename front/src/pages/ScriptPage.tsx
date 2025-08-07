@@ -43,7 +43,11 @@ const ScriptPage: React.FC = () => {
             id: archiveData.id,
             eventTitle: archiveData.title,
             eventDate: archiveData.releaseDate || '2024-01-01',
-            members: archiveData.members || []
+            members: archiveData.members ? (archiveData.members as unknown as string[]).map((memberId: string) => ({
+              id: memberId,
+              name: memberId,
+              photos: []
+            })) : []
           }
 
           setScriptData(scriptData)

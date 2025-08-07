@@ -15,15 +15,15 @@ export interface Member {
 }
 
 export interface Photobook {
-  id: string
-  title: string
-  artist: string
-  coverImage: string
-  releaseDate: string
-  eventName: string
-  description?: string
-  members?: Member[]
-  smileDetectionCompleted?: boolean
+  id: string;
+  title: string;
+  artist: string;
+  coverImage: string;
+  eventName: string;
+  releaseDate: string;
+  description?: string;
+  members?: string[];
+  smileDetectionCompleted?: boolean;
 }
 
 // 백엔드 API 응답 형식에 맞는 타입들

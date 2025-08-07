@@ -7,7 +7,7 @@ import type {
   EventDetailResponse,
   NoticeResponse,
 } from '@/types/event'
-import type { Photobook } from '@/types/photobook'
+import type { Photobook, PhotobookListResponse } from '@/types/photobook'
 import type { WaitingRoomResponse, FanTokenResponse } from '@/types/waitingRoom'
 import type { ArtistTokenResponse } from '@/types/artist-videoRoom'
 
@@ -191,7 +191,7 @@ export const eventAPI = {
   /**
    * 내 아카이브 목록 조회
    */
-  getMyArchives: async (): Promise<{ success: boolean; data: Photobook[] }> => {
+  getMyArchives: async (): Promise<PhotobookListResponse> => {
     const response = await apiClient.get('/photobooks')
     return response.data
   },
@@ -202,7 +202,7 @@ export const eventAPI = {
   getArchiveDetail: async (
     id: string,
   ): Promise<{ success: boolean; data: Photobook }> => {
-    const response = await apiClient.get(`/photobooks/${id}`)
+    const response = await apiClient.get(`/photobooks/${id}/smile/view-mode`)
     return response.data
   },
 }
