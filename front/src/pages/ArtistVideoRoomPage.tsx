@@ -22,7 +22,7 @@ const ArtistVideoRoomPage: React.FC = () => {
     currentPhotoIndex,
     isConnecting,
     connectionError,
-    setMicOn,
+    // setMicOn,
     setTranslationOn,
     setSidebarOpen,
     setPhotoModeOpen,
