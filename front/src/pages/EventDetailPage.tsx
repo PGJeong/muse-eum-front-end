@@ -15,7 +15,6 @@ const EventDetailPage = () => {
       setLoading(false)
       return
     }
-<<<<<<< HEAD
     try {
       setLoading(true)
       setError(null)
@@ -27,15 +26,6 @@ const EventDetailPage = () => {
 
       // response.result.event 대신 response.result 사용
       setEvent(response.result)
-=======
-
-    try {
-      setLoading(true)
-      setError(null)
-
-      const response = await eventAPI.getEvent(id)
-      setEvent(response.result.event)
->>>>>>> origin/feature-events
     } catch (err) {
       console.error('이벤트 상세 정보 로드 실패:', err)
       setError('이벤트 정보를 불러오는데 실패했습니다.')
