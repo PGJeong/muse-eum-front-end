@@ -15,25 +15,26 @@ interface LoginFormData {
 const VALIDATION_RULES = {
   email: {
     required: true,
-    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   },
   password: {
     required: true,
-    minLength: 1
-  }
+    minLength: 1,
+  },
 }
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const { login, isLoading, error, clearError } = useAuthStore()
-  const { errors, validateForm, validateSingleField } = useFormValidation(VALIDATION_RULES)
-  
+  const { errors, validateForm, validateSingleField } =
+    useFormValidation(VALIDATION_RULES)
+
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
-  
+
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',
-    password: ''
+    password: '',
   })
 
   // 회원가입 성공 메시지 처리
@@ -45,38 +46,44 @@ const LoginPage: React.FC = () => {
     }
   }, [location.state, navigate])
 
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }))
-    
-    // 실시간 유효성 검사
-    validateSingleField(name, value)
-    
-    // 전역 에러 메시지 초기화
-    if (error) {
-      clearError()
-    }
-  }, [validateSingleField, error, clearError])
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const { name, value } = e.target
 
-  const handleSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    // 폼 유효성 검사
-    if (!validateForm(formData as unknown as Record<string, string>)) {
-      return
-    }
+      setFormData((prev) => ({
+        ...prev,
+        [name]: value,
+      }))
 
-    try {
-      await login(formData)
-      navigate('/')
-    } catch (loginError) {
-      console.error('Login error:', loginError)
-    }
-  }, [formData, validateForm, login, navigate])
+      // 실시간 유효성 검사
+      validateSingleField(name, value)
+
+      // 전역 에러 메시지 초기화
+      if (error) {
+        clearError()
+      }
+    },
+    [validateSingleField, error, clearError],
+  )
+
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault()
+
+      // 폼 유효성 검사
+      if (!validateForm(formData as unknown as Record<string, string>)) {
+        return
+      }
+
+      try {
+        await login(formData)
+        navigate('/')
+      } catch (loginError) {
+        console.error('Login error:', loginError)
+      }
+    },
+    [formData, validateForm, login, navigate],
+  )
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
@@ -96,21 +103,31 @@ const LoginPage: React.FC = () => {
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-gray-200/50 p-8 space-y-6">
             {successMessage && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  <div className="flex">
-                    <div className="flex-shrink-0">
-                      <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div className="ml-3">
-                      <p className="text-sm font-medium text-green-800">{successMessage}</p>
-                    </div>
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <div className="flex">
+                  <div className="flex-shrink-0">
+                    <svg
+                      className="h-5 w-5 text-green-400"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm font-medium text-green-800">
+                      {successMessage}
+                    </p>
                   </div>
                 </div>
-              )}
+              </div>
+            )}
             <ErrorMessage message={error} />
-            
+
             <FormField
               id="email"
               name="email"
@@ -139,13 +156,19 @@ const LoginPage: React.FC = () => {
 
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <label htmlFor="remember-me" className="ml-3 block text-lg text-gray-700">
+                <label
+                  htmlFor="remember-me"
+                  className="ml-3 block text-lg text-gray-700"
+                >
                   비밀번호를 잊으셨나요?
                 </label>
               </div>
 
               <div className="text-lg">
-                <a href="#" className="font-semibold text-purple-600 hover:text-purple-500 transition-colors duration-200">
+                <a
+                  href="#"
+                  className="font-semibold text-purple-600 hover:text-purple-500 transition-colors duration-200"
+                >
                   비밀번호 찾기
                 </a>
               </div>
@@ -153,10 +176,7 @@ const LoginPage: React.FC = () => {
           </div>
 
           <div className="space-y-4">
-            <SubmitButton
-              isLoading={isLoading}
-              loadingText="로그인 중..."
-            >
+            <SubmitButton isLoading={isLoading} loadingText="로그인 중...">
               로그인
             </SubmitButton>
           </div>
@@ -164,7 +184,10 @@ const LoginPage: React.FC = () => {
           <div className="text-center">
             <p className="text-lg text-gray-600">
               계정이 없으신가요?{' '}
-              <Link to="/signup" className="font-semibold text-purple-600 hover:text-purple-500 transition-colors duration-200">
+              <Link
+                to="/signup"
+                className="font-semibold text-purple-600 hover:text-purple-500 transition-colors duration-200"
+              >
                 회원가입하기
               </Link>
             </p>
@@ -175,4 +198,4 @@ const LoginPage: React.FC = () => {
   )
 }
 
-export default LoginPage 
+export default LoginPage
