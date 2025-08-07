@@ -1,5 +1,4 @@
 import React, { useState, useCallback } from 'react'
-import FormField from '@/components/forms/FormField'
 import { useFormValidation } from '@/hooks/useFormValidation'
 import { checkNickname } from '@/api/auth'
 

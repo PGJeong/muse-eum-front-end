@@ -19,7 +19,6 @@ const MyPage: React.FC = () => {
   
   const [isLoading, setIsLoading] = useState(false)
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [nicknameCheckResult, setNicknameCheckResult] = useState<{
@@ -276,10 +275,10 @@ const MyPage: React.FC = () => {
           />
         )}
 
-        {myPageData.type === 'ARTIST' && myPageData.manager && (
+        {myPageData.type === 'ARTIST' && myPageData.artist && (
           <ArtistFields
-            groupName={myPageData.manager.groupName}
-            artistImage={myPageData.artist.profileImg}
+            groupName={myPageData.manager?.groupName || ''}
+            artistImage={myPageData.artist?.profileImg || ''}
           />
         )}
 

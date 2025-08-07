@@ -185,7 +185,7 @@ export interface MyPageData {
   }
   // ARTIST 전용 필드 (읽기 전용)
   artist?: {
-    // 아티스트는 수정 불가
+    profileImg?: string
   }
 }
 

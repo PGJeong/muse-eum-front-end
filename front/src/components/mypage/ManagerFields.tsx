@@ -37,13 +37,6 @@ const ManagerFields: React.FC<ManagerFieldsProps> = ({
     fileInputRef.current?.click()
   }, [])
 
-  // 이미지가 선택되지 않았고 기존 이미지가 있으면 기존 이미지 URL을 유지
-  const handleFormSubmit = useCallback(() => {
-    if (!selectedImage && profileImg) {
-      onFieldChange('profileImg', profileImg)
-    }
-  }, [selectedImage, profileImg, onFieldChange])
-
   return (
     <div className="bg-white rounded-lg shadow-md p-6 mb-6">
       <h2 className="text-xl font-semibold text-gray-900 mb-4">매니저 정보</h2>
