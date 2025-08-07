@@ -33,9 +33,7 @@ export interface EventDetailResponse {
   isSuccess: boolean
   message: string
   code: number
-  result: {
-    event: Event // event 객체로 감싸져 있음
-  }
+  result: Event // { event: Event }가 아니라 Event 직접
 }
 
 // 🆕 공지사항 API 응답 타입 추가

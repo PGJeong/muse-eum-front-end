@@ -137,7 +137,7 @@ const Threads: React.FC<ThreadsProps> = ({
   ...rest
 }) => {
   const containerRef = useRef<HTMLDivElement>(null)
-  const animationFrameId = useRef<number>()
+  const animationFrameId = useRef<number | null>(null)
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -281,7 +281,7 @@ const mockEvents: Event[] = [
   },
 ]
 
-function EventCard({ id, title, date, imageUrl, status }: Event) {
+function EventCard({ title, date, imageUrl, status }: Event) {
   return (
     <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 transform group overflow-hidden border border-white/20">
       <div className="aspect-square relative overflow-hidden">
