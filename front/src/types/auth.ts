@@ -245,14 +245,13 @@ export interface ArtistListResponse extends ApiResponse<ArtistListResult> {
 export interface ArtistSignupRequest {
   name: string
   email: string
-  profileImage?: File
+  profileImg?: File
 }
 
 export interface ArtistUpdateRequest {
-  uuid: string
+  artistUuid: string
   name?: string
-  email?: string
-  profileImage?: File
+  profileImg?: File
 }
 
 export interface ArtistDeleteRequest {

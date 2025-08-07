@@ -279,7 +279,7 @@ const MyPage: React.FC = () => {
         {myPageData.type === 'ARTIST' && myPageData.manager && (
           <ArtistFields
             groupName={myPageData.manager.groupName}
-            artistImage={myPageData.manager.profileImg}
+            artistImage={myPageData.artist.profileImg}
           />
         )}
 

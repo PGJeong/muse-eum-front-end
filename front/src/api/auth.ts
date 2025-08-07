@@ -636,8 +636,8 @@ export const artistAPI = {
       formData.append('name', signupData.name)
       formData.append('email', signupData.email)
       
-      if (signupData.profileImage) {
-        formData.append('profileImage', signupData.profileImage)
+      if (signupData.profileImg) {
+        formData.append('profileImg', signupData.profileImg)
       }
       
       const response = await apiClient.post(AUTH_ENDPOINTS.ARTIST_SIGNUP, formData, {
@@ -675,13 +675,11 @@ export const artistAPI = {
   async updateArtist(updateData: ArtistUpdateRequest): Promise<{ success: boolean; message: string }> {
     try {
       const formData = new FormData()
-      formData.append('uuid', updateData.uuid)
       
       if (updateData.name) formData.append('name', updateData.name)
-      if (updateData.email) formData.append('email', updateData.email)
-      if (updateData.profileImage) formData.append('profileImage', updateData.profileImage)
+      if (updateData.profileImg) formData.append('profileImg', updateData.profileImg)
       
-      const response = await apiClient.put(AUTH_ENDPOINTS.ARTIST_UPDATE, formData, {
+      const response = await apiClient.put(`${AUTH_ENDPOINTS.ARTIST_UPDATE}/${updateData.artistUuid}`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
