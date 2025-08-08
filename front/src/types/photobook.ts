@@ -44,6 +44,82 @@ export interface PhotobookListResponse {
   }
 }
 
+// 페이지네이션된 포토북 목록 API 응답 타입
+export interface PaginatedPhotobookListItem {
+  photobookId: number
+  eventId: number
+  eventName: string
+  imageUrl: string
+}
+
+export interface PaginatedPhotobookListResponse {
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result: {
+    content: PaginatedPhotobookListItem[]
+    nextCursor: number | null
+    hasNext: boolean
+    pageSize: number | null
+    pageNo: null
+  }
+}
+
+// 웃음탐지 관련 타입들
+export interface SmileStatusResponse {
+  httpStatus: {
+    error: boolean
+    is4xxClientError: boolean
+    is5xxServerError: boolean
+    is1xxInformational: boolean
+    is2xxSuccessful: boolean
+    is3xxRedirection: boolean
+  }
+  isSuccess: boolean
+  message: string
+  code: number
+  result: boolean
+}
+
+export interface SmileCandidatesResponse {
+  httpStatus: {
+    error: boolean
+    is4xxClientError: boolean
+    is5xxServerError: boolean
+    is1xxInformational: boolean
+    is2xxSuccessful: boolean
+    is3xxRedirection: boolean
+  }
+  isSuccess: boolean
+  message: string
+  code: number
+  result: {
+    photobookId: number
+    artistUuid: string
+    imageUrl: string[]
+  }
+}
+
+export interface SmileFinalResponse {
+  httpStatus: {
+    error: boolean
+    is4xxClientError: boolean
+    is5xxServerError: boolean
+    is1xxInformational: boolean
+    is2xxSuccessful: boolean
+    is3xxRedirection: boolean
+  }
+  isSuccess: boolean
+  message: string
+  code: number
+  result: {
+    finalImageUrl: string
+    artistUuid: string
+    artistName: string
+  }[]
+}
+
 export interface PhotobookSearchParams {
   eventName?: string
 } 

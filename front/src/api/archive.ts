@@ -1,7 +1,14 @@
 // src/api/archive.ts
 
 import apiClient from './axios'
-import type { Photobook, PhotobookListResponse } from '@/types/photobook'
+import type { 
+  Photobook, 
+  PhotobookListResponse, 
+  PaginatedPhotobookListResponse,
+  SmileStatusResponse,
+  SmileCandidatesResponse,
+  SmileFinalResponse
+} from '@/types/photobook'
 
 export const archiveAPI = {
   /**
@@ -13,7 +20,7 @@ export const archiveAPI = {
   },
 
   /**
-   * 아카이브 상세 조회
+   * 아카이브 상세 조회 전 웃음탐지 네컷사진 선택 여부 조회
    */
   getArchiveDetail: async (
     id: string,
@@ -21,4 +28,48 @@ export const archiveAPI = {
     const response = await apiClient.get(`/photobooks/${id}/smile/status`)
     return response.data
   },
+
+  /**
+   * 포토북 페이지네이션 목록 조회 (최신 순, 오래된 순)
+   */
+  getPaginatedPhotobooks: async (
+    cursor?: number,
+    sort?: 'latest' | 'oldest'
+  ): Promise<PaginatedPhotobookListResponse> => {
+    const params = new URLSearchParams()
+    if (cursor) {
+      params.append('cursor', cursor.toString())
+    }
+    if (sort) {
+      params.append('sort', sort)
+    }
+    
+    const response = await apiClient.get(`/photobooks/page?${params.toString()}`)
+    return response.data
+  },
+
+  /**
+   * 웃음탐지 이미지 선택 여부 조회
+   */
+  getSmileStatus: async (photobookId: string): Promise<SmileStatusResponse> => {
+    const response = await apiClient.get(`/photobooks/${photobookId}/smile/status`)
+    return response.data
+  },
+
+  /**
+   * 웃음탐지 이미지 아티스트별 선택 전 조회 (8장)
+   */
+  getSmileCandidates: async (photobookId: string): Promise<SmileCandidatesResponse> => {
+    const response = await apiClient.get(`/photobooks/${photobookId}/smile/candidates`)
+    return response.data
+  },
+
+  /**
+   * 웃음탐지 네컷사진 선택 후 조회 (멤버당 1장)
+   */
+  getSmileFinal: async (photobookId: string): Promise<SmileFinalResponse> => {
+    const response = await apiClient.get(`/photobooks/${photobookId}/smile`)
+    return response.data
+  },
 } 
+
