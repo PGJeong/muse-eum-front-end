@@ -9,12 +9,15 @@ import { SettingsModal } from '../components/modals/settings'
 import TutorialModal from '../components/modals/tutorial/TutorialModal'
 import { useWaitingRoomStore } from '../store/useWaitingRoomStore'
 import { useSettingsStore } from '../store/useSettingsStore'
+import { useAuthStore } from '../store/useAuthStore'
 import type { TutorialStep } from '../types/tutorial.types'
 
 const WaitingRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
+  const { isAuthenticated, user } = useAuthStore()
 
   const {
+    // 기본 상태
     micOn,
     camOn,
     translationOn,
@@ -24,7 +27,16 @@ const WaitingRoomPage: React.FC = () => {
     currentPhotoIndex,
     isConnecting,
     connectionError,
-    // setMicOn,
+
+    // SSE 상태 추가
+    sseConnectionStatus,
+    nextToken,
+    queuePosition,
+    isMyTurn,
+    roomStatus,
+    fanList,
+
+    // 액션들
     setTranslationOn,
     setSidebarOpen,
     setPhotoModeOpen,
@@ -70,19 +82,19 @@ const WaitingRoomPage: React.FC = () => {
     },
   ]
 
-  // OpenVidu 연결 (페이지 로드 시 자동 실행)
+  // OpenVidu + SSE 연결 (페이지 로드 시 자동 실행)
   useEffect(() => {
-    if (eventId && !isConnecting && !stream) {
-      console.log('페이지 로드 시 대기실 자동 연결 시작')
-      connectToWaitingRoom(eventId)
+    if (eventId && isAuthenticated && !isConnecting && !stream) {
+      console.log('페이지 로드 시 대기실 및 SSE 자동 연결 시작')
+      connectToWaitingRoom(eventId) // 이제 SSE도 함께 연결됨
     }
 
     // 컴포넌트 언마운트 시 연결 해제
     return () => {
-      console.log('페이지 언마운트 시 대기실 연결 해제')
-      disconnectFromWaitingRoom()
+      console.log('페이지 언마운트 시 대기실 및 SSE 연결 해제')
+      disconnectFromWaitingRoom() // 이제 SSE도 함께 해제됨
     }
-  }, [eventId])
+  }, [eventId, isAuthenticated]) // isAuthenticated 의존성 추가
 
   // 설정 모달 완료 시 튜토리얼 시작
   const handleSettingsComplete = () => {
@@ -118,6 +130,30 @@ const WaitingRoomPage: React.FC = () => {
 
   // 모달이 열려있을 때 배경 흐림 처리 (단, 튜토리얼은 제외)
   const shouldBlurBackground = isSettingsModalOpen
+
+  // 인증되지 않은 경우
+  if (!isAuthenticated) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <h2>로그인이 필요합니다</h2>
+          <p>서비스를 이용하시려면 먼저 로그인해주세요.</p>
+        </div>
+      </div>
+    )
+  }
 
   // eventId가 없는 경우 에러 처리
   if (!eventId) {
@@ -247,9 +283,141 @@ const WaitingRoomPage: React.FC = () => {
             >
               {connectionError ? '연결 오류' : 'OpenVidu 연결됨'}
             </div>
+            {/* SSE 상태 표시 추가 */}
+            <div
+              style={{
+                border: '1px solid #666',
+                padding: '4px 10px',
+                backgroundColor:
+                  sseConnectionStatus === 'connected'
+                    ? '#e8f5e8'
+                    : sseConnectionStatus === 'connecting'
+                      ? '#fff3cd'
+                      : sseConnectionStatus === 'error'
+                        ? '#ffebee'
+                        : '#f5f5f5',
+                marginBottom: '3px',
+                fontSize: '12px',
+                whiteSpace: 'nowrap',
+                color:
+                  sseConnectionStatus === 'connected'
+                    ? '#2e7d32'
+                    : sseConnectionStatus === 'connecting'
+                      ? '#856404'
+                      : sseConnectionStatus === 'error'
+                        ? '#c62828'
+                        : '#666',
+              }}
+            >
+              SSE {sseConnectionStatus}
+            </div>
           </>
         }
       />
+
+      {/* 팬용 SSE 정보 표시 */}
+      {user?.role === 'FAN' && (
+        <>
+          {queuePosition && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '80px',
+                left: '20px',
+                background: 'rgba(255, 255, 255, 0.95)',
+                padding: '12px 16px',
+                borderRadius: '8px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                border: '1px solid #ddd',
+                zIndex: 1000,
+              }}
+            >
+              🕐 대기 순서: <strong>{queuePosition}번째</strong>
+            </div>
+          )}
+
+          {isMyTurn && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '120px',
+                left: '20px',
+                background: 'linear-gradient(135deg, #ffd700, #ffed4a)',
+                padding: '16px 20px',
+                borderRadius: '12px',
+                boxShadow: '0 4px 12px rgba(255,215,0,0.3)',
+                border: '2px solid #ffd700',
+                fontWeight: 'bold',
+                fontSize: '16px',
+                zIndex: 1001,
+                animation: 'pulse 2s infinite',
+              }}
+            >
+              🎉 당신의 차례입니다!
+            </div>
+          )}
+
+          {nextToken && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '170px',
+                left: '20px',
+                background: 'rgba(173, 216, 230, 0.95)',
+                padding: '10px 14px',
+                borderRadius: '8px',
+                boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
+                border: '1px solid #87ceeb',
+                fontSize: '12px',
+                maxWidth: '300px',
+                wordBreak: 'break-all',
+                zIndex: 1000,
+              }}
+            >
+              <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>
+                다음 세션 토큰:
+              </div>
+              <div style={{ fontFamily: 'monospace' }}>
+                {nextToken.length > 40
+                  ? `${nextToken.substring(0, 40)}...`
+                  : nextToken}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* 매니저용 SSE 정보 표시 */}
+      {user?.role === 'MANAGER' && roomStatus && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '80px',
+            right: '20px',
+            background: 'rgba(255, 255, 255, 0.95)',
+            padding: '16px',
+            borderRadius: '8px',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+            border: '1px solid #ddd',
+            minWidth: '200px',
+            zIndex: 1000,
+          }}
+        >
+          <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>
+            📊 대기실 현황
+          </div>
+          <div style={{ fontSize: '14px', lineHeight: '1.4' }}>
+            <div>
+              총 대기 인원: <strong>{fanList.length}명</strong>
+            </div>
+            {roomStatus.currentSession && (
+              <div style={{ marginTop: '4px' }}>
+                현재 세션: {roomStatus.currentSession}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 메인 컨텐츠 영역 - 수평 배치 */}
       <div
@@ -317,6 +485,24 @@ const WaitingRoomPage: React.FC = () => {
           onClose={handleTutorialClose}
         />
       )}
+
+      {/* CSS 애니메이션 추가 */}
+      <style>{`
+       @keyframes pulse {
+         0% {
+           transform: scale(1);
+           box-shadow: 0 4px 12px rgba(255,215,0,0.3);
+         }
+         50% {
+           transform: scale(1.05);
+           box-shadow: 0 6px 16px rgba(255,215,0,0.5);
+         }
+         100% {
+           transform: scale(1);
+           box-shadow: 0 4px 12px rgba(255,215,0,0.3);
+         }
+       }
+     `}</style>
     </div>
   )
 }
