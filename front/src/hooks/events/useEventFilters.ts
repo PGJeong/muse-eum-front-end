@@ -29,8 +29,8 @@ export const useEventFilters = ({
     let filtered = events
 
     // 상태별 필터링
-    if (activeTab === 'ONAIR') {
-      filtered = filtered.filter((event) => event.status === 'ONAIR')
+    if (activeTab === 'ONGOING') {
+      filtered = filtered.filter((event) => event.status === 'ONGOING')
     } else if (activeTab === 'UPCOMING') {
       filtered = filtered.filter((event) => event.status === 'WAITING')
     } else if (activeTab === 'COMPLETED') {

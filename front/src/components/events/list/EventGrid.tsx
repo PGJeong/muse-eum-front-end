@@ -16,8 +16,8 @@ const defaultGetStatusText = (status: string) => {
   switch (status) {
     case 'WAITING':
       return '예정'
-    case 'ONAIR':
-      return 'ONAIR'
+    case 'ONGOING':
+      return 'ONGOING'
     case 'ENDED':
       return '완료'
     default:

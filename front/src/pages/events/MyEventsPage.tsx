@@ -16,12 +16,17 @@ const MyEventsPage: React.FC = () => {
     events,
     filteredEvents,
     loading,
+    loadingMore,
     error,
     activeTab,
     searchQuery,
+    sortBy,
+    hasNext,
     setActiveTab,
     handleSearch,
+    handleSortChange,
     handleRetry,
+    handleLoadMore,
     handleJoinVideoCall,
     handleWriteScript,
   } = useMyEvents()
@@ -65,6 +70,32 @@ const MyEventsPage: React.FC = () => {
     </div>
   )
 
+  // 더보기 버튼 컴포넌트
+  const LoadMoreButton = () => (
+    <div className="flex justify-center mt-8">
+      <button
+        onClick={handleLoadMore}
+        disabled={loadingMore || !hasNext}
+        className={`px-8 py-3 rounded-lg font-medium transition-all ${
+          loadingMore || !hasNext
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+            : 'bg-blue-500 text-white hover:bg-blue-600 active:bg-blue-700'
+        }`}
+      >
+        {loadingMore ? (
+          <div className="flex items-center space-x-2">
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            <span>로딩 중...</span>
+          </div>
+        ) : hasNext ? (
+          '더보기'
+        ) : (
+          '마지막 페이지입니다'
+        )}
+      </button>
+    </div>
+  )
+
   return (
     <>
       <div style={{ height: '11vh' }} />
@@ -83,29 +114,36 @@ const MyEventsPage: React.FC = () => {
         {/* 정상 상태 */}
         {!error && (
           <>
-            {/* 필터 탭과 검색 */}
+            {/* 필터 탭, 정렬 드롭다운, 검색 */}
             <EventListControls
               activeTab={activeTab}
               onTabChange={setActiveTab}
               onSearch={handleSearch}
+              sortBy={sortBy}
+              onSortChange={handleSortChange}
               disabled={loading}
             />
 
-            {/* 로딩 상태 */}
+            {/* 초기 로딩 상태 */}
             {loading && <LoadingSkeletonVertical />}
 
             {/* 이벤트 목록 */}
             {!loading && filteredEvents.length > 0 && (
-              <div className="space-y-4">
-                {filteredEvents.map((event) => (
-                  <EventDetailCard
-                    key={event.id}
-                    event={event}
-                    onJoinVideoCall={handleJoinVideoCall}
-                    onWriteScript={handleWriteScript}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="space-y-4">
+                  {filteredEvents.map((event) => (
+                    <EventDetailCard
+                      key={event.id}
+                      event={event}
+                      onJoinVideoCall={handleJoinVideoCall}
+                      onWriteScript={handleWriteScript}
+                    />
+                  ))}
+                </div>
+
+                {/* 더보기 버튼 - 필터링된 결과가 전체 데이터와 같을 때만 표시 */}
+                {filteredEvents.length === events.length && <LoadMoreButton />}
+              </>
             )}
 
             {/* 검색 결과가 없을 때 */}

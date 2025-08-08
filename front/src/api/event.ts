@@ -41,25 +41,35 @@ export const eventAPI = {
 
   /**
    * 전체 이벤트 목록 조회
+   * 페이지네이션 파라미터 추가
    */
-  getEvents: async (): Promise<EventListResponse> => {
-    const response = await apiClient.get('/events')
+  getEvents: async (params?: {
+    keyword?: string
+    sortBy?: string
+    status?: string
+    nextCursor?: number
+    pageSize?: number
+    pageNo?: number
+  }): Promise<EventListResponse> => {
+    const response = await apiClient.get('/events', { params })
     return response.data
   },
 
   /**
    * 이벤트 상세 조회
+   * id를 number로 받도록 수정 (실제 서버에서 number 타입)
    */
-  getEvent: async (id: string): Promise<EventDetailResponse> => {
+  getEvent: async (id: number): Promise<EventDetailResponse> => {
     const response = await apiClient.get(`/events/${id}`)
     return response.data
   },
 
   /**
    * 이벤트 수정
+   * id를 number로 받도록 수정
    */
   updateEvent: async (
-    id: string,
+    id: number,
     formData: FormData,
   ): Promise<EventCreateResponse> => {
     const response = await apiClient.put(`/events/${id}`, formData, {
@@ -72,9 +82,10 @@ export const eventAPI = {
 
   /**
    * 이벤트 삭제
+   * id를 number로 받도록 수정
    */
   deleteEvent: async (
-    id: string,
+    id: number,
   ): Promise<{ success: boolean; message: string }> => {
     const response = await apiClient.delete(`/events/${id}`)
     return response.data
@@ -85,11 +96,19 @@ export const eventAPI = {
   /**
    * 내가 참여하는 이벤트 목록 조회 (팬용)
    * 인증된 사용자만 호출 가능
+   * 🆕 페이지네이션 및 정렬 파라미터 추가
    */
-  getMyEvents: async (): Promise<EventListResponse> => {
+  getMyEvents: async (params?: {
+    keyword?: string
+    sortBy?: string
+    status?: string
+    nextCursor?: number
+    pageSize?: number
+    pageNo?: number
+  }): Promise<EventListResponse> => {
     try {
       // 백엔드 측에서 myevents -> my-events 로 변경됨
-      const response = await apiClient.get('/events/my-events')
+      const response = await apiClient.get('/events/my-events', { params })
       return response.data
     } catch (error) {
       console.error('내 이벤트 조회 실패:', error)
@@ -115,8 +134,9 @@ export const eventAPI = {
 
   /**
    * 이벤트 공지사항 조회
+   * eventId를 number로 받도록 수정
    */
-  getEventNotices: async (eventId: string): Promise<NoticeResponse> => {
+  getEventNotices: async (eventId: number): Promise<NoticeResponse> => {
     const response = await apiClient.get(`/events/${eventId}/notices`)
     return response.data
   },
@@ -160,7 +180,7 @@ export const eventAPI = {
     eventId: number,
   ): Promise<FanTokenResponse> => {
     try {
-      const response = await apiClient.post(
+      const response = await apiClient.get(
         `/rooms/waiting-room/events/${eventId}/fans`,
       )
       return response.data
@@ -198,9 +218,10 @@ export const eventAPI = {
 
   /**
    * 아카이브 상세 조회
+   * id를 number로 받도록 수정
    */
   getArchiveDetail: async (
-    id: string,
+    id: number,
   ): Promise<{ success: boolean; data: Photobook }> => {
     const response = await apiClient.get(`/photobooks/${id}`)
     return response.data

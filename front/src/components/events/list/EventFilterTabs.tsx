@@ -12,7 +12,7 @@ interface EventFilterTabsProps {
 
 const defaultTabs: TabConfig[] = [
   { key: 'ALL', label: '전체' },
-  { key: 'ONAIR', label: 'ONAIR' },
+  { key: 'ONGOING', label: 'ONGOING' },
   { key: 'UPCOMING', label: '예정' },
   { key: 'COMPLETED', label: '완료' },
 ]

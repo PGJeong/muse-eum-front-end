@@ -42,8 +42,8 @@ const EventDetailPage = () => {
     switch (status) {
       case 'WAITING':
         return '예정'
-      case 'ONAIR':
-        return 'ONAIR'
+      case 'ONGOING':
+        return 'ONGOING'
       case 'ENDED':
         return '완료'
       default:
@@ -55,7 +55,7 @@ const EventDetailPage = () => {
     switch (status) {
       case 'WAITING':
         return 'bg-blue-500'
-      case 'ONAIR':
+      case 'ONGOING':
         return 'bg-red-500'
       case 'ENDED':
         return 'bg-gray-500'

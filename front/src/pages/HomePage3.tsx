@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Renderer, Program, Mesh, Triangle, Color } from 'ogl'
 
 interface ThreadsProps {
@@ -307,6 +308,7 @@ function EventCard({ title, date, imageUrl, status }: Event) {
 }
 
 const HomePage: React.FC = () => {
+  const navigate = useNavigate()
   const [isAuthenticated] = useState(false) // Mock authentication state
   const [user] = useState<{ role: string } | null>(null) // Mock user
   const [events] = useState<Event[]>(mockEvents) // Using mock data
@@ -344,10 +346,16 @@ const HomePage: React.FC = () => {
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 {!isAuthenticated ? (
                   <>
-                    <button className="bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#420335] transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform backdrop-blur-sm">
+                    <button
+                      onClick={() => navigate('/login')}
+                      className="bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#420335] transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform backdrop-blur-sm"
+                    >
                       지금 시작하기
                     </button>
-                    <button className="border-2 border-[#520542] text-[#520542] bg-white/80 backdrop-blur-sm px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#520542] hover:text-white transition-all duration-300">
+                    <button
+                      onClick={() => navigate('/events')}
+                      className="border-2 border-[#520542] text-[#520542] bg-white/80 backdrop-blur-sm px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#520542] hover:text-white transition-all duration-300"
+                    >
                       이벤트 둘러보기
                     </button>
                   </>
@@ -512,7 +520,7 @@ const HomePage: React.FC = () => {
               {!isAuthenticated ? (
                 <>
                   <button className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm">
-                    무료 회원가입
+                    회원가입
                   </button>
                   <button className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm">
                     로그인

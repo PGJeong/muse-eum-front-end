@@ -52,7 +52,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'ONAIR':
+      case 'ONGOING':
         return 'bg-red-100 text-red-800 border-red-300'
       case 'WAITING':
         return 'bg-blue-100 text-blue-800 border-blue-300'
@@ -67,8 +67,8 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
     switch (status) {
       case 'WAITING':
         return '예정'
-      case 'ONAIR':
-        return 'ONAIR'
+      case 'ONGOING':
+        return 'ONGOING'
       case 'ENDED':
         return '완료'
       default:
@@ -80,13 +80,13 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
     if (primaryActionText) return primaryActionText
 
     if (isManager) {
-      return event.status === 'ONAIR'
+      return event.status === 'ONGOING'
         ? '영상통화 관리하기'
         : event.status === 'ENDED'
           ? '종료된 이벤트'
           : '영상통화 준비하기'
     } else {
-      return event.status === 'ONAIR'
+      return event.status === 'ONGOING'
         ? '영상통화 입장하기'
         : event.status === 'ENDED'
           ? '종료된 이벤트'
@@ -174,7 +174,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
               className={`w-full py-3 px-4 rounded-lg font-medium transition-colors ${
                 event.status === 'ENDED'
                   ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : event.status === 'ONAIR'
+                  : event.status === 'ONGOING'
                     ? 'bg-red-500 text-white hover:bg-red-600'
                     : 'bg-blue-500 text-white hover:bg-blue-600'
               }`}
