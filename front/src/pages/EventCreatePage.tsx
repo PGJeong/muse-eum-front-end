@@ -1,7 +1,11 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { eventAPI } from '../api/event';
-import type { EventCreateResponse } from '../types/event';
+import React, { useState, useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { eventAPI } from '@/api/event'
+import { useAuthStore } from '@/store/useAuthStore'
+import { isManager } from '@/utils/role'
+import type { EventCreateResponse } from '@/types/event'
+import { artistAPI } from '@/api/auth'
+import type { ArtistInfo, ArtistListResponse } from '@/types/auth'
 
 interface EventCreateForm {
   name: string;
@@ -16,6 +20,31 @@ interface EventCreateForm {
 
 const EventCreatePage = () => {
   const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuthStore();
+  
+  // 매니저 역할 확인
+  const canCreateEvent = isAuthenticated && user && isManager(user);
+  
+  // 매니저가 아닌 경우 접근 권한 없음 페이지 표시
+  if (!canCreateEvent) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="bg-white p-8 rounded-lg shadow-md">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            접근 권한 없음
+          </h2>
+          <p className="text-gray-600 mb-4">이벤트 생성은 매니저 권한이 필요합니다.</p>
+          <Link
+            to="/events"
+            className="inline-block px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            이벤트 목록으로 돌아가기
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const [formData, setFormData] = useState<EventCreateForm>({
     name: '',
     imageUrl: '',
@@ -30,16 +59,37 @@ const EventCreatePage = () => {
   const [excelFile, setExcelFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<EventCreateForm>>({});
+  const [artistError, setArtistError] = useState<string | null>(null);
+
+  const [artists, setArtists] = useState<ArtistInfo[]>([]);
+  const [isLoadingArtists, setIsLoadingArtists] = useState<boolean>(false);
+  const [selectedArtistUuids, setSelectedArtistUuids] = useState<string[]>([]);
+
+  useEffect(() => {
+    const fetchArtists = async () => {
+      setIsLoadingArtists(true);
+      try {
+        const res: ArtistListResponse = await artistAPI.getArtistList();
+        const list = res?.result?.content ?? [];
+        setArtists(list);
+      } catch (e) {
+        console.error('아티스트 목록을 불러오지 못했습니다.', e);
+      } finally {
+        setIsLoadingArtists(false);
+      }
+    };
+    fetchArtists();
+  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev: EventCreateForm) => ({
       ...prev,
       [name]: value
     }));
     
     if (errors[name as keyof EventCreateForm]) {
-      setErrors(prev => ({
+      setErrors((prev: Partial<EventCreateForm>) => ({
         ...prev,
         [name]: undefined
       }));
@@ -49,7 +99,7 @@ const EventCreatePage = () => {
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const numValue = value === '' ? 0 : parseInt(value) || 0;
-    setFormData(prev => ({
+    setFormData((prev: EventCreateForm) => ({
       ...prev,
       [name]: numValue
     }));
@@ -67,7 +117,7 @@ const EventCreatePage = () => {
       }
       
       setImageFile(file);
-      setFormData(prev => ({
+      setFormData((prev: EventCreateForm) => ({
         ...prev,
         imageUrl: file.name
       }));
@@ -104,7 +154,16 @@ const EventCreatePage = () => {
       newErrors.endAt = '종료 시간을 입력해주세요.';
     }
 
-    if (formData.startAt && formData.endAt && new Date(formData.startAt) >= new Date(formData.endAt)) {
+    // 유효한 날짜 형식 및 순서 확인
+    const startDate = formData.startAt ? new Date(formData.startAt) : null;
+    const endDate = formData.endAt ? new Date(formData.endAt) : null;
+    if (startDate && isNaN(startDate.getTime())) {
+      newErrors.startAt = '올바른 시작 시간을 입력해주세요.';
+    }
+    if (endDate && isNaN(endDate.getTime())) {
+      newErrors.endAt = '올바른 종료 시간을 입력해주세요.';
+    }
+    if (startDate && endDate && startDate >= endDate) {
       newErrors.endAt = '종료 시간은 시작 시간보다 늦어야 합니다.';
     }
 
@@ -114,6 +173,13 @@ const EventCreatePage = () => {
 
     if (formData.breaktime < 0) {
       newErrors.breaktime = '쉬는 시간은 0 이상이어야 합니다.';
+    }
+
+    // 아티스트 선택 검증
+    if (!selectedArtistUuids.length) {
+      setArtistError('참여할 아티스트를 최소 1명 이상 선택해주세요.');
+    } else {
+      setArtistError(null);
     }
 
     if (!imageFile) {
@@ -137,7 +203,7 @@ const EventCreatePage = () => {
     }
 
     setErrors(newErrors as Partial<EventCreateForm>);
-    return Object.keys(newErrors).length === 0;
+    return Object.keys(newErrors).length === 0 && selectedArtistUuids.length > 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -152,20 +218,21 @@ const EventCreatePage = () => {
     try {
       const formDataToSend = new FormData();
       
-      const eventInfo = {
-        name: formData.name.trim(),
-        startAt: formData.startAt,
-        endAt: formData.endAt,
-        breaktime: formData.breaktime,
-        calltime: formData.calltime,
-        notice: formData.notice || '',
-        description: formData.description || ''
-      };
+      // 백엔드가 UTC ISO 문자열(예: 2025-08-07T08:30:25.612Z)을 기대하므로 변환
+      const startAtIso = new Date(formData.startAt).toISOString();
+      const endAtIso = new Date(formData.endAt).toISOString();
 
-      const eventInfoBlob = new Blob([JSON.stringify(eventInfo)], {
-        type: 'application/json'
-      });
-      formDataToSend.append('eventInfo', eventInfoBlob, 'eventInfo.json');
+      // JSON 블롭(eventInfo) 사용하지 않고 각 필드를 개별 키로 전송
+      formDataToSend.append('name', formData.name.trim());
+      formDataToSend.append('startAt', startAtIso);
+      formDataToSend.append('endAt', endAtIso);
+      formDataToSend.append('breaktime', String(formData.breaktime));
+      formDataToSend.append('calltime', String(formData.calltime));
+      formDataToSend.append('notice', formData.notice || '');
+      formDataToSend.append('description', formData.description || '');
+      // description은 요구사항에 없으므로 전송하지 않음
+      // 아티스트 UUID는 하나의 키에 콤마로 연결하여 전송
+      formDataToSend.append('artistUuids', selectedArtistUuids.join(','));
 
       if (imageFile) {
         formDataToSend.append('image', imageFile);
@@ -409,6 +476,64 @@ const EventCreatePage = () => {
                   </p>
                 )}
               </div>
+            </div>
+            
+            {/* 아티스트 선택 */}
+            <div>
+              <h2 className="text-xl font-semibold mb-4 text-gray-800">참여 아티스트 선택</h2>
+              {isLoadingArtists ? (
+                <div className="text-gray-500">아티스트 목록을 불러오는 중...</div>
+              ) : artists.length === 0 ? (
+                <div className="text-gray-500">표시할 아티스트가 없습니다.</div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  {artists.map((artist) => {
+                    const checked = selectedArtistUuids.includes(artist.uuid);
+                    return (
+                      <label
+                        key={artist.uuid}
+                        className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
+                          checked ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:bg-gray-50'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 text-blue-600"
+                          checked={checked}
+                          onChange={(e) => {
+                            setSelectedArtistUuids((prev) => {
+                              if (e.target.checked) {
+                                return [...prev, artist.uuid];
+                              }
+                              return prev.filter((id) => id !== artist.uuid);
+                            });
+                            if (artistError) setArtistError(null);
+                          }}
+                        />
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            {artist.profileImg ? (
+                              <img src={artist.profileImg} alt={artist.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <svg className="w-6 h-6 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5.121 17.804A13.937 13.937 0 0112 15c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z" />
+                              </svg>
+                            )}
+                          </div>
+                          <div className="text-sm font-medium text-gray-800">{artist.name}</div>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+              {artistError && (
+                <p className="mt-2 text-sm text-red-600">{artistError}</p>
+              )}
+              {selectedArtistUuids.length > 0 && (
+                <p className="mt-2 text-sm text-gray-600">선택된 아티스트: {selectedArtistUuids.length}명</p>
+              )}
             </div>
 
             <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">

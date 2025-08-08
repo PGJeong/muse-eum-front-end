@@ -2,6 +2,8 @@
 
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { useAuthStore } from '@/store/useAuthStore'
+import { isManager } from '@/utils/role'
 
 interface EventListHeaderProps {
   title: string
@@ -16,10 +18,18 @@ const EventListHeader: React.FC<EventListHeaderProps> = ({
   createButtonText = '생성',
   createButtonPath = '/events/create',
 }) => {
+  const { user, isAuthenticated } = useAuthStore()
+  
+  // 매니저 역할인지 확인
+  const canCreateEvent = isAuthenticated && user && isManager(user)
+  
+  // showCreateButton이 true이고 매니저 역할인 경우에만 버튼 표시
+  const shouldShowCreateButton = showCreateButton && canCreateEvent
+
   return (
     <div className="flex justify-between items-center mb-8">
       <h1 className="text-3xl font-bold">{title}</h1>
-      {showCreateButton && (
+      {shouldShowCreateButton && (
         <Link
           to={createButtonPath}
           className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center text-sm"
