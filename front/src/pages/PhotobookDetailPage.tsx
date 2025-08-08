@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { eventAPI } from '../api/event'
+import { archiveAPI } from '../api/archive'
 import type { Photo, Member } from '../types/photobook'
 import SmileDetectionModal from '../components/modals/SmileDetectionModal'
 import VideoEditModal from '../components/modals/VideoEditModal'
@@ -34,7 +34,7 @@ const PhotobookDetailPage: React.FC = () => {
       try {
         setLoading(true)
         setError(null)
-        const response = await eventAPI.getArchiveDetail(id)
+        const response = await archiveAPI.getArchiveDetail(id)
         
         if (response.success) {
           // API 응답을 PhotobookData 형태로 변환

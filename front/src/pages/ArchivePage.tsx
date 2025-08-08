@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { eventAPI } from '../api/event'
+import { archiveAPI } from '../api/archive'
 import { useAuthStore } from '../store/useAuthStore'
 import type { Photobook, PhotobookSearchParams } from '../types/photobook'
 
@@ -38,7 +38,7 @@ const ArchivePage: React.FC = () => {
           return
         }
         
-        const response = await eventAPI.getMyArchives()
+        const response = await archiveAPI.getMyArchives()
         
         console.log('아카이브 API 응답:')
         console.log('- 응답 데이터:', response)

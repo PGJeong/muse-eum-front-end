@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { eventAPI } from '../api/event'
+import { archiveAPI } from '../api/archive'
 import type { Member } from '../types/photobook'
 
 interface ScriptData {
@@ -34,7 +34,7 @@ const ScriptPage: React.FC = () => {
         setLoading(true)
         setError(null)
         // TODO: 실제 스크립트 API로 변경 필요
-        const response = await eventAPI.getArchiveDetail(id) // 임시로 아카이브 API 사용
+        const response = await archiveAPI.getArchiveDetail(id) // 임시로 아카이브 API 사용
         
         if (response.success) {
           // API 응답을 ScriptData 형태로 변환

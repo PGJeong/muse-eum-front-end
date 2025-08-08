@@ -7,7 +7,6 @@ import type {
   EventDetailResponse,
   NoticeResponse,
 } from '@/types/event'
-import type { Photobook, PhotobookListResponse } from '@/types/photobook'
 import type { WaitingRoomResponse, FanTokenResponse } from '@/types/waitingRoom'
 import type { ArtistTokenResponse } from '@/types/artist-videoRoom'
 
@@ -186,23 +185,5 @@ export const eventAPI = {
     }
   },
 
-  // ==================== 아카이브 관련 ====================
 
-  /**
-   * 내 아카이브 목록 조회
-   */
-  getMyArchives: async (): Promise<PhotobookListResponse> => {
-    const response = await apiClient.get('/photobooks')
-    return response.data
-  },
-
-  /**
-   * 아카이브 상세 조회
-   */
-  getArchiveDetail: async (
-    id: string,
-  ): Promise<{ success: boolean; data: Photobook }> => {
-    const response = await apiClient.get(`/photobooks/${id}/smile/status`)
-    return response.data
-  },
 }
