@@ -1,6 +1,8 @@
 // src/components/common/EmptyState.tsx
 
 import React from 'react'
+import { useAuthStore } from '@/store/useAuthStore'
+import { isManager } from '@/utils/role'
 import type { EmptyStateConfig } from '@/types/common'
 
 interface EmptyStateProps {
@@ -14,6 +16,11 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   onClearSearch,
   searchQuery,
 }) => {
+  const { user, isAuthenticated } = useAuthStore()
+  
+  // 매니저 역할인지 확인
+  const canCreateEvent = isAuthenticated && user && isManager(user)
+
   const getIcon = () => {
     switch (config.type) {
       case 'no-search-results':
@@ -85,8 +92,8 @@ const EmptyState: React.FC<EmptyStateProps> = ({
         </button>
       )}
 
-      {/* 액션 버튼 */}
-      {config.actionButton && (
+      {/* 액션 버튼 - 매니저만 이벤트 생성 버튼 표시 */}
+      {config.actionButton && canCreateEvent && (
         <button
           onClick={config.actionButton.action}
           className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors inline-flex items-center"
