@@ -3,11 +3,24 @@ import { useState, useEffect, useCallback } from 'react'
 import { eventAPI } from '../api/event'
 import type { Event } from '../types/event'
 
+// 이벤트 참여 아티스트 타입 (페이지 로컬 정의)
+interface EventParticipant {
+  artistUuid: string
+  artistName: string
+  profileImageUrl?: string
+  order: number
+}
+
 const EventDetailPage = () => {
   const { id } = useParams<{ id: string }>()
   const [event, setEvent] = useState<Event | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  // 참여 아티스트 상태
+  const [participants, setParticipants] = useState<EventParticipant[]>([])
+  const [participantsLoading, setParticipantsLoading] = useState<boolean>(false)
+  const [participantsError, setParticipantsError] = useState<string | null>(null)
 
   const fetchEvent = useCallback(async () => {
     if (!id) {
@@ -30,9 +43,28 @@ const EventDetailPage = () => {
     }
   }, [id])
 
+  const fetchParticipants = useCallback(async () => {
+    if (!id) return
+    try {
+      setParticipantsLoading(true)
+      setParticipantsError(null)
+      const res = await eventAPI.getEventArtists(id)
+      const list = Array.isArray(res.result) ? res.result : []
+      // order 기준 정렬
+      const sorted = [...list].sort((a, b) => a.order - b.order)
+      setParticipants(sorted)
+    } catch (err) {
+      console.error('참여 아티스트 목록 로드 실패:', err)
+      setParticipantsError('참여 아티스트 목록을 불러오지 못했습니다.')
+    } finally {
+      setParticipantsLoading(false)
+    }
+  }, [id])
+
   useEffect(() => {
     fetchEvent()
-  }, [fetchEvent])
+    fetchParticipants()
+  }, [fetchEvent, fetchParticipants])
 
   const getStatusText = (status: string) => {
     switch (status) {
@@ -77,6 +109,7 @@ const EventDetailPage = () => {
 
   const handleRetry = () => {
     fetchEvent()
+    fetchParticipants()
   }
 
   const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -209,7 +242,7 @@ const EventDetailPage = () => {
           </div>
 
           <div className="mb-6">
-            <div className="flex items-center text-gray-600 mb-4">
+            <div className="flex items-center text-gray-600 mb-2">
               <svg
                 className="w-5 h-5 mr-2"
                 fill="none"
@@ -226,6 +259,23 @@ const EventDetailPage = () => {
               </svg>
               <span className="text-lg">{formatDate(event.startAt)}</span>
             </div>
+            <div className="flex items-center text-gray-600">
+              <svg
+                className="w-5 h-5 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2M7 8H5a2 2 0 00-2 2v6a2 2 0 002 2h2"
+                />
+              </svg>
+              <span className="text-lg">{formatDate(event.endAt)}</span>
+            </div>
           </div>
 
           {/* 이벤트 설명 */}
@@ -239,6 +289,51 @@ const EventDetailPage = () => {
               </p>
             </div>
           )}
+
+          {/* 참여 아티스트 섹션 */}
+          <div className="mt-8 pt-6 border-t border-gray-200">
+            <h3 className="text-lg font-semibold mb-4 text-gray-800">
+              참여 아티스트
+            </h3>
+            {participantsLoading ? (
+              <div className="text-gray-500">참여 아티스트를 불러오는 중...</div>
+            ) : participantsError ? (
+              <div className="text-red-600">{participantsError}</div>
+            ) : participants.length === 0 ? (
+              <div className="text-gray-500">등록된 참여 아티스트가 없습니다.</div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {participants.map((artist) => (
+                  <div
+                    key={artist.artistUuid}
+                    className="flex items-center gap-3 p-3 border rounded-lg bg-gray-50"
+                  >
+                    <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+                      {artist.profileImageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={artist.profileImageUrl}
+                          alt={artist.artistName}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            ;(e.currentTarget as HTMLImageElement).style.display = 'none'
+                          }}
+                        />
+                      ) : (
+                        <svg className="w-6 h-6 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5.121 17.804A13.937 13.937 0 0112 15c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium text-gray-900 truncate">{artist.artistName}</div>
+                      <div className="text-xs text-gray-500">순서 {artist.order}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* 추가 정보 섹션 */}
           <div className="mt-8 pt-6 border-t border-gray-200">
