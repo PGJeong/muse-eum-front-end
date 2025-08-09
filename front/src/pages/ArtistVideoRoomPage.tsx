@@ -11,6 +11,10 @@ import { useArtistVideoRoomStore } from '../store/useArtistVideoRoomStore'
 const ArtistVideoRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
 
+  // 🆕 URL 파라미터에서 토큰 가져오기 (4단계)
+  const searchParams = new URLSearchParams(window.location.search)
+  const artistToken = searchParams.get('token')
+
   const {
     micOn,
     camOn,
@@ -35,11 +39,19 @@ const ArtistVideoRoomPage: React.FC = () => {
     disconnectFromVideoRoom,
   } = useArtistVideoRoomStore()
 
-  // OpenVidu 연결 (페이지 로드 시 자동 실행)
+  // 🆕 OpenVidu 연결 (URL 토큰 파라미터 지원 추가)
   useEffect(() => {
     if (eventId && !isConnecting && !stream) {
       console.log('아티스트 페이지 로드 시 영상통화 자동 연결 시작')
-      connectToVideoRoom(eventId)
+
+      // 🆕 토큰이 있으면 그걸 사용, 없으면 기존 방식
+      if (artistToken) {
+        console.log('SSE 토큰으로 연결:', artistToken.substring(0, 20) + '...')
+        connectToVideoRoom(eventId, artistToken)
+      } else {
+        console.log('기본 API 토큰으로 연결')
+        connectToVideoRoom(eventId)
+      }
     }
 
     // 컴포넌트 언마운트 시 연결 해제
@@ -47,7 +59,7 @@ const ArtistVideoRoomPage: React.FC = () => {
       console.log('아티스트 페이지 언마운트 시 영상통화 연결 해제')
       disconnectFromVideoRoom()
     }
-  }, [eventId])
+  }, [eventId, artistToken]) // 🆕 artistToken을 의존성에 추가
 
   // 마이크 토글 핸들러 (OpenVidu 기반)
   const handleMicToggle = (value: boolean) => {
@@ -132,6 +144,12 @@ const ArtistVideoRoomPage: React.FC = () => {
         <div style={{ textAlign: 'center' }}>
           <h2>영상통화에 연결 중...</h2>
           <p>잠시만 기다려주세요.</p>
+          {/* 🆕 디버깅용 토큰 정보 표시 */}
+          {artistToken && (
+            <p style={{ fontSize: '12px', color: '#666', marginTop: '10px' }}>
+              SSE 토큰으로 연결 중...
+            </p>
+          )}
         </div>
       </div>
     )
@@ -156,7 +174,14 @@ const ArtistVideoRoomPage: React.FC = () => {
           <h2>연결 실패</h2>
           <p>{connectionError}</p>
           <button
-            onClick={() => connectToVideoRoom(eventId)}
+            onClick={() => {
+              // 🆕 재시도 시에도 토큰 파라미터 고려
+              if (artistToken) {
+                connectToVideoRoom(eventId, artistToken)
+              } else {
+                connectToVideoRoom(eventId)
+              }
+            }}
             style={{
               padding: '10px 20px',
               marginTop: '10px',
@@ -217,6 +242,22 @@ const ArtistVideoRoomPage: React.FC = () => {
             >
               {connectionError ? '연결 오류' : 'OpenVidu 연결됨'}
             </div>
+            {/* 🆕 토큰 정보 표시 (개발 환경에서만) */}
+            {process.env.NODE_ENV === 'development' && artistToken && (
+              <div
+                style={{
+                  border: '1px solid #666',
+                  padding: '4px 10px',
+                  backgroundColor: '#e1f5fe',
+                  marginBottom: '3px',
+                  fontSize: '12px',
+                  whiteSpace: 'nowrap',
+                  color: '#0277bd',
+                }}
+              >
+                SSE 토큰 사용
+              </div>
+            )}
           </>
         }
       />

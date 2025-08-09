@@ -36,7 +36,7 @@ interface VideoRoomState {
   setConnectionError: (error: string | null) => void
 
   // OpenVidu 복합 액션
-  connectToVideoRoom: (eventId: string) => Promise<void>
+  connectToVideoRoom: (eventId: string, providedToken?: string) => Promise<void>
   toggleCamera: () => Promise<void>
   toggleMicrophone: () => void
   disconnectFromVideoRoom: () => void
@@ -72,8 +72,8 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   setIsConnecting: (value) => set({ isConnecting: value }),
   setConnectionError: (error) => set({ connectionError: error }),
 
-  // OpenVidu 영상통화 연결
-  connectToVideoRoom: async (eventId: string) => {
+  // 🆕 OpenVidu 영상통화 연결 (SSE 토큰 지원 추가)
+  connectToVideoRoom: async (eventId: string, providedToken?: string) => {
     const {
       setIsConnecting,
       setConnectionError,
@@ -89,20 +89,38 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setConnectionError(null)
       console.log('아티스트 영상통화 연결 시작, eventId:', eventId)
 
-      // 1. API에서 토큰 발급
-      const tokenResponse = await eventAPI.getArtistVideoRoomToken(
-        parseInt(eventId),
-      )
-      console.log('아티스트 토큰 발급 성공:', tokenResponse)
+      let tokenToUse: string
+      let sessionIdToUse: string
 
-      if (!tokenResponse.result?.token) {
-        throw new Error('토큰이 응답에 포함되지 않았습니다')
+      if (providedToken) {
+        // 🆕 SSE로 받은 토큰이 있으면 그걸 사용
+        console.log(
+          'SSE로 받은 토큰 사용:',
+          providedToken.substring(0, 20) + '...',
+        )
+        tokenToUse = providedToken
+        sessionIdToUse = `artist-session-${eventId}` // 또는 적절한 세션 ID
+      } else {
+        // 기존 로직: API에서 토큰 발급
+        console.log('기본 API로 토큰 발급 시작')
+        const tokenResponse = await eventAPI.getArtistVideoRoomToken(
+          parseInt(eventId),
+        )
+        console.log('아티스트 토큰 발급 성공:', tokenResponse)
+
+        if (!tokenResponse.result?.token) {
+          throw new Error('토큰이 응답에 포함되지 않았습니다')
+        }
+
+        tokenToUse = tokenResponse.result.token
+        sessionIdToUse = tokenResponse.result.connectionId
       }
 
-      // 2. OpenVidu 연결
+      // 2. OpenVidu 연결 (토큰 사용 부분 수정)
+      console.log('OpenVidu 연결 시작, sessionId:', sessionIdToUse)
       const { session, publisher } = await openViduService.connect({
-        token: tokenResponse.result.token,
-        sessionId: tokenResponse.result.connectionId,
+        token: tokenToUse,
+        sessionId: sessionIdToUse,
       })
 
       // 3. 상태 업데이트

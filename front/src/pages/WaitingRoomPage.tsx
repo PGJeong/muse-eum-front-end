@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import Header from '../components/common/Header'
 import VideoSection from '../components/video/VideoSection'
 import Sidebar from '../components/sidebar/Sidebar'
@@ -15,6 +15,7 @@ import type { TutorialStep } from '../types/tutorial.types'
 const WaitingRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
   const { isAuthenticated, user } = useAuthStore()
+  const navigate = useNavigate() // 🆕 네비게이션 훅
 
   const {
     // 기본 상태
@@ -82,19 +83,36 @@ const WaitingRoomPage: React.FC = () => {
     },
   ]
 
-  // OpenVidu + SSE 연결 (페이지 로드 시 자동 실행)
   useEffect(() => {
-    if (eventId && isAuthenticated && !isConnecting && !stream) {
+    if (
+      eventId &&
+      isAuthenticated &&
+      !isConnecting &&
+      !stream &&
+      sseConnectionStatus !== 'connected'
+    ) {
       console.log('페이지 로드 시 대기실 및 SSE 자동 연결 시작')
-      connectToWaitingRoom(eventId) // 이제 SSE도 함께 연결됨
+      connectToWaitingRoom(eventId)
     }
 
-    // 컴포넌트 언마운트 시 연결 해제
     return () => {
-      console.log('페이지 언마운트 시 대기실 및 SSE 연결 해제')
-      disconnectFromWaitingRoom() // 이제 SSE도 함께 해제됨
+      // 🆕 실제 언마운트일 때만 해제 (의존성 변화로 인한 재실행은 무시)
+      if (!eventId || !isAuthenticated) {
+        console.log('페이지 언마운트 시 대기실 및 SSE 연결 해제')
+        disconnectFromWaitingRoom()
+      }
     }
-  }, [eventId, isAuthenticated]) // isAuthenticated 의존성 추가
+  }, [eventId, isAuthenticated])
+
+  // 🆕 nextToken 감지해서 페이지 이동 (2단계)
+  useEffect(() => {
+    if (nextToken && eventId) {
+      console.log('아티스트 토큰 받음, 영상통화로 이동:', nextToken)
+      navigate(
+        `/artist-video-room/${eventId}?token=${encodeURIComponent(nextToken)}`,
+      )
+    }
+  }, [nextToken, eventId, navigate])
 
   // 설정 모달 완료 시 튜토리얼 시작
   const handleSettingsComplete = () => {
@@ -488,21 +506,21 @@ const WaitingRoomPage: React.FC = () => {
 
       {/* CSS 애니메이션 추가 */}
       <style>{`
-       @keyframes pulse {
-         0% {
-           transform: scale(1);
-           box-shadow: 0 4px 12px rgba(255,215,0,0.3);
-         }
-         50% {
-           transform: scale(1.05);
-           box-shadow: 0 6px 16px rgba(255,215,0,0.5);
-         }
-         100% {
-           transform: scale(1);
-           box-shadow: 0 4px 12px rgba(255,215,0,0.3);
-         }
-       }
-     `}</style>
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          box-shadow: 0 4px 12px rgba(255,215,0,0.3);
+        }
+        50% {
+          transform: scale(1.05);
+          box-shadow: 0 6px 16px rgba(255,215,0,0.5);
+        }
+        100% {
+          transform: scale(1);
+          box-shadow: 0 4px 12px rgba(255,215,0,0.3);
+        }
+      }
+    `}</style>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-// src/store/useWaitingRoomStore.ts - 완전한 코드
+// src/store/useWaitingRoomStore.ts - 수정사항 반영된 완전한 코드
 import { create } from 'zustand'
 import { Session, Publisher } from 'openvidu-browser'
 import { openViduService } from '../services/OpenViduService'
@@ -142,12 +142,16 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
 
     // 역할별 이벤트 리스너 설정
     if (user.role === 'FAN') {
-      // 다음 아티스트 토큰 수신
+      // 🆕 다음 아티스트 토큰 수신 (페이지 전환 로직 추가)
       sseManager.addEventListener('NEXT_ARTIST_TOKEN', (event) => {
         try {
           const payload = JSON.parse(event.data)
           console.log('다음 아티스트 토큰 수신:', payload.data)
           setNextToken(payload.data)
+
+          // 🆕 페이지 전환 로직 추가
+          console.log('아티스트 영상통화로 페이지 이동 시작')
+          window.location.href = `/artist-video-room/${eventId}?token=${encodeURIComponent(payload.data)}`
         } catch (error) {
           console.error('토큰 파싱 오류:', error)
         }

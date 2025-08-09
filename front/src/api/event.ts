@@ -191,6 +191,20 @@ export const eventAPI = {
   },
 
   /**
+   * 영통팬싸 세션 생성 (매니저용)
+   * 매니저가 이벤트의 영상통화 세션을 생성하는 API
+   */
+  createVideoSession: async (eventId: number): Promise<ApiResponse> => {
+    try {
+      const response = await apiClient.post(`/rooms/events/${eventId}`)
+      return response.data
+    } catch (error) {
+      console.error('영통팬싸 세션 생성 실패:', error)
+      throw error
+    }
+  },
+
+  /**
    * 아티스트용 영상통화 입장 토큰 발급
    * 아티스트만 호출 가능
    */
@@ -204,6 +218,11 @@ export const eventAPI = {
       console.error('아티스트 영상통화 토큰 발급 실패:', error)
       throw error
     }
+  },
+
+  startFanEntry: async (eventId: number): Promise<ApiResponse> => {
+    const response = await apiClient.post(`/rooms/events/${eventId}/start`)
+    return response.data
   },
 
   // ==================== 아카이브 관련 ====================

@@ -1,19 +1,17 @@
-// utils/sseManager.ts - 완전히 새로운 fetch 기반 구현
+// utils/sseManager.ts - EventSourcePolyfill 기반 구현 (재연결 비활성화)
+import { EventSourcePolyfill } from 'event-source-polyfill'
 import type { ConnectionStatus } from '../types/sse'
 
 class SSEManager {
-  private reader: ReadableStreamDefaultReader<Uint8Array> | null = null
-  private controller: AbortController | null = null
+  private eventSource: EventSourcePolyfill | null = null
   private eventId: number | null = null
   private listeners: Map<string, (event: MessageEvent) => void> = new Map()
   private connectionStatus: ConnectionStatus = 'disconnected'
-  private reconnectAttempts: number = 0
-  private maxReconnectAttempts: number = 5
-  private reconnectDelay: number = 3000
+  private lastError: Error | null = null
 
   connect(eventId: number): Promise<void> {
     return new Promise((resolve, reject) => {
-      if (this.reader) {
+      if (this.eventSource) {
         this.disconnect()
       }
 
@@ -29,189 +27,102 @@ class SSEManager {
       }
 
       console.log(
-        `SSE fetch 연결 시작: /api/v1/sse/subscribe/events/${eventId}`,
+        `SSE EventSource 연결 시작: /api/v1/sse/subscribe/events/${eventId}`,
       )
 
-      this.controller = new AbortController()
+      // const url = `/api/v1/sse/subscribe/events/${eventId}`
+      const url = `https://d318136ab22c.ngrok-free.app/api/v1/sse/subscribe/events/${eventId}`
 
-      fetch(`/api/v1/sse/subscribe/events/${eventId}`, {
-        method: 'GET',
+      // 🆕 EventSourcePolyfill 사용
+      this.eventSource = new EventSourcePolyfill(url, {
         headers: {
           Authorization: `Bearer ${token}`,
-          Accept: 'text/event-stream',
           'Cache-Control': 'no-cache',
         },
-        signal: this.controller.signal,
+        withCredentials: true,
       })
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`)
-          }
 
-          console.log('SSE fetch 연결 성공')
-          this.connectionStatus = 'connected'
-          this.reconnectAttempts = 0
-          resolve()
+      // 🆕 연결 성공 처리
+      this.eventSource.onopen = (event) => {
+        console.log('SSE EventSource 연결 성공')
+        this.connectionStatus = 'connected'
+        this.lastError = null
+        resolve()
+      }
 
-          if (!response.body) {
-            throw new Error('Response body is null')
-          }
+      // 🆕 기본 메시지 수신
+      this.eventSource.onmessage = (event) => {
+        console.log('SSE 기본 메시지 수신:', event.data)
+        this.handleSSEData('message', event.data)
+      }
 
-          this.reader = response.body.getReader()
-          this.readStream()
-        })
-        .catch((error) => {
-          console.error('SSE fetch 연결 실패:', error)
-          this.connectionStatus = 'error'
-          reject(error)
-          this.attemptReconnect()
-        })
+      // 🆕 에러 처리 (재연결 없음)
+      this.eventSource.onerror = (error) => {
+        console.error('SSE EventSource 연결 오류:', error)
+        this.lastError = error as Error
+        this.connectionStatus = 'error'
+
+        console.log('SSE 연결 실패 - 재연결하지 않음 (백엔드에서 처리)')
+
+        // 첫 연결 시도 중 실패한 경우만 reject
+        reject(error)
+      }
     })
   }
 
-  private async readStream(): Promise<void> {
-    if (!this.reader) return
-
-    const decoder = new TextDecoder()
-    let buffer = ''
-
-    try {
-      while (true) {
-        const { done, value } = await this.reader.read()
-
-        if (done) {
-          console.log('SSE 스트림 종료')
-          this.connectionStatus = 'disconnected'
-          this.attemptReconnect()
-          break
-        }
-
-        // 새로운 데이터를 버퍼에 추가
-        buffer += decoder.decode(value, { stream: true })
-
-        // 완전한 메시지들을 처리
-        const lines = buffer.split('\n')
-        buffer = lines.pop() || '' // 마지막 불완전한 라인은 버퍼에 보관
-
-        for (const line of lines) {
-          this.processSSELine(line)
-        }
-      }
-    } catch (error) {
-      console.error('SSE 스트림 읽기 오류:', error)
-      this.connectionStatus = 'error'
-      this.attemptReconnect()
-    }
-  }
-
-  private processSSELine(line: string): void {
-    const trimmedLine = line.trim()
-
-    if (trimmedLine === '') {
-      // 빈 라인은 이벤트 구분자
-      return
-    }
-
-    if (trimmedLine.startsWith('event:')) {
-      this.currentEventType = trimmedLine.substring(6).trim()
-    } else if (trimmedLine.startsWith('data:')) {
-      const data = trimmedLine.substring(5).trim()
-      this.handleSSEData(data)
-    } else if (trimmedLine.startsWith('id:')) {
-      this.currentEventId = trimmedLine.substring(3).trim()
-    }
-  }
-
-  private currentEventType: string = ''
-  private currentEventId: string = ''
-
-  private handleSSEData(data: string): void {
+  private handleSSEData(eventType: string, data: string): void {
     // 기본 메시지 로깅
     console.log('SSE 데이터 수신:', {
-      event: this.currentEventType,
-      id: this.currentEventId,
+      event: eventType,
       data,
     })
 
     // 연결 확인 이벤트
-    if (
-      this.currentEventType === 'SSE connected' ||
-      data.includes('subscribe event')
-    ) {
+    if (eventType === 'SSE connected' || data.includes('subscribe event')) {
       console.log('SSE 구독 완료:', data)
       return
     }
 
     // 등록된 리스너들에게 이벤트 전달
-    if (this.currentEventType && this.listeners.has(this.currentEventType)) {
-      const handler = this.listeners.get(this.currentEventType)!
-      const messageEvent = new MessageEvent(this.currentEventType, {
+    if (this.listeners.has(eventType)) {
+      const handler = this.listeners.get(eventType)!
+      const messageEvent = new MessageEvent(eventType, {
         data: data,
         origin: window.location.origin,
       })
       handler(messageEvent)
     }
-
-    // 기본 메시지 이벤트도 처리
-    if (!this.currentEventType && this.listeners.has('message')) {
-      const handler = this.listeners.get('message')!
-      const messageEvent = new MessageEvent('message', {
-        data: data,
-        origin: window.location.origin,
-      })
-      handler(messageEvent)
-    }
-
-    // 이벤트 타입 초기화
-    this.currentEventType = ''
-    this.currentEventId = ''
-  }
-
-  private attemptReconnect(): void {
-    if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-      console.log('최대 재연결 시도 횟수 초과')
-      this.connectionStatus = 'error'
-      return
-    }
-
-    this.reconnectAttempts++
-    console.log(
-      `SSE 재연결 시도 ${this.reconnectAttempts}/${this.maxReconnectAttempts} (${this.reconnectDelay}ms 후)`,
-    )
-
-    setTimeout(() => {
-      if (this.eventId !== null) {
-        this.connect(this.eventId).catch((error) => {
-          console.error('재연결 실패:', error)
-        })
-      }
-    }, this.reconnectDelay)
   }
 
   disconnect(): void {
-    console.log('SSE fetch 연결 해제')
+    console.log('SSE EventSource 연결 해제')
 
-    if (this.controller) {
-      this.controller.abort()
-      this.controller = null
-    }
-
-    if (this.reader) {
-      this.reader.cancel()
-      this.reader = null
+    if (this.eventSource) {
+      this.eventSource.close()
+      this.eventSource = null
     }
 
     this.connectionStatus = 'disconnected'
     this.listeners.clear()
     this.eventId = null
-    this.reconnectAttempts = 0
+    this.lastError = null
   }
 
+  // 🆕 EventSource 방식의 이벤트 리스너 등록
   addEventListener(
     eventType: string,
     handler: (event: MessageEvent) => void,
   ): void {
     this.listeners.set(eventType, handler)
+
+    // EventSource에 실제 이벤트 리스너 등록
+    if (this.eventSource) {
+      this.eventSource.addEventListener(eventType, (event: any) => {
+        console.log(`SSE 이벤트 수신 [${eventType}]:`, event.data)
+        this.handleSSEData(eventType, event.data)
+      })
+    }
+
     console.log(`SSE 이벤트 리스너 등록: ${eventType}`)
   }
 
@@ -231,7 +142,7 @@ class SSEManager {
   }
 
   isConnected(): boolean {
-    return this.connectionStatus === 'connected' && this.reader !== null
+    return this.connectionStatus === 'connected' && this.eventSource !== null
   }
 
   getRegisteredEvents(): string[] {
@@ -248,14 +159,14 @@ class SSEManager {
   }
 
   debug(): void {
-    console.log('=== SSE Manager Debug (Fetch) ===')
+    console.log('=== SSE Manager Debug (EventSource) ===')
     console.log('Event ID:', this.eventId)
     console.log('Connection Status:', this.connectionStatus)
-    console.log('Has Reader:', !!this.reader)
-    console.log('Reconnect Attempts:', this.reconnectAttempts)
+    console.log('Has EventSource:', !!this.eventSource)
+    console.log('EventSource ReadyState:', this.eventSource?.readyState)
     console.log('Registered Events:', this.getRegisteredEvents())
-    console.log('Controller Signal Aborted:', this.controller?.signal.aborted)
-    console.log('===================================')
+    console.log('Last Error:', this.lastError)
+    console.log('=====================================')
   }
 }
 

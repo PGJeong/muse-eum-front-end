@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Renderer, Program, Mesh, Triangle, Color } from 'ogl'
+import CircularGallery from '../components/CircularGallery'
 
 interface ThreadsProps {
   color?: [number, number, number]
@@ -243,77 +243,149 @@ const Threads: React.FC<ThreadsProps> = ({
 }
 
 interface Event {
-  id: string
-  title: string
-  date: string
+  id: number
+  name: string
   imageUrl: string
-  status?: string
+  startAt: string
+  endAt: string
+  status: string
 }
 
-// Mock data for demonstration
-const mockEvents: Event[] = [
-  {
-    id: '1',
-    title: 'K-Pop 팬미팅 with BLACKPINK',
-    date: '2024-03-15',
-    imageUrl: 'https://via.placeholder.com/300x300/8B5CF6/FFFFFF?text=Event+1',
-    status: '예정',
-  },
-  {
-    id: '2',
-    title: 'BTS 특별 영상통화',
-    date: '2024-03-20',
-    imageUrl: 'https://via.placeholder.com/300x300/EC4899/FFFFFF?text=Event+2',
-    status: '진행중',
-  },
-  {
-    id: '3',
-    title: 'IU 미니콘서트',
-    date: '2024-03-25',
-    imageUrl: 'https://via.placeholder.com/300x300/06B6D4/FFFFFF?text=Event+3',
-    status: '예정',
-  },
-  {
-    id: '4',
-    title: 'NewJeans 팬사인회',
-    date: '2024-03-30',
-    imageUrl: 'https://via.placeholder.com/300x300/10B981/FFFFFF?text=Event+4',
-    status: '완료',
-  },
-]
-
-function EventCard({ title, date, imageUrl, status }: Event) {
-  return (
-    <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 transform group overflow-hidden border border-white/20">
-      <div className="aspect-square relative overflow-hidden">
-        <img
-          src={imageUrl}
-          alt={title}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-        />
-        {status && (
-          <div className="absolute top-2 right-2 bg-purple-600 text-white text-xs px-2 py-1 rounded-full">
-            {status}
-          </div>
-        )}
-      </div>
-      <div className="p-4">
-        <h3 className="font-bold text-gray-900 mb-2 line-clamp-2">{title}</h3>
-        <p className="text-gray-600 text-sm">
-          {new Date(date).toLocaleDateString('ko-KR')}
-        </p>
-      </div>
-    </div>
-  )
+interface ApiResponse {
+  result: {
+    content: Event[]
+    nextCursor: number
+    hasNext: boolean
+    pageSize: number
+    pageNo: number
+  }
 }
 
 const HomePage: React.FC = () => {
-  const navigate = useNavigate()
-  const [isAuthenticated] = useState(false) // Mock authentication state
-  const [user] = useState<{ role: string } | null>(null) // Mock user
-  const [events] = useState<Event[]>(mockEvents) // Using mock data
-  const [loading] = useState(false)
-  const [error] = useState<string | null>(null)
+  const [isAuthenticated] = useState(false)
+  const [user] = useState<{ role: string } | null>(null)
+  const [events, setEvents] = useState<Event[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  // API 호출 함수
+  const fetchEvents = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+
+      // Mock API call - 실제 환경에서는 실제 API 엔드포인트로 교체
+      // const response = await fetch('/api/v1/events')
+
+      // Mock 데이터로 시뮬레이션 (실제 환경에서는 위 주석 해제하고 아래 삭제)
+      await new Promise((resolve) => setTimeout(resolve, 1000)) // 로딩 시뮬레이션
+
+      const mockData: ApiResponse = {
+        result: {
+          content: [
+            {
+              id: 1,
+              name: 'K-Pop 팬미팅 with BLACKPINK',
+              imageUrl: 'https://picsum.photos/seed/event1/800/600',
+              startAt: '2025-03-15T10:00:00Z',
+              endAt: '2025-03-15T12:00:00Z',
+              status: 'WAITING',
+            },
+            {
+              id: 2,
+              name: 'BTS 특별 영상통화',
+              imageUrl: 'https://picsum.photos/seed/event2/800/600',
+              startAt: '2025-03-20T14:00:00Z',
+              endAt: '2025-03-20T16:00:00Z',
+              status: 'IN_PROGRESS',
+            },
+            {
+              id: 3,
+              name: 'IU 미니콘서트',
+              imageUrl: 'https://picsum.photos/seed/event3/800/600',
+              startAt: '2025-03-25T19:00:00Z',
+              endAt: '2025-03-25T21:00:00Z',
+              status: 'WAITING',
+            },
+            {
+              id: 4,
+              name: 'NewJeans 팬사인회',
+              imageUrl: 'https://picsum.photos/seed/event4/800/600',
+              startAt: '2025-03-30T15:00:00Z',
+              endAt: '2025-03-30T17:00:00Z',
+              status: 'COMPLETED',
+            },
+            {
+              id: 5,
+              name: 'TWICE 온라인 만남',
+              imageUrl: 'https://picsum.photos/seed/event5/800/600',
+              startAt: '2025-04-05T13:00:00Z',
+              endAt: '2025-04-05T15:00:00Z',
+              status: 'WAITING',
+            },
+            {
+              id: 6,
+              name: 'STRAY KIDS 특별 이벤트',
+              imageUrl: 'https://picsum.photos/seed/event6/800/600',
+              startAt: '2025-04-10T16:00:00Z',
+              endAt: '2025-04-10T18:00:00Z',
+              status: 'WAITING',
+            },
+          ],
+          nextCursor: 0,
+          hasNext: false,
+          pageSize: 10,
+          pageNo: 0,
+        },
+      }
+
+      setEvents(mockData.result.content)
+    } catch (err) {
+      console.error('이벤트 데이터를 가져오는 중 오류 발생:', err)
+      setError('이벤트 데이터를 불러올 수 없습니다.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // 컴포넌트 마운트 시 API 호출
+  useEffect(() => {
+    fetchEvents()
+  }, [])
+
+  // 상태 표시를 위한 헬퍼 함수
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case 'WAITING':
+        return '예정'
+      case 'IN_PROGRESS':
+        return '진행중'
+      case 'COMPLETED':
+        return '완료'
+      default:
+        return status
+    }
+  }
+
+  // 날짜 포맷팅 함수
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('ko-KR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+  }
+
+  // CircularGallery용 데이터 변환
+  const galleryItems = events.map((event) => ({
+    image: event.imageUrl,
+    text: event.name,
+  }))
+
+  const handleNavigation = (path: string) => {
+    console.log(`Navigate to: ${path}`)
+    // 실제 환경에서는 react-router의 navigate 사용
+  }
 
   return (
     <div className="relative">
@@ -347,13 +419,13 @@ const HomePage: React.FC = () => {
                 {!isAuthenticated ? (
                   <>
                     <button
-                      onClick={() => navigate('/login')}
+                      onClick={() => handleNavigation('/login')}
                       className="bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#420335] transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform backdrop-blur-sm"
                     >
                       지금 시작하기
                     </button>
                     <button
-                      onClick={() => navigate('/events')}
+                      onClick={() => handleNavigation('/events')}
                       className="border-2 border-[#520542] text-[#520542] bg-white/80 backdrop-blur-sm px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#520542] hover:text-white transition-all duration-300"
                     >
                       이벤트 둘러보기
@@ -435,75 +507,78 @@ const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Recent Events Section */}
-        <section className="snap-start h-screen flex items-center bg-white/40 backdrop-blur-sm overflow-y-auto">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-8">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-gray-900 mb-4 drop-shadow-md">
-                전체 이벤트 목록
-              </h2>
-            </div>
+        {/* Recent Events Section with Circular Gallery */}
+        <section className="snap-start h-screen bg-white/40 backdrop-blur-sm relative overflow-hidden">
+          {/* Header - Absolute positioned to not interfere with gallery */}
+          <div className="absolute top-8 left-0 right-0 z-20 text-center">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4 drop-shadow-md">
+              전체 이벤트 목록
+            </h2>
+            <p className="text-xl text-gray-700 max-w-2xl mx-auto drop-shadow-sm">
+              마우스로 드래그하거나 휠을 사용해서 이벤트들을 둘러보세요
+            </p>
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              {loading ? (
-                Array.from({ length: 4 }).map((_, index) => (
-                  <div key={index} className="animate-pulse">
-                    <div className="aspect-square bg-white/40 rounded-lg mb-4"></div>
-                    <div className="h-4 bg-white/40 rounded mb-2"></div>
-                    <div className="h-3 bg-white/40 rounded w-2/3"></div>
-                  </div>
-                ))
-              ) : error ? (
-                <div className="col-span-full text-center py-12">
-                  <p className="text-gray-700 mb-4">{error}</p>
-                  <button
-                    onClick={() => window.location.reload()}
-                    className="text-purple-600 hover:text-purple-700 font-medium"
-                  >
-                    다시 시도
-                  </button>
-                </div>
-              ) : events.length === 0 ? (
-                <div className="col-span-full text-center py-12">
-                  <p className="text-gray-700 mb-4">
-                    등록된 이벤트가 없습니다.
-                  </p>
-                  <button className="text-purple-600 hover:text-purple-700 font-medium">
-                    이벤트 페이지로 이동
-                  </button>
-                </div>
-              ) : (
-                events.map((event) => (
-                  <EventCard
-                    key={event.id}
-                    id={event.id}
-                    title={event.title}
-                    date={event.date}
-                    imageUrl={event.imageUrl}
-                    status={event.status}
-                  />
-                ))
-              )}
-            </div>
-
-            <div className="text-center">
-              <button className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm">
-                더 많은 이벤트 보기
-                <svg
-                  className="ml-2 w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+          {/* Gallery container - Respects header and button space */}
+          <div className="absolute top-32 bottom-24 left-0 right-0 w-full">
+            {loading ? (
+              <div className="flex items-center justify-center h-full">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+              </div>
+            ) : error ? (
+              <div className="flex flex-col items-center justify-center h-full">
+                <p className="text-gray-700 mb-4">{error}</p>
+                <button
+                  onClick={fetchEvents}
+                  className="text-purple-600 hover:text-purple-700 font-medium bg-white/80 px-4 py-2 rounded-lg backdrop-blur-sm"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 7l5 5m0 0l-5 5m5-5H6"
-                  />
-                </svg>
-              </button>
-            </div>
+                  다시 시도
+                </button>
+              </div>
+            ) : events.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full">
+                <p className="text-gray-700 mb-4">등록된 이벤트가 없습니다.</p>
+                <button
+                  onClick={() => handleNavigation('/events')}
+                  className="text-purple-600 hover:text-purple-700 font-medium bg-white/80 px-4 py-2 rounded-lg backdrop-blur-sm"
+                >
+                  이벤트 페이지로 이동
+                </button>
+              </div>
+            ) : (
+              <CircularGallery
+                items={galleryItems}
+                bend={2.5}
+                textColor="#520542"
+                borderRadius={0.08}
+                font="bold 28px Figtree"
+                scrollSpeed={1.5}
+                scrollEase={0.08}
+              />
+            )}
+          </div>
+
+          {/* Bottom button - Absolute positioned */}
+          <div className="absolute bottom-8 left-0 right-0 z-20 text-center">
+            <button
+              onClick={() => handleNavigation('/events')}
+              className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm"
+            >
+              더 많은 이벤트 보기
+              <svg
+                className="ml-2 w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M13 7l5 5m0 0l-5 5m5-5H6"
+                />
+              </svg>
+            </button>
           </div>
         </section>
 
@@ -519,16 +594,25 @@ const HomePage: React.FC = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               {!isAuthenticated ? (
                 <>
-                  <button className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm">
+                  <button
+                    onClick={() => handleNavigation('/signup')}
+                    className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm"
+                  >
                     회원가입
                   </button>
-                  <button className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm">
+                  <button
+                    onClick={() => handleNavigation('/login')}
+                    className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm"
+                  >
                     로그인
                   </button>
                 </>
               ) : (
                 <>
-                  <button className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm">
+                  <button
+                    onClick={() => handleNavigation('/events')}
+                    className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm"
+                  >
                     이벤트 둘러보기
                   </button>
                   {user?.role === 'MANAGER' ? (

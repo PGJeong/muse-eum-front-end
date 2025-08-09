@@ -4,6 +4,7 @@ import {
   Route,
   useLocation,
 } from 'react-router-dom'
+import { Toaster } from 'react-hot-toast'
 import Navigation from '@/components/Navigation'
 import HomePage from '@/pages/HomePage3'
 import LoginPage from '@/pages/LoginPage'
@@ -20,9 +21,9 @@ import EventCreatePage from './pages/EventCreatePage'
 import MyPage from './pages/MyPage'
 import ArtistManagementPage from './pages/ArtistManagementPage'
 import ManagerEventsPage from './pages/events/ManagerEventsPage'
-import './App.css'
 import MyEventsPage from './pages/events/MyEventsPage'
 import ChatPage from './pages/ChatPage'
+import './App.css'
 
 // Router 내부에서 useLocation을 사용하는 컴포넌트
 function AppContent() {
@@ -69,6 +70,53 @@ function AppContent() {
           <Route path="/manager/chat" element={<ChatPage />} />
         </Routes>
       </main>
+
+      {/* Toast 컨테이너 추가 */}
+      <Toaster
+        position="top-center"
+        reverseOrder={false}
+        gutter={8}
+        toastOptions={{
+          // 기본 설정
+          duration: 3000,
+          style: {
+            background: '#363636',
+            color: '#fff',
+            borderRadius: '8px',
+            padding: '12px 16px',
+            fontSize: '14px',
+            fontWeight: '500',
+          },
+          // 성공 토스트
+          success: {
+            duration: 3000,
+            style: {
+              background: '#10B981',
+            },
+            iconTheme: {
+              primary: '#fff',
+              secondary: '#10B981',
+            },
+          },
+          // 에러 토스트
+          error: {
+            duration: 4000,
+            style: {
+              background: '#EF4444',
+            },
+            iconTheme: {
+              primary: '#fff',
+              secondary: '#EF4444',
+            },
+          },
+          // 로딩 토스트
+          loading: {
+            style: {
+              background: '#3B82F6',
+            },
+          },
+        }}
+      />
     </div>
   )
 }
