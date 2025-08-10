@@ -104,15 +104,30 @@ const WaitingRoomPage: React.FC = () => {
     }
   }, [eventId, isAuthenticated])
 
-  // 🆕 nextToken 감지해서 페이지 이동 (2단계)
+  // 🆕 nextToken 감지해서 페이지 이동 (역할별 라우팅)
   useEffect(() => {
     if (nextToken && eventId) {
-      console.log('아티스트 토큰 받음, 영상통화로 이동:', nextToken)
-      navigate(
-        `/artist-video-room/${eventId}?token=${encodeURIComponent(nextToken)}`,
-      )
+      console.log('토큰 받음, 영상통화로 이동:', nextToken)
+
+      // 🆕 사용자 역할에 따른 페이지 라우팅
+      if (user?.role === 'FAN') {
+        console.log('팬 계정 - VideoRoomPage로 이동')
+        navigate(
+          `/video-room/${eventId}?token=${encodeURIComponent(nextToken)}`,
+        )
+      } else if (user?.role === 'ARTIST') {
+        console.log('아티스트 계정 - ArtistVideoRoomPage로 이동')
+        navigate(
+          `/artist-video-room/${eventId}?token=${encodeURIComponent(nextToken)}`,
+        )
+      } else {
+        console.log('역할 불명 - 기본 ArtistVideoRoomPage로 이동')
+        navigate(
+          `/artist-video-room/${eventId}?token=${encodeURIComponent(nextToken)}`,
+        )
+      }
     }
-  }, [nextToken, eventId, navigate])
+  }, [nextToken, eventId, navigate, user?.role]) // 🆕 user.role 의존성 추가
 
   // 설정 모달 완료 시 튜토리얼 시작
   const handleSettingsComplete = () => {

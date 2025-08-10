@@ -1,59 +1,122 @@
 // src/components/video/ArtistCam/ArtistCam.tsx
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useArtistVideoRoomStore } from '../../../store/useArtistVideoRoomStore'
+import { useVideoRoomStore } from '../../../store/useVideoRoomStore'
 import juyeonImage from '../../../assets/juyeon.jpg'
+import { Subscriber } from 'openvidu-browser'
 
 interface ArtistCamProps {
   camOn?: boolean
   stream?: MediaStream | null
+  pageType?: string // 🆕 페이지 타입 추가
 }
 
-const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream }) => {
+const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType }) => {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const { publisher } = useArtistVideoRoomStore()
+  const location = useLocation()
 
-  // props가 전달된 경우 (아티스트 영상통화방)에만 OpenVidu 연결
+  // 🆕 현재 페이지에 따라 올바른 스토어 사용
+  const isFanPage = location.pathname.startsWith('/video-room')
+  const fanStore = useVideoRoomStore()
+  const artistStore = useArtistVideoRoomStore()
+
+  const currentStore = isFanPage ? fanStore : artistStore
+  const { session } = currentStore
+
+  // 🆕 상대방 subscriber 상태
+  const [otherParticipantSubscriber, setOtherParticipantSubscriber] =
+    useState<Subscriber | null>(null)
+  const [isOtherParticipantConnected, setIsOtherParticipantConnected] =
+    useState(false)
+
+  // props가 전달된 경우 (영상통화방)에만 OpenVidu 연결
   const isInteractive = camOn !== undefined && stream !== undefined
 
+  // 🆕 OpenVidu 세션에서 상대방 스트림 구독
   useEffect(() => {
-    // 인터랙티브 모드가 아닌 경우 (대기실) OpenVidu 연결하지 않음
-    if (!isInteractive) return
+    if (!session || !isInteractive) return
 
-    const videoElement = videoRef.current
-    if (!videoElement) return
+    console.log('ArtistCam - OpenVidu 세션 리스너 설정 시작')
 
-    if (camOn && publisher) {
-      // OpenVidu 퍼블리셔를 비디오 엘리먼트에 연결
-      try {
-        publisher.addVideoElement(videoElement)
-        console.log('아티스트 OpenVidu 퍼블리셔를 비디오 엘리먼트에 연결됨')
-      } catch (error) {
-        console.error('아티스트 OpenVidu 비디오 엘리먼트 연결 실패:', error)
+    // 새로운 스트림 생성 시 (상대방 입장)
+    const handleStreamCreated = (event: any) => {
+      console.log('ArtistCam - 새로운 스트림 감지:', event.stream)
 
-        // 폴백: 기존 방식으로 스트림 연결
-        if (stream) {
-          videoElement.srcObject = stream
-          videoElement.play().catch(console.error)
+      // 자신의 스트림이 아닌 경우에만 구독
+      if (
+        event.stream.connection.connectionId !==
+        session.connection?.connectionId
+      ) {
+        console.log('ArtistCam - 상대방 스트림 구독 시작')
+
+        try {
+          const subscriber = session.subscribe(event.stream, undefined)
+          setOtherParticipantSubscriber(subscriber)
+          setIsOtherParticipantConnected(true)
+
+          console.log('ArtistCam - 상대방 스트림 구독 성공')
+        } catch (error) {
+          console.error('ArtistCam - 스트림 구독 실패:', error)
         }
       }
-    } else if (camOn && stream) {
-      // 폴백: 기존 MediaStream 방식
-      videoElement.srcObject = stream
-      videoElement.play().catch((error) => {
-        console.error('아티스트 비디오 재생 실패:', error)
-      })
-    } else {
-      // 카메라가 꺼져있을 때
-      videoElement.srcObject = null
     }
 
-    // 컴포넌트 언마운트 시 정리
-    return () => {
-      if (videoElement) {
-        videoElement.srcObject = null
+    // 스트림 삭제 시 (상대방 퇴장)
+    const handleStreamDestroyed = (event: any) => {
+      console.log('ArtistCam - 스트림 삭제됨:', event.stream)
+
+      if (
+        event.stream.connection.connectionId !==
+        session.connection?.connectionId
+      ) {
+        setOtherParticipantSubscriber(null)
+        setIsOtherParticipantConnected(false)
+        console.log('ArtistCam - 상대방 연결 해제됨')
       }
     }
-  }, [camOn, stream, publisher, isInteractive])
+
+    // 이벤트 리스너 등록
+    session.on('streamCreated', handleStreamCreated)
+    session.on('streamDestroyed', handleStreamDestroyed)
+
+    // 이미 존재하는 스트림 확인
+    session.remoteConnections.forEach((connection: any) => {
+      if (connection.stream) {
+        handleStreamCreated({ stream: connection.stream })
+      }
+    })
+
+    // 정리
+    return () => {
+      session.off('streamCreated', handleStreamCreated)
+      session.off('streamDestroyed', handleStreamDestroyed)
+    }
+  }, [session, isInteractive])
+
+  // 🆕 subscriber를 비디오 엘리먼트에 연결
+  useEffect(() => {
+    const videoElement = videoRef.current
+    if (!videoElement || !otherParticipantSubscriber) return
+
+    try {
+      otherParticipantSubscriber.addVideoElement(videoElement)
+      console.log('ArtistCam - subscriber를 비디오 엘리먼트에 연결됨')
+    } catch (error) {
+      console.error('ArtistCam - subscriber 비디오 엘리먼트 연결 실패:', error)
+    }
+
+    return () => {
+      try {
+        if (otherParticipantSubscriber) {
+          // addVideoElement로 연결했으므로 정리 시에는 별도 처리 불필요
+          console.log('ArtistCam - subscriber 연결 정리')
+        }
+      } catch (error) {
+        console.error('ArtistCam - subscriber 정리 실패:', error)
+      }
+    }
+  }, [otherParticipantSubscriber])
 
   // 대기실에서는 기본 이미지 표시
   if (!isInteractive) {
@@ -106,7 +169,7 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream }) => {
     )
   }
 
-  // 아티스트 영상통화방에서는 실시간 비디오 표시
+  // 영상통화방에서는 실시간 비디오 표시
   return (
     <div
       style={{
@@ -121,17 +184,15 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream }) => {
         minHeight: '200px',
       }}
     >
-      {camOn ? (
+      {isOtherParticipantConnected && otherParticipantSubscriber ? (
         <video
           ref={videoRef}
           autoPlay
-          muted
           playsInline
           style={{
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            transform: 'scaleX(-1)', // 셀프카메라처럼 좌우 반전
           }}
         />
       ) : (
@@ -162,7 +223,7 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream }) => {
             📷
           </div>
           <p style={{ margin: 0, fontSize: '14px', opacity: 0.8 }}>
-            아티스트 카메라가 꺼져 있습니다
+            {session ? '상대방을 기다리는 중...' : '연결 대기 중...'}
           </p>
         </div>
       )}
@@ -180,7 +241,7 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream }) => {
           fontSize: '12px',
         }}
       >
-        {publisher ? 'OpenVidu 연결됨' : '연결 대기 중...'}
+        {isOtherParticipantConnected ? '아티스트 연결됨' : '연결 대기 중...'}
       </div>
 
       {/* 아티스트 카메라 라벨 */}

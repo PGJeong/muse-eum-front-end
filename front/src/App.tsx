@@ -55,7 +55,7 @@ function AppContent() {
             path="/waiting-room/:eventId"
             element={<WaitingRoomPage />}
           />{' '}
-          <Route path="/video-room" element={<VideoRoomPage />} />
+          <Route path="/video-room/:eventId" element={<VideoRoomPage />} />
           <Route
             path="/artist-video-room/:eventId"
             element={<ArtistVideoRoomPage />}

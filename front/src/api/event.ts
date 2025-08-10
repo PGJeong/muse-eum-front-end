@@ -225,6 +225,21 @@ export const eventAPI = {
     return response.data
   },
 
+  getFanConnectionToken: async (
+    eventId: number,
+    artistUuid: string,
+  ): Promise<ConnectionTokenResponse> => {
+    try {
+      const response = await apiClient.get(
+        `/rooms/events/${eventId}/artists/${artistUuid}`,
+      )
+      return response.data
+    } catch (error) {
+      console.error('팬 토큰 발급 실패:', error)
+      throw error
+    }
+  },
+
   // ==================== 아카이브 관련 ====================
 
   /**

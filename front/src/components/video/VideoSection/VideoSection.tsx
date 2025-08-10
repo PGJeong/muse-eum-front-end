@@ -18,11 +18,15 @@ const VideoSection: React.FC<VideoSectionProps> = ({
 }) => {
   const location = useLocation()
 
-  // 현재 페이지 타입 감지
+  // 🆕 페이지 타입 정확히 구분
   const isArtistVideoRoom = location.pathname.startsWith('/artist-video-room')
+  const isFanVideoRoom = location.pathname.startsWith('/video-room')
+  const isWaitingRoom = location.pathname.startsWith('/waiting-room')
 
   console.log('VideoSection - 현재 경로:', location.pathname)
   console.log('VideoSection - 아티스트 영상통화방 여부:', isArtistVideoRoom)
+  console.log('VideoSection - 팬 영상통화방 여부:', isFanVideoRoom)
+  console.log('VideoSection - 대기실 여부:', isWaitingRoom)
 
   return (
     <div
@@ -48,6 +52,12 @@ const VideoSection: React.FC<VideoSectionProps> = ({
           <>
             <ArtistCam camOn={camOn} stream={stream} />
             <FanCam pageType="artist-video-room" />
+          </>
+        ) : isFanVideoRoom ? (
+          // 🆕 팬 영상통화방: 팬이 제어권을 가짐
+          <>
+            <ArtistCam pageType="fan-video-room" camOn={true} stream={null} />
+            <FanCam camOn={camOn} stream={stream} pageType="fan-video-room" />
           </>
         ) : (
           // 대기실: 팬이 제어권을 가짐
