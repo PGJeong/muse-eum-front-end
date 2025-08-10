@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import Header from '../components/common/Header'
 import VideoSection from '../components/video/VideoSection'
@@ -10,6 +10,7 @@ import { useArtistVideoRoomStore } from '../store/useArtistVideoRoomStore'
 
 const ArtistVideoRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
+  const hasConnected = useRef(false) // 🆕 연결 여부 추적
 
   // 🆕 URL 파라미터에서 토큰 가져오기 (4단계)
   const searchParams = new URLSearchParams(window.location.search)
@@ -36,13 +37,14 @@ const ArtistVideoRoomPage: React.FC = () => {
     toggleCamera,
     toggleMicrophone,
     connectToVideoRoom,
-    disconnectFromVideoRoom,
+    // disconnectFromVideoRoom,
   } = useArtistVideoRoomStore()
 
-  // 🆕 OpenVidu 연결 (URL 토큰 파라미터 지원 추가)
+  // 🆕 연결 로직 (한 번만 실행)
   useEffect(() => {
-    if (eventId && !isConnecting && !stream) {
+    if (eventId && !isConnecting && !stream && !hasConnected.current) {
       console.log('아티스트 페이지 로드 시 영상통화 자동 연결 시작')
+      hasConnected.current = true
 
       // 🆕 토큰이 있으면 그걸 사용, 없으면 기존 방식
       if (artistToken) {
@@ -53,13 +55,15 @@ const ArtistVideoRoomPage: React.FC = () => {
         connectToVideoRoom(eventId)
       }
     }
+  }, [eventId, artistToken, isConnecting, stream, connectToVideoRoom])
 
-    // 컴포넌트 언마운트 시 연결 해제
-    return () => {
-      console.log('아티스트 페이지 언마운트 시 영상통화 연결 해제')
-      disconnectFromVideoRoom()
-    }
-  }, [eventId, artistToken]) // 🆕 artistToken을 의존성에 추가
+  // 🆕 컴포넌트 언마운트 시에만 연결 해제
+  useEffect(() => {
+    // return () => {
+    //   console.log('🔴 컴포넌트 실제 언마운트 - 연결 해제 실행')
+    //   disconnectFromVideoRoom()
+    // }
+  }, []) // 🆕 빈 의존성 배열 - 컴포넌트 언마운트 시에만 실행
 
   // 마이크 토글 핸들러 (OpenVidu 기반)
   const handleMicToggle = (value: boolean) => {
@@ -175,6 +179,8 @@ const ArtistVideoRoomPage: React.FC = () => {
           <p>{connectionError}</p>
           <button
             onClick={() => {
+              // 🆕 재시도 시 hasConnected 리셋
+              hasConnected.current = false
               // 🆕 재시도 시에도 토큰 파라미터 고려
               if (artistToken) {
                 connectToVideoRoom(eventId, artistToken)

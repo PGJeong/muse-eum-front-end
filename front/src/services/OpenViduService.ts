@@ -57,8 +57,20 @@ export class OpenViduService {
       console.log('OpenVidu 퍼블리셔 생성 성공')
 
       // 세션에 퍼블리셔 발행
-      await this.session.publish(this.publisher)
-      console.log('OpenVidu 퍼블리셔 발행 성공')
+      console.log(
+        '퍼블리셔 발행 시작 - session:',
+        !!this.session,
+        'publisher:',
+        !!this.publisher,
+      )
+      if (this.session && this.publisher) {
+        await this.session.publish(this.publisher)
+        console.log('OpenVidu 퍼블리셔 발행 성공')
+      } else {
+        throw new Error(
+          `발행 실패 - session: ${!!this.session}, publisher: ${!!this.publisher}`,
+        )
+      }
 
       return {
         session: this.session,
@@ -66,6 +78,18 @@ export class OpenViduService {
       }
     } catch (error) {
       console.error('OpenVidu 연결 실패:', error)
+
+      // 🆕 실패 시 세션 정리
+      if (this.session) {
+        try {
+          this.session.disconnect()
+        } catch (cleanupError) {
+          console.warn('세션 정리 중 오류:', cleanupError)
+        }
+      }
+      this.session = null
+      this.publisher = null
+
       throw error
     }
   }
@@ -96,6 +120,7 @@ export class OpenViduService {
    * 연결 해제
    */
   disconnect(): void {
+    console.log('🔴 disconnect 메서드 호출됨 - 호출 스택:', new Error().stack)
     try {
       if (this.session) {
         this.session.disconnect()
