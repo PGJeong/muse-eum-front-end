@@ -31,7 +31,9 @@ class SSEManager {
       )
 
       // const url = `/api/v1/sse/subscribe/events/${eventId}`
-      const url = `https://d318136ab22c.ngrok-free.app/api/v1/sse/subscribe/events/${eventId}`
+      const url = `https://museeum-test-server-20250810.loca.lt/api/v1/sse/subscribe/events/${eventId}`
+      // const url = `https://gardening-emma-substances-rapids.trycloudflare.com/api/v1/sse/subscribe/events/${eventId}`
+      // const url = `https://9b20df842ec9.ngrok-free.app/api/v1/sse/subscribe/events/${eventId}`
 
       // 🆕 EventSourcePolyfill 사용
       this.eventSource = new EventSourcePolyfill(url, {
@@ -95,9 +97,11 @@ class SSEManager {
   }
 
   disconnect(): void {
-    console.log('SSE EventSource 연결 해제')
+    console.log('🔴 SSE EventSource 연결 해제')
+    console.trace() // 🆕 호출 스택 추가
 
     if (this.eventSource) {
+      console.log('🔴 EventSource close() 실행')
       this.eventSource.close()
       this.eventSource = null
     }

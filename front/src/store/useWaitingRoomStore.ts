@@ -149,9 +149,9 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
           console.log('다음 아티스트 토큰 수신:', payload.data)
           setNextToken(payload.data)
 
-          // 🆕 페이지 전환 로직 추가
-          console.log('아티스트 영상통화로 페이지 이동 시작')
-          window.location.href = `/artist-video-room/${eventId}?token=${encodeURIComponent(payload.data)}`
+          // // 🆕 페이지 전환 로직 추가
+          // console.log('아티스트 영상통화로 페이지 이동 시작')
+          // window.location.href = `/artist-video-room/${eventId}?token=${encodeURIComponent(payload.data)}`
         } catch (error) {
           console.error('토큰 파싱 오류:', error)
         }

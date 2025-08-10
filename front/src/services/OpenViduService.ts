@@ -10,6 +10,7 @@ import {
 export interface OpenViduConfig {
   token: string
   sessionId?: string
+  serverUrl?: string // 🆕 서버 주소 추가
 }
 
 export class OpenViduService {
@@ -29,6 +30,7 @@ export class OpenViduService {
   ): Promise<{ session: Session; publisher: Publisher }> {
     try {
       console.log('OpenVidu 연결 시작:', config)
+      console.log('받은 토큰:', config.token)
 
       // 세션 생성
       this.session = this.OV.initSession()
@@ -36,20 +38,20 @@ export class OpenViduService {
       // 이벤트 리스너 등록
       this.setupEventListeners()
 
-      // 세션 연결
+      // 🆕 토큰으로 연결 (OpenVidu는 토큰에 포함된 서버 정보를 자동으로 사용)
       await this.session.connect(config.token)
       console.log('OpenVidu 세션 연결 성공')
 
       // 퍼블리셔 생성 (카메라/마이크)
       this.publisher = await this.OV.initPublisherAsync(undefined, {
-        audioSource: undefined, // 기본 마이크
-        videoSource: undefined, // 기본 카메라
+        audioSource: undefined,
+        videoSource: undefined,
         publishAudio: true,
         publishVideo: true,
         resolution: '640x480',
         frameRate: 30,
         insertMode: 'APPEND',
-        mirror: true, // 셀프카메라처럼 좌우 반전
+        mirror: true,
       })
 
       console.log('OpenVidu 퍼블리셔 생성 성공')

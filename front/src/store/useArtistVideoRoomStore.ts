@@ -93,13 +93,20 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
       let sessionIdToUse: string
 
       if (providedToken) {
-        // 🆕 SSE로 받은 토큰이 있으면 그걸 사용
         console.log(
           'SSE로 받은 토큰 사용:',
           providedToken.substring(0, 20) + '...',
         )
-        tokenToUse = providedToken
-        sessionIdToUse = `artist-session-${eventId}` // 또는 적절한 세션 ID
+
+        if (providedToken.startsWith('wss://')) {
+          // 🆕 전체 WebSocket URL을 그대로 토큰으로 사용
+          console.log('전체 WebSocket URL을 토큰으로 사용')
+          tokenToUse = providedToken
+          sessionIdToUse = `artist-session-${eventId}` // 이건 사실상 사용되지 않음
+        } else {
+          tokenToUse = providedToken
+          sessionIdToUse = `artist-session-${eventId}`
+        }
       } else {
         // 기존 로직: API에서 토큰 발급
         console.log('기본 API로 토큰 발급 시작')
@@ -116,7 +123,7 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
         sessionIdToUse = tokenResponse.result.connectionId
       }
 
-      // 2. OpenVidu 연결 (토큰 사용 부분 수정)
+      // 2. OpenVidu 연결
       console.log('OpenVidu 연결 시작, sessionId:', sessionIdToUse)
       const { session, publisher } = await openViduService.connect({
         token: tokenToUse,
