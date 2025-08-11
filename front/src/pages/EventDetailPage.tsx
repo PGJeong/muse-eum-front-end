@@ -28,13 +28,17 @@ const EventDetailPage = () => {
       setLoading(false)
       return
     }
-
     try {
       setLoading(true)
       setError(null)
-
       const response = await eventAPI.getEvent(id)
-      setEvent(response.result.event)
+
+      // 디버깅용 로그
+      console.log('Full API response:', response)
+      console.log('response.result:', response.result)
+
+      // response.result.event 대신 response.result 사용
+      setEvent(response.result)
     } catch (err) {
       console.error('이벤트 상세 정보 로드 실패:', err)
       setError('이벤트 정보를 불러오는데 실패했습니다.')
@@ -70,8 +74,8 @@ const EventDetailPage = () => {
     switch (status) {
       case 'WAITING':
         return '예정'
-      case 'ONAIR':
-        return 'ONAIR'
+      case 'ONGOING':
+        return 'ONGOING'
       case 'ENDED':
         return '완료'
       default:
@@ -83,7 +87,7 @@ const EventDetailPage = () => {
     switch (status) {
       case 'WAITING':
         return 'bg-blue-500'
-      case 'ONAIR':
+      case 'ONGOING':
         return 'bg-red-500'
       case 'ENDED':
         return 'bg-gray-500'
@@ -218,28 +222,30 @@ const EventDetailPage = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-4xl mx-auto">
-        {/* 이벤트 이미지 */}
-        <div className="w-full mb-8">
-          <img
-            src={event.imageUrl}
-            alt={event.name}
-            className="w-full h-96 object-cover rounded-lg"
-            onError={handleImageError}
-          />
-        </div>
-
-        {/* 이벤트 정보 */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold text-gray-800">{event.name}</h1>
-            <span
-              className={`px-4 py-2 text-white rounded-full text-sm font-medium ${getStatusColor(event.status)}`}
-            >
-              {getStatusText(event.status)}
-            </span>
+    <>
+      <div style={{ height: '11vh' }} />
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <div className="max-w-4xl mx-auto">
+          {/* 이벤트 이미지 */}
+          <div className="w-full mb-8">
+            <img
+              src={event.imageUrl || ''}
+              alt={event.name}
+              className="w-full h-96 object-cover rounded-lg"
+              onError={handleImageError}
+            />
           </div>
+
+          {/* 이벤트 정보 */}
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-3xl font-bold text-gray-800">{event.name}</h1>
+              <span
+                className={`px-4 py-2 text-white rounded-full text-sm font-medium ${getStatusColor(event.status)}`}
+              >
+                {getStatusText(event.status)}
+              </span>
+            </div>
 
           <div className="mb-6">
             <div className="flex items-center text-gray-600 mb-2">
@@ -335,43 +341,44 @@ const EventDetailPage = () => {
             )}
           </div>
 
-          {/* 추가 정보 섹션 */}
-          <div className="mt-8 pt-6 border-t border-gray-200">
-            <h3 className="text-lg font-semibold mb-4 text-gray-800">
-              이벤트 정보
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-medium text-gray-800 mb-2">시작 시간</h4>
-                <p className="text-gray-600">{formatDate(event.startAt)}</p>
-              </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-medium text-gray-800 mb-2">종료 시간</h4>
-                <p className="text-gray-600">{formatDate(event.endAt)}</p>
-              </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-medium text-gray-800 mb-2">상태</h4>
-                <p className="text-gray-600">{getStatusText(event.status)}</p>
-              </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-medium text-gray-800 mb-2">이벤트 ID</h4>
-                <p className="text-gray-600">{event.id}</p>
+            {/* 추가 정보 섹션 */}
+            <div className="mt-8 pt-6 border-t border-gray-200">
+              <h3 className="text-lg font-semibold mb-4 text-gray-800">
+                이벤트 정보
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h4 className="font-medium text-gray-800 mb-2">시작 시간</h4>
+                  <p className="text-gray-600">{formatDate(event.startAt)}</p>
+                </div>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h4 className="font-medium text-gray-800 mb-2">종료 시간</h4>
+                  <p className="text-gray-600">{formatDate(event.endAt)}</p>
+                </div>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h4 className="font-medium text-gray-800 mb-2">상태</h4>
+                  <p className="text-gray-600">{getStatusText(event.status)}</p>
+                </div>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h4 className="font-medium text-gray-800 mb-2">이벤트 ID</h4>
+                  <p className="text-gray-600">{event.id}</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* 돌아가기 버튼 */}
-          <div className="mt-8 pt-6 border-t border-gray-200">
-            <button
-              onClick={() => window.history.back()}
-              className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
-            >
-              목록으로 돌아가기
-            </button>
+            {/* 돌아가기 버튼 */}
+            <div className="mt-8 pt-6 border-t border-gray-200">
+              <button
+                onClick={() => window.history.back()}
+                className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
+              >
+                목록으로 돌아가기
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
 

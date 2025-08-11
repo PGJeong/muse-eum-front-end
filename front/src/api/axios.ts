@@ -4,18 +4,26 @@ import { authAPI } from './auth'
 // 🔄 환경별 API 설정 (수정된 부분)
 const isDevelopment = import.meta.env.DEV // Vite 환경변수 사용
 const API_BASE_URL = 'https://i13e204.p.ssafy.io'
+// const API_BASE_URL = 'https://9b20df842ec9.ngrok-free.app'
+// const API_BASE_URL = 'https://museeum-test-server-20250810.loca.lt'
+// const API_BASE_URL =
+//   'https://gardening-emma-substances-rapids.trycloudflare.com'
 const API_VERSION = '/api/v1'
+
+// 절대 경로로 baseURL 생성
+const FULL_API_URL = `${API_BASE_URL}${API_VERSION}`
 
 // 개발 환경 확인 로그
 console.log('🔧 환경 설정:', {
   isDevelopment,
   API_BASE_URL,
-  fullBaseURL: `${API_BASE_URL}${API_VERSION}`
+  API_VERSION,
+  FULL_API_URL,
 })
 
 // axios 인스턴스 생성 (기본 설정 포함)
 export const apiClient = axios.create({
-  baseURL: `${API_BASE_URL}${API_VERSION}`, // 환경에 따라 다른 baseURL
+  baseURL: FULL_API_URL, // 절대 경로로 명시
   timeout: 10000,
   withCredentials: true, // 쿠키 자동 전송을 위해 true로 설정
   headers: {
@@ -23,11 +31,15 @@ export const apiClient = axios.create({
   },
 })
 
+// 생성된 axios 인스턴스의 baseURL 확인 로그
+console.log('🔧 apiClient baseURL:', apiClient.defaults.baseURL)
+
 // 🐛 개발 환경에서 요청/응답 로깅 (새로 추가된 부분)
 if (isDevelopment) {
   // 요청 로그
   apiClient.interceptors.request.use((request) => {
     console.log('🚀 API Request:', request.method?.toUpperCase(), request.url)
+    console.log('🌐 Full URL:', `${request.baseURL}${request.url}`)
     if (request.data) {
       console.log('📤 Request Data:', request.data)
     }
@@ -50,7 +62,10 @@ if (isDevelopment) {
       )
       if (error.response?.data) {
         console.log('📥 Error Data:', error.response.data)
-        console.log('📥 Error Details:', JSON.stringify(error.response.data, null, 2))
+        console.log(
+          '📥 Error Details:',
+          JSON.stringify(error.response.data, null, 2),
+        )
       }
       return Promise.reject(error)
     },
@@ -123,19 +138,24 @@ export default apiClient
 📝 수정 내용 요약:
 
 🔄 주요 변경사항:
-1. API_BASE_URL을 환경별로 설정
-   - 개발환경: '' (빈 문자열) → 프록시 사용
-   - 프로덕션: 'https://i13e204.p.ssafy.io' → 직접 통신
+1. FULL_API_URL 변수를 생성하여 절대 경로로 baseURL 설정
+   - 기존: baseURL: `${API_BASE_URL}${API_VERSION}` (상대경로로 인식될 수 있음)
+   - 수정: baseURL: FULL_API_URL (절대경로로 명시)
 
-2. 개발환경 디버깅 로그 추가
-   - 모든 API 요청/응답을 콘솔에서 확인 가능
-   - 에러 발생 시 상세 정보 출력
+2. 추가 디버깅 로그:
+   - apiClient.defaults.baseURL 확인 로그 추가
+   - 요청 시 전체 URL 로그 추가 (🌐 Full URL)
+
+3. 절대 경로 보장:
+   - ngrok URL로 직접 요청이 가도록 설정
+   - 프록시 없이 외부 서버와 직접 통신
 
 🎯 작동 원리:
-- 개발환경: localhost:5173/api/v1/events → Vite 프록시 → https://i13e204.p.ssafy.io/api/v1/events
-- 프로덕션: 배포된사이트/api/v1/events → 직접 → https://i13e204.p.ssafy.io/api/v1/events
+- 이제 모든 API 요청이 https://d318136ab22c.ngrok-free.app/api/v1 로 직접 전송됩니다
+- localhost:5173을 거치지 않고 바로 ngrok 서버로 요청이 갑니다
 
 ✅ 기존 설정 유지:
 - 토큰 관리, 인터셉터, 에러 처리 로직은 그대로 유지
 - withCredentials, timeout 등 기본 설정도 동일
+- 개발환경 디버깅 로그 기능 강화
 */

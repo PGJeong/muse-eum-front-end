@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Event } from '@/types/event'
-import type { EventFilterTab } from '@/types/common'
+import type { EventFilterTab, SortOption } from '@/types/common'
 import { useEventFilters } from './useEventFilters'
 
 interface UseEventListProps {
@@ -18,8 +18,10 @@ interface UseEventListReturn {
   error: string | null
   activeTab: EventFilterTab
   searchQuery: string
+  sortBy: SortOption
   setActiveTab: (tab: EventFilterTab) => void
   handleSearch: (query: string) => void
+  handleSortChange: (sort: SortOption) => void
   handleRetry: () => void
   getStatusText: (status: string) => string
 }
@@ -43,7 +45,7 @@ export const useEventList = ({
   const navigate = useNavigate()
 
   // 필터링 훅 사용
-  const { filteredEvents, activeTab, searchQuery, setActiveTab, handleSearch } =
+  const { filteredEvents, activeTab, searchQuery, sortBy, setActiveTab, handleSearch, handleSortChange } =
     useEventFilters({ events })
 
   // 에러 메시지 생성
@@ -102,8 +104,8 @@ export const useEventList = ({
     switch (status) {
       case 'WAITING':
         return '예정'
-      case 'ONAIR':
-        return 'ONAIR'
+      case 'ONGOING':
+        return 'ONGOING'
       case 'ENDED':
         return '완료'
       default:
@@ -118,8 +120,10 @@ export const useEventList = ({
     error,
     activeTab,
     searchQuery,
+    sortBy,
     setActiveTab,
     handleSearch,
+    handleSortChange,
     handleRetry,
     getStatusText,
   }

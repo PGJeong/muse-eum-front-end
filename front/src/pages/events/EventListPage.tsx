@@ -25,7 +25,12 @@ const EventListPage: React.FC = () => {
     },
   }
 
-  return <EventList apiCall={() => eventAPI.getEvents()} config={config} />
+  return (
+    <>
+      <div style={{ height: '11vh' }} />
+      <EventList apiCall={() => eventAPI.getEvents()} config={config} />
+    </>
+  )
 }
 
 export default EventListPage

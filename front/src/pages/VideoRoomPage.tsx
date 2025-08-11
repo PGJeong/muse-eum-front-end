@@ -1,29 +1,196 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
+import { useParams } from 'react-router-dom'
 import Header from '../components/common/Header'
 import VideoSection from '../components/video/VideoSection'
 import Sidebar from '../components/sidebar/Sidebar'
 import ControlBar from '../components/common/ControlBar'
 import PhotoModeModal from '../components/modals/PhotoModeModal'
+import ReportModal from '../components/modals/ReportModal'
 import { useVideoRoomStore } from '../store/useVideoRoomStore'
 
 const VideoRoomPage: React.FC = () => {
+  const { eventId } = useParams<{ eventId: string }>()
+  const hasConnected = useRef(false) // 🆕 연결 여부 추적
+
+  // 🆕 URL 파라미터에서 토큰 가져오기
+  const searchParams = new URLSearchParams(window.location.search)
+  const fanToken = searchParams.get('token')
+
   const {
     micOn,
     camOn,
     translationOn,
     sidebarOpen,
     photoModeOpen,
+    reportModalOpen,
     stream,
     currentPhotoIndex,
-    setMicOn,
-    // setCamOn,
+    isConnecting,
+    connectionError,
     setTranslationOn,
     setSidebarOpen,
     setPhotoModeOpen,
+    setReportModalOpen,
     setCurrentPhotoIndex,
     resetPhotoMode,
     toggleCamera,
+    toggleMicrophone,
+    connectToVideoRoom,
+    // disconnectFromVideoRoom,
   } = useVideoRoomStore()
+
+  // 🆕 연결 로직 (한 번만 실행)
+  useEffect(() => {
+    if (eventId && !isConnecting && !stream && !hasConnected.current) {
+      console.log('팬 페이지 로드 시 영상통화 자동 연결 시작')
+      hasConnected.current = true
+
+      // 🆕 토큰이 있으면 그걸 사용, 없으면 기존 방식
+      if (fanToken) {
+        console.log('SSE 토큰으로 연결:', fanToken.substring(0, 20) + '...')
+        connectToVideoRoom(eventId, fanToken)
+      } else {
+        console.log('기본 API 토큰으로 연결')
+        connectToVideoRoom(eventId)
+      }
+    }
+  }, [eventId, fanToken, isConnecting, stream, connectToVideoRoom])
+
+  // 🆕 컴포넌트 언마운트 시에만 연결 해제 (주석 처리 - 필요시 활성화)
+  // useEffect(() => {
+  //   return () => {
+  //     console.log('🔴 팬 페이지 실제 언마운트 - 연결 해제 실행')
+  //     disconnectFromVideoRoom()
+  //   }
+  // }, [])
+
+  // 마이크 토글 핸들러
+  const handleMicToggle = (value: boolean) => {
+    if (micOn !== value) {
+      toggleMicrophone()
+    }
+  }
+
+  // 신고 버튼 클릭 핸들러 (팬 전용 기능)
+  const handleReport = () => {
+    setReportModalOpen(true)
+  }
+
+  // 신고 모달 닫기 핸들러
+  const handleReportModalClose = () => {
+    setReportModalOpen(false)
+  }
+
+  // 신고 제출 핸들러
+  const handleReportSubmit = async (reason: string, details: string) => {
+    try {
+      console.log('신고 제출:', { reason, details })
+      // TODO: 실제 신고 API 호출 로직 구현
+      alert('신고가 접수되었습니다.')
+      setReportModalOpen(false)
+    } catch (error) {
+      console.error('신고 접수 오류:', error)
+      alert('신고 접수 중 오류가 발생했습니다.')
+    }
+  }
+
+  // eventId가 없는 경우 에러 처리
+  if (!eventId) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <h2>이벤트 ID를 찾을 수 없습니다</h2>
+          <p>올바른 이벤트 URL로 접근해주세요.</p>
+        </div>
+      </div>
+    )
+  }
+
+  // 연결 중 상태 표시
+  if (isConnecting) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <h2>영상통화에 연결 중...</h2>
+          <p>잠시만 기다려주세요.</p>
+          {fanToken && (
+            <p style={{ fontSize: '12px', color: '#666', marginTop: '10px' }}>
+              SSE 토큰으로 연결 중...
+            </p>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  // 연결 실패 상태 표시
+  if (connectionError) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <h2>연결 실패</h2>
+          <p>{connectionError}</p>
+          <button
+            onClick={() => {
+              hasConnected.current = false
+              if (fanToken) {
+                connectToVideoRoom(eventId, fanToken)
+              } else {
+                connectToVideoRoom(eventId)
+              }
+            }}
+            style={{
+              padding: '10px 20px',
+              marginTop: '10px',
+              backgroundColor: '#007bff',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            다시 시도
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div
@@ -42,17 +209,49 @@ const VideoRoomPage: React.FC = () => {
     >
       <Header
         rightTopElement={
-          <div
-            style={{
-              border: '1px solid #666',
-              padding: '4px 10px',
-              backgroundColor: '#e9e9e9',
-              fontSize: '12px',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Next 선우
-          </div>
+          <>
+            <div
+              style={{
+                border: '1px solid #666',
+                padding: '4px 10px',
+                backgroundColor: '#e9e9e9',
+                marginBottom: '3px',
+                fontSize: '12px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              팬 영상통화
+            </div>
+            <div
+              style={{
+                border: '1px solid #666',
+                padding: '4px 10px',
+                backgroundColor: connectionError ? '#ffebee' : '#e8f5e8',
+                marginBottom: '3px',
+                fontSize: '12px',
+                whiteSpace: 'nowrap',
+                color: connectionError ? '#c62828' : '#2e7d32',
+              }}
+            >
+              {connectionError ? '연결 오류' : 'OpenVidu 연결됨'}
+            </div>
+            {/* 토큰 정보 표시 (개발 환경에서만) */}
+            {process.env.NODE_ENV === 'development' && fanToken && (
+              <div
+                style={{
+                  border: '1px solid #666',
+                  padding: '4px 10px',
+                  backgroundColor: '#e1f5fe',
+                  marginBottom: '3px',
+                  fontSize: '12px',
+                  whiteSpace: 'nowrap',
+                  color: '#0277bd',
+                }}
+              >
+                SSE 토큰 사용
+              </div>
+            )}
+          </>
         }
       />
 
@@ -66,7 +265,6 @@ const VideoRoomPage: React.FC = () => {
           padding: '10px',
         }}
       >
-        {/* VideoSection에 Props 전달 */}
         <VideoSection
           camOn={camOn}
           stream={stream}
@@ -74,36 +272,37 @@ const VideoRoomPage: React.FC = () => {
         />
         {sidebarOpen && <Sidebar />}
       </div>
+
       <ControlBar
         micOn={micOn}
         camOn={camOn}
         translationOn={translationOn}
         sidebarOpen={sidebarOpen}
-        setMicOn={setMicOn}
-        // setCamOn={setCamOn}
+        setMicOn={handleMicToggle}
         setTranslationOn={setTranslationOn}
         setSidebarOpen={setSidebarOpen}
         setPhotoModeOpen={setPhotoModeOpen}
         toggleCamera={toggleCamera}
+        onReport={handleReport} // 🆕 팬 전용 신고 기능
       />
 
-      {/* VideoRoomPage에서 PhotoModeModal 렌더링 부분에 로그 추가 */}
+      {/* PhotoModeModal */}
       {photoModeOpen && (
-        <>
-          {console.log('PhotoModeModal Props:', {
-            camOn,
-            stream: !!stream,
-            currentPhotoIndex,
-          })}
-          <PhotoModeModal
-            camOn={camOn}
-            stream={stream}
-            currentPhotoIndex={currentPhotoIndex}
-            setCurrentPhotoIndex={setCurrentPhotoIndex}
-            resetPhotoMode={resetPhotoMode}
-          />
-        </>
+        <PhotoModeModal
+          camOn={camOn}
+          stream={stream}
+          currentPhotoIndex={currentPhotoIndex}
+          setCurrentPhotoIndex={setCurrentPhotoIndex}
+          resetPhotoMode={resetPhotoMode}
+        />
       )}
+
+      {/* 신고 모달 (팬 전용) */}
+      <ReportModal
+        isOpen={reportModalOpen}
+        onClose={handleReportModalClose}
+        onSubmit={handleReportSubmit}
+      />
     </div>
   )
 }
