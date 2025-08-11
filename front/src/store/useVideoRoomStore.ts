@@ -93,7 +93,17 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
   setCamOn: (value) => set({ camOn: value }),
   setTranslationOn: (value) => set({ translationOn: value }),
   setSidebarOpen: (value) => set({ sidebarOpen: value }),
-  setPhotoModeOpen: (value) => set({ photoModeOpen: value }),
+  setPhotoModeOpen: async (value) => {
+    set({ photoModeOpen: value })
+    
+    // OpenVidu signal로 아티스트에게 포토모드 상태 전송
+    try {
+      await openViduService.sendSignal('photo-mode', value ? 'open' : 'close')
+      console.log('포토모드 signal 전송:', value ? 'open' : 'close')
+    } catch (error) {
+      console.error('포토모드 signal 전송 실패:', error)
+    }
+  },
   setReportModalOpen: (value) => set({ reportModalOpen: value }),
   setCurrentPhotoIndex: (value) => set({ currentPhotoIndex: value }),
   setStream: (stream) => set({ stream }),

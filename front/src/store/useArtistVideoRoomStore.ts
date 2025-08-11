@@ -133,6 +133,20 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
       // 3. 상태 업데이트
       setSession(session)
       setPublisher(publisher)
+      
+      // 3-1. Signal 이벤트 리스너 등록 (포토모드 동기화)
+      session.on('signal:photo-mode', (event: any) => {
+        console.log('포토모드 signal 수신:', event.data)
+        const { setPhotoModeOpen } = get()
+        
+        if (event.data === 'open') {
+          setPhotoModeOpen(true)
+          console.log('팬이 포토모드를 열었습니다')
+        } else if (event.data === 'close') {
+          setPhotoModeOpen(false)
+          console.log('팬이 포토모드를 닫았습니다')
+        }
+      })
 
       // 4. 스트림 상태 동기화 (기존 컴포넌트 호환성을 위해)
       if (publisher && publisher.stream && publisher.stream.getMediaStream()) {
