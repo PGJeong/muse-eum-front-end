@@ -26,8 +26,10 @@ const EventList: React.FC<EventListProps> = ({ apiCall, config }) => {
     error,
     activeTab,
     searchQuery,
+    sortBy,
     setActiveTab,
     handleSearch,
+    handleSortChange,
     handleRetry,
     getStatusText,
   } = useEventList({ apiCall })
@@ -37,10 +39,10 @@ const EventList: React.FC<EventListProps> = ({ apiCall, config }) => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="max-w-6xl mx-auto px-4 py-8">
       {/* 헤더 섹션 */}
       <EventListHeader
-        title={config.title}
+        title={config.title || ''}
         showCreateButton={config.showCreateButton}
         createButtonText={config.createButtonText}
         createButtonPath={config.createButtonPath}
@@ -57,6 +59,8 @@ const EventList: React.FC<EventListProps> = ({ apiCall, config }) => {
             activeTab={activeTab}
             onTabChange={setActiveTab}
             onSearch={handleSearch}
+            sortBy={sortBy}
+            onSortChange={handleSortChange}
             disabled={loading}
           />
 
@@ -68,14 +72,16 @@ const EventList: React.FC<EventListProps> = ({ apiCall, config }) => {
           />
 
           {/* 빈 상태 처리 */}
-          <EmptyStateHandler
-            events={events}
-            filteredEvents={filteredEvents}
-            loading={loading}
-            searchQuery={searchQuery}
-            onClearSearch={handleClearSearch}
-            emptyStateConfig={config.emptyStateConfig}
-          />
+          {config.emptyStateConfig && (
+            <EmptyStateHandler
+              events={events}
+              filteredEvents={filteredEvents}
+              loading={loading}
+              searchQuery={searchQuery}
+              onClearSearch={handleClearSearch}
+              emptyStateConfig={config.emptyStateConfig}
+            />
+          )}
         </>
       )}
     </div>

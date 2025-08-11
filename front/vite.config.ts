@@ -41,13 +41,14 @@ export default defineConfig({
   // },
   // 여기까지 feature-archive 브랜치
 
-  // ⭐ 새로 추가된 부분: CORS 문제 해결을 위한 개발 서버 프록시 설정
+  // // ⭐ 새로 추가된 부분: CORS 문제 해결을 위한 개발 서버 프록시 설정
   server: {
     proxy: {
       // 📌 프록시 규칙: '/api'로 시작하는 모든 요청을 프록시 처리
       '/api': {
         // 🎯 타겟 서버: 실제 백엔드 API 서버 주소
         target: 'https://i13e204.p.ssafy.io',
+        // target: 'https://d318136ab22c.ngrok-free.app',
 
         // 🔄 changeOrigin: Origin 헤더를 타겟 서버로 변경 (CORS 우회)
         // false: localhost:5173 → true: i13e204.p.ssafy.io
@@ -126,4 +127,3 @@ export default defineConfig({
 //     },
 //   },
 // })
-

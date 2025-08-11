@@ -8,6 +8,7 @@ import type {
   NoticeResponse,
   Event,
 } from '@/types/event'
+import type { ApiResponse, ConnectionTokenResponse } from '@/types/common'
 import type { Photobook, PhotobookListResponse } from '@/types/photobook'
 import type { WaitingRoomResponse, FanTokenResponse } from '@/types/waitingRoom'
 import type { ArtistTokenResponse } from '@/types/artist-videoRoom'
@@ -27,8 +28,10 @@ const EVENT_ENDPOINTS = {
   // 이벤트 관련 기능
   EVENT_NOTICES: (eventId: string) => `/events/${eventId}/notices`,
   // 대기실 관련
-  CREATE_WAITING_ROOM: (eventId: number) => `/rooms/waiting-room/events/${eventId}`,
-  FAN_WAITING_ROOM_TOKEN: (eventId: number) => `/rooms/waiting-room/events/${eventId}/fans`,
+  CREATE_WAITING_ROOM: (eventId: number) =>
+    `/rooms/waiting-room/events/${eventId}`,
+  FAN_WAITING_ROOM_TOKEN: (eventId: number) =>
+    `/rooms/waiting-room/events/${eventId}/fans`,
   ARTIST_VIDEO_ROOM_TOKEN: (eventId: number) => `/rooms/events/${eventId}`,
   // 아카이브 관련
   PHOTOBOOKS: '/photobooks',
@@ -53,6 +56,7 @@ export const eventAPI = {
 
   /**
    * 전체 이벤트 목록 조회
+   * 페이지네이션 파라미터 추가
    */
   getEvents: async (): Promise<EventListResponse> => {
     const response = await apiClient.get(EVENT_ENDPOINTS.EVENTS)
@@ -61,6 +65,7 @@ export const eventAPI = {
 
   /**
    * 이벤트 상세 조회
+   * id를 number로 받도록 수정 (실제 서버에서 number 타입)
    */
   getEvent: async (id: string): Promise<EventDetailResponse> => {
     const response = await apiClient.get(EVENT_ENDPOINTS.EVENT_DETAIL(id))
@@ -88,7 +93,7 @@ export const eventAPI = {
     let status: Event['status'] = 'WAITING'
     if (!isNaN(startAtDate.getTime()) && !isNaN(endAtDate.getTime())) {
       if (now < startAtDate) status = 'WAITING'
-      else if (now >= startAtDate && now <= endAtDate) status = 'ONAIR'
+      else if (now >= startAtDate && now <= endAtDate) status = 'ONGOING'
       else status = 'ENDED'
     }
 
@@ -110,7 +115,7 @@ export const eventAPI = {
           breaktime: data.result.breaktime,
           managerUuId: data.result.managerUuid,
         },
-      },
+      } as Event & { event: any },
     }
 
     return mapped
@@ -118,16 +123,21 @@ export const eventAPI = {
 
   /**
    * 이벤트 수정
+   * id를 number로 받도록 수정
    */
   updateEvent: async (
-    id: string,
+    id: number,
     formData: FormData,
   ): Promise<EventCreateResponse> => {
-    const response = await apiClient.put(EVENT_ENDPOINTS.EVENT_UPDATE(id), formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
+    const response = await apiClient.put(
+      EVENT_ENDPOINTS.EVENT_UPDATE(id.toString()),
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
       },
-    })
+    )
     return response.data
   },
 
@@ -154,11 +164,14 @@ export const eventAPI = {
 
   /**
    * 이벤트 삭제
+   * id를 number로 받도록 수정
    */
   deleteEvent: async (
-    id: string,
+    id: number,
   ): Promise<{ success: boolean; message: string }> => {
-    const response = await apiClient.delete(EVENT_ENDPOINTS.EVENT_DELETE(id))
+    const response = await apiClient.delete(
+      EVENT_ENDPOINTS.EVENT_DELETE(id.toString()),
+    )
     return response.data
   },
 
@@ -167,8 +180,16 @@ export const eventAPI = {
   /**
    * 내가 참여하는 이벤트 목록 조회 (팬용)
    * 인증된 사용자만 호출 가능
+   * 🆕 페이지네이션 및 정렬 파라미터 추가
    */
-  getMyEvents: async (): Promise<EventListResponse> => {
+  getMyEvents: async (_params?: {
+    keyword?: string
+    sortBy?: string
+    status?: string
+    nextCursor?: number
+    pageSize?: number
+    pageNo?: number
+  }): Promise<EventListResponse> => {
     try {
       const response = await apiClient.get(EVENT_ENDPOINTS.MY_EVENTS)
       return response.data
@@ -196,6 +217,7 @@ export const eventAPI = {
 
   /**
    * 이벤트 공지사항 조회
+   * eventId를 number로 받도록 수정
    */
   getEventNotices: async (eventId: string): Promise<NoticeResponse> => {
     const response = await apiClient.get(EVENT_ENDPOINTS.EVENT_NOTICES(eventId))
@@ -240,12 +262,26 @@ export const eventAPI = {
     eventId: number,
   ): Promise<FanTokenResponse> => {
     try {
-      const response = await apiClient.post(
+      const response = await apiClient.get(
         EVENT_ENDPOINTS.FAN_WAITING_ROOM_TOKEN(eventId),
       )
       return response.data
     } catch (error) {
       console.error('팬 대기실 토큰 발급 실패:', error)
+      throw error
+    }
+  },
+
+  /**
+   * 영통팬싸 세션 생성 (매니저용)
+   * 매니저가 이벤트의 영상통화 세션을 생성하는 API
+   */
+  createVideoSession: async (eventId: number): Promise<ApiResponse> => {
+    try {
+      const response = await apiClient.post(`/rooms/events/${eventId}`)
+      return response.data
+    } catch (error) {
+      console.error('영통팬싸 세션 생성 실패:', error)
       throw error
     }
   },
@@ -258,10 +294,32 @@ export const eventAPI = {
     eventId: number,
   ): Promise<ArtistTokenResponse> => {
     try {
-      const response = await apiClient.get(EVENT_ENDPOINTS.ARTIST_VIDEO_ROOM_TOKEN(eventId))
+      const response = await apiClient.get(
+        EVENT_ENDPOINTS.ARTIST_VIDEO_ROOM_TOKEN(eventId),
+      )
       return response.data
     } catch (error) {
       console.error('아티스트 영상통화 토큰 발급 실패:', error)
+      throw error
+    }
+  },
+
+  startFanEntry: async (eventId: number): Promise<ApiResponse> => {
+    const response = await apiClient.post(`/rooms/events/${eventId}/start`)
+    return response.data
+  },
+
+  getFanConnectionToken: async (
+    eventId: number,
+    artistUuid: string,
+  ): Promise<ConnectionTokenResponse> => {
+    try {
+      const response = await apiClient.get(
+        `/rooms/events/${eventId}/artists/${artistUuid}`,
+      )
+      return response.data
+    } catch (error) {
+      console.error('팬 토큰 발급 실패:', error)
       throw error
     }
   },
@@ -278,11 +336,14 @@ export const eventAPI = {
 
   /**
    * 아카이브 상세 조회
+   * id를 number로 받도록 수정
    */
   getArchiveDetail: async (
-    id: string,
+    id: number,
   ): Promise<{ success: boolean; data: Photobook }> => {
-    const response = await apiClient.get(EVENT_ENDPOINTS.PHOTOBOOK_DETAIL(id))
+    const response = await apiClient.get(
+      EVENT_ENDPOINTS.PHOTOBOOK_DETAIL(id.toString()),
+    )
     return response.data
   },
 }

@@ -6,7 +6,7 @@ import { useArtistVideoRoomStore } from '../../../store/useArtistVideoRoomStore'
 interface FanCamProps {
   camOn?: boolean
   stream?: MediaStream | null
-  pageType?: 'waiting-room' | 'artist-video-room'
+  pageType?: 'waiting-room' | 'artist-video-room' | 'fan-video-room'
 }
 
 const FanCam: React.FC<FanCamProps> = ({

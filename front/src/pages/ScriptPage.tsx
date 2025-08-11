@@ -22,7 +22,9 @@ const ScriptPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null)
   const [scripts, setScripts] = useState<ScriptContent>({})
   const [isEditing, setIsEditing] = useState(false)
-  const [chatMessages, setChatMessages] = useState<{ [memberId: string]: Array<{ type: 'user' | 'ai', content: string }> }>({})
+  const [chatMessages, setChatMessages] = useState<{
+    [memberId: string]: Array<{ type: 'user' | 'ai'; content: string }>
+  }>({})
   const [chatInput, setChatInput] = useState<{ [memberId: string]: string }>({})
 
   // 실제 API 호출로 스크립트 정보 가져오기
@@ -34,8 +36,8 @@ const ScriptPage: React.FC = () => {
         setLoading(true)
         setError(null)
         // TODO: 실제 스크립트 API로 변경 필요
-        const response = await eventAPI.getArchiveDetail(id) // 임시로 아카이브 API 사용
-        
+        const response = await eventAPI.getArchiveDetail(Number(id)) // 임시로 아카이브 API 사용
+
         if (response.success) {
           // API 응답을 ScriptData 형태로 변환
           const archiveData = response.data
@@ -43,24 +45,34 @@ const ScriptPage: React.FC = () => {
             id: archiveData.id,
             eventTitle: archiveData.title,
             eventDate: archiveData.releaseDate || '2024-01-01',
-            members: archiveData.members ? (archiveData.members as unknown as string[]).map((memberId: string) => ({
-              id: memberId,
-              name: memberId,
-              photos: []
-            })) : []
+            members: archiveData.members
+              ? (archiveData.members as unknown as string[]).map(
+                  (memberId: string) => ({
+                    id: memberId,
+                    name: memberId,
+                    photos: [],
+                  }),
+                )
+              : [],
           }
 
           setScriptData(scriptData)
 
           // 초기 스크립트 데이터 설정
           const initialScripts: ScriptContent = {}
-          const initialChatMessages: { [memberId: string]: Array<{ type: 'user' | 'ai', content: string }> } = {}
+          const initialChatMessages: {
+            [memberId: string]: Array<{ type: 'user' | 'ai'; content: string }>
+          } = {}
           const initialChatInput: { [memberId: string]: string } = {}
-          
-          scriptData.members.forEach(member => {
-            initialScripts[member.id] = `안녕하세요! ${member.name}입니다.\n\n오늘은 특별한 순간을 함께 나누게 되어서 정말 기쁩니다.\n\n여러분과 함께하는 이 시간이 정말 소중하고 의미있는 시간이 될 것 같아요.\n\n앞으로도 더 좋은 모습으로 찾아뵙겠습니다. 감사합니다!`
+
+          scriptData.members.forEach((member) => {
+            initialScripts[member.id] =
+              `안녕하세요! ${member.name}입니다.\n\n오늘은 특별한 순간을 함께 나누게 되어서 정말 기쁩니다.\n\n여러분과 함께하는 이 시간이 정말 소중하고 의미있는 시간이 될 것 같아요.\n\n앞으로도 더 좋은 모습으로 찾아뵙겠습니다. 감사합니다!`
             initialChatMessages[member.id] = [
-              { type: 'ai', content: `안녕하세요! ${member.name}님의 대본 작성을 도와드릴게요. 어떤 내용을 추가하거나 수정하고 싶으신가요?` }
+              {
+                type: 'ai',
+                content: `안녕하세요! ${member.name}님의 대본 작성을 도와드릴게요. 어떤 내용을 추가하거나 수정하고 싶으신가요?`,
+              },
             ]
             initialChatInput[member.id] = ''
           })
@@ -87,9 +99,9 @@ const ScriptPage: React.FC = () => {
   }, [id])
 
   const handleScriptChange = (memberId: string, newScript: string) => {
-    setScripts(prev => ({
+    setScripts((prev) => ({
       ...prev,
-      [memberId]: newScript
+      [memberId]: newScript,
     }))
   }
 
@@ -104,9 +116,9 @@ const ScriptPage: React.FC = () => {
   }
 
   const handleChatInputChange = (memberId: string, value: string) => {
-    setChatInput(prev => ({
+    setChatInput((prev) => ({
       ...prev,
-      [memberId]: value
+      [memberId]: value,
     }))
   }
 
@@ -115,22 +127,28 @@ const ScriptPage: React.FC = () => {
     if (!message.trim()) return
 
     // 사용자 메시지 추가
-    setChatMessages(prev => ({
+    setChatMessages((prev) => ({
       ...prev,
-      [memberId]: [...(prev[memberId] || []), { type: 'user', content: message }]
+      [memberId]: [
+        ...(prev[memberId] || []),
+        { type: 'user', content: message },
+      ],
     }))
 
     // 입력창 초기화
-    setChatInput(prev => ({
+    setChatInput((prev) => ({
       ...prev,
-      [memberId]: ''
+      [memberId]: '',
     }))
 
     // TODO: 실제 AI 응답 로직 구현
     setTimeout(() => {
-      setChatMessages(prev => ({
+      setChatMessages((prev) => ({
         ...prev,
-        [memberId]: [...(prev[memberId] || []), { type: 'ai', content: 'AI 응답이 여기에 표시됩니다.' }]
+        [memberId]: [
+          ...(prev[memberId] || []),
+          { type: 'ai', content: 'AI 응답이 여기에 표시됩니다.' },
+        ],
       }))
     }, 1000)
   }
@@ -159,11 +177,23 @@ const ScriptPage: React.FC = () => {
       <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 mb-4">
-            <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            <svg
+              className="mx-auto h-12 w-12"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+              />
             </svg>
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">오류가 발생했습니다</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            오류가 발생했습니다
+          </h3>
           <p className="text-gray-500 mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
@@ -193,22 +223,33 @@ const ScriptPage: React.FC = () => {
         <nav className="mb-6">
           <ol className="flex items-center space-x-2 text-sm text-gray-600">
             <li>
-              <Link to="/archive" className="hover:text-purple-600 transition-colors">
+              <Link
+                to="/archive"
+                className="hover:text-purple-600 transition-colors"
+              >
                 아카이브
               </Link>
             </li>
             <li>
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                <path
+                  fillRule="evenodd"
+                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                  clipRule="evenodd"
+                />
               </svg>
             </li>
-            <li className="text-gray-900 font-medium">{scriptData.eventTitle}</li>
+            <li className="text-gray-900 font-medium">
+              {scriptData.eventTitle}
+            </li>
           </ol>
         </nav>
 
         {/* 스크립트 타이틀 */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">{scriptData.eventTitle}</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">
+            {scriptData.eventTitle}
+          </h1>
           <p className="text-gray-600 mb-2">멤버별 대본 작성</p>
           <p className="text-sm text-gray-500">{scriptData.eventDate}</p>
         </div>
@@ -218,7 +259,9 @@ const ScriptPage: React.FC = () => {
           {/* 좌측 멤버 인덱스 */}
           <div className="w-48 flex-shrink-0">
             <div className="bg-white rounded-lg shadow-lg p-6 sticky top-8">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">멤버별 대본</h2>
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                멤버별 대본
+              </h2>
               <div className="flex flex-col gap-2">
                 {scriptData.members?.map((member) => (
                   <button
@@ -251,7 +294,9 @@ const ScriptPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900">{member.name}</h3>
+                    <h3 className="text-2xl font-bold text-gray-900">
+                      {member.name}
+                    </h3>
                     <p className="text-gray-600">대본 작성</p>
                   </div>
                 </div>
@@ -262,7 +307,9 @@ const ScriptPage: React.FC = () => {
                   <div className="flex-1">
                     <div className="bg-white rounded-lg border border-gray-200 p-6">
                       <div className="flex items-center justify-between mb-4">
-                        <h4 className="text-lg font-semibold text-gray-900">대본 작성</h4>
+                        <h4 className="text-lg font-semibold text-gray-900">
+                          대본 작성
+                        </h4>
                         {isEditing ? (
                           <div className="flex gap-2">
                             <button
@@ -287,10 +334,12 @@ const ScriptPage: React.FC = () => {
                           </button>
                         )}
                       </div>
-                      
+
                       <textarea
                         value={scripts[member.id] || ''}
-                        onChange={(e) => handleScriptChange(member.id, e.target.value)}
+                        onChange={(e) =>
+                          handleScriptChange(member.id, e.target.value)
+                        }
                         disabled={!isEditing}
                         className="w-full h-96 p-4 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-purple-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500"
                         placeholder="대본을 입력하세요..."
@@ -303,18 +352,35 @@ const ScriptPage: React.FC = () => {
                     <div className="bg-white rounded-lg border border-gray-200 p-6 h-[500px] flex flex-col">
                       <div className="flex items-center mb-4">
                         <div className="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
-                          <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                          <svg
+                            className="w-5 h-5 text-white"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                            />
                           </svg>
                         </div>
-                        <span className="font-medium text-gray-900">AI 어시스턴트</span>
+                        <span className="font-medium text-gray-900">
+                          AI 어시스턴트
+                        </span>
                       </div>
-                      
+
                       {/* 대화창 */}
                       <div className="flex-1 space-y-3 overflow-y-auto mb-4">
                         {chatMessages[member.id]?.map((msg, index) => (
-                          <div key={index} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
-                            <div className={`max-w-xs p-3 rounded-lg ${msg.type === 'user' ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-800'}`}>
+                          <div
+                            key={index}
+                            className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
+                          >
+                            <div
+                              className={`max-w-xs p-3 rounded-lg ${msg.type === 'user' ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                            >
                               {msg.content}
                             </div>
                           </div>
@@ -326,7 +392,9 @@ const ScriptPage: React.FC = () => {
                         <input
                           type="text"
                           value={chatInput[member.id] || ''}
-                          onChange={(e) => handleChatInputChange(member.id, e.target.value)}
+                          onChange={(e) =>
+                            handleChatInputChange(member.id, e.target.value)
+                          }
                           onKeyPress={(e) => {
                             if (e.key === 'Enter') {
                               handleSendMessage(member.id)
@@ -339,8 +407,18 @@ const ScriptPage: React.FC = () => {
                           onClick={() => handleSendMessage(member.id)}
                           className="p-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
                         >
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                          <svg
+                            className="w-5 h-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M13 10V3L4 14h7v7l9-11h-7z"
+                            />
                           </svg>
                         </button>
                       </div>
@@ -356,4 +434,4 @@ const ScriptPage: React.FC = () => {
   )
 }
 
-export default ScriptPage 
+export default ScriptPage
