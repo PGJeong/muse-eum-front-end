@@ -12,7 +12,7 @@ const ArchivePage: React.FC = () => {
     eventName: ''
   })
   const [error, setError] = useState<string | null>(null)
-  const [sortOrder, setSortOrder] = useState<'default' | 'latest' | 'oldest'>('default')
+  const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest')
   const [isSorting, setIsSorting] = useState(false)
   const [isProcessingClick, setIsProcessingClick] = useState(false)
   
@@ -21,7 +21,7 @@ const ArchivePage: React.FC = () => {
   const navigate = useNavigate()
 
   // 포토북 페이지네이션 목록 가져오기 (모든 정렬에 사용)
-  const fetchPhotobooks = async (sort: 'default' | 'latest' | 'oldest') => {
+  const fetchPhotobooks = async (sort: 'latest' | 'oldest') => {
     try {
       setIsSorting(true)
       setError(null)
@@ -42,7 +42,7 @@ const ArchivePage: React.FC = () => {
       }
       
       // 모든 정렬에 대해 getPaginatedPhotobooks API 사용
-      const response = await archiveAPI.getPaginatedPhotobooks(undefined, sort === 'default' ? 'latest' : sort)
+      const response = await archiveAPI.getPaginatedPhotobooks(undefined, sort)
       
       console.log('아카이브 API 응답:')
       console.log('- 응답 데이터:', response)
@@ -77,11 +77,11 @@ const ArchivePage: React.FC = () => {
 
   // 초기 로딩
   useEffect(() => {
-    fetchPhotobooks('default')
+    fetchPhotobooks('latest')
   }, [isAuthenticated, checkTokenStorage])
 
   // 정렬 핸들러
-  const handleSortChange = async (newSort: 'default' | 'latest' | 'oldest') => {
+  const handleSortChange = async (newSort: 'latest' | 'oldest') => {
     setSortOrder(newSort)
     await fetchPhotobooks(newSort)
   }
@@ -242,17 +242,6 @@ const ArchivePage: React.FC = () => {
           <div className="mt-4 pt-4 border-t border-gray-200">
             <h3 className="text-sm font-medium text-gray-700 mb-3">정렬</h3>
             <div className="flex gap-2">
-              <button
-                onClick={() => handleSortChange('default')}
-                disabled={isSorting}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  sortOrder === 'default'
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                } ${isSorting ? 'opacity-50 cursor-not-allowed' : ''}`}
-              >
-                기본순
-              </button>
               <button
                 onClick={() => handleSortChange('latest')}
                 disabled={isSorting}
