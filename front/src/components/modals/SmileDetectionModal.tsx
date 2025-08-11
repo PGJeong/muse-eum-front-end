@@ -573,11 +573,10 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
             {/* 오른쪽: 미리보기 영역 */}
             <div className="w-80 flex-shrink-0">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">미리보기</h3>
               
-                             <div className="bg-white border-2 border-gray-200 p-4">
-                 <div className="bg-gray-100 overflow-hidden">
-                  <div className="grid grid-cols-1 gap-1" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
+                                             <div className="bg-white border-2 border-gray-200 p-4" style={{ paddingBottom: 'calc(100% * 0.250)' }}>
+                  <div className="bg-gray-100 overflow-hidden">
+                   <div className="grid grid-cols-1 gap-1" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
                     {Array.from({ length: 4 }).map((_, index) => {
                       const photo = currentMemberSelected[index]
                       return (
@@ -609,13 +608,6 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                       )
                     })}
                   </div>
-                </div>
-                
-                {/* 폴라로이드 프레임 효과 */}
-                <div className="mt-4 text-center">
-                  <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
-                    폴라로이드 프레임 미리보기
-                  </span>
                 </div>
               </div>
             </div>
