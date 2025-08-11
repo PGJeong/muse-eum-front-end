@@ -79,7 +79,11 @@ export interface SmileStatusResponse {
   isSuccess: boolean
   message: string
   code: number
-  result: boolean
+  result: {
+    finalImageUrl: string
+    artistUuid: string
+    artistName: string
+  }[]
 }
 
 export interface SmileCandidatesResponse {
@@ -118,6 +122,47 @@ export interface SmileFinalResponse {
     artistUuid: string
     artistName: string
   }[]
+}
+
+// 웃음탐지 선택 저장 요청 타입
+export interface SmileSelectionRequest {
+  selectedImages: string[] // 선택된 이미지 URL 배열
+  artistUuid: string
+}
+
+export interface SmileSelectionResponse {
+  httpStatus: {
+    error: boolean
+    is4xxClientError: boolean
+    is5xxServerError: boolean
+    is1xxInformational: boolean
+    is2xxSuccessful: boolean
+    is3xxRedirection: boolean
+  }
+  isSuccess: boolean
+  message: string
+  code: number
+  result: {
+    finalImageUrl: string
+    artistUuid: string
+    artistName: string
+  }[]
+}
+
+// 웃음탐지 상태 변경 응답 타입
+export interface SmileStatusUpdateResponse {
+  httpStatus: {
+    error: boolean
+    is4xxClientError: boolean
+    is5xxServerError: boolean
+    is1xxInformational: boolean
+    is2xxSuccessful: boolean
+    is3xxRedirection: boolean
+  }
+  isSuccess: boolean
+  message: string
+  code: number
+  result: {}
 }
 
 export interface PhotobookSearchParams {

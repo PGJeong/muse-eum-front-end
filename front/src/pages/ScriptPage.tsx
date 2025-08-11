@@ -36,44 +36,40 @@ const ScriptPage: React.FC = () => {
         // TODO: 실제 스크립트 API로 변경 필요
         const response = await archiveAPI.getArchiveDetail(id) // 임시로 아카이브 API 사용
         
-        if (response.success) {
-          // API 응답을 ScriptData 형태로 변환
-          const archiveData = response.data
-          const scriptData: ScriptData = {
-            id: archiveData.id,
-            eventTitle: archiveData.title,
-            eventDate: archiveData.releaseDate || '2024-01-01',
-            members: archiveData.members ? (archiveData.members as unknown as string[]).map((memberId: string) => ({
-              id: memberId,
-              name: memberId,
-              photos: []
-            })) : []
-          }
+        // API 응답을 ScriptData 형태로 변환
+        const archiveData = response
+        const scriptData: ScriptData = {
+          id: archiveData.id,
+          eventTitle: archiveData.title,
+          eventDate: archiveData.releaseDate || '2024-01-01',
+          members: archiveData.members ? (archiveData.members as unknown as string[]).map((memberId: string) => ({
+            id: memberId,
+            name: memberId,
+            photos: []
+          })) : []
+        }
 
-          setScriptData(scriptData)
+        setScriptData(scriptData)
 
-          // 초기 스크립트 데이터 설정
-          const initialScripts: ScriptContent = {}
-          const initialChatMessages: { [memberId: string]: Array<{ type: 'user' | 'ai', content: string }> } = {}
-          const initialChatInput: { [memberId: string]: string } = {}
-          
-          scriptData.members.forEach(member => {
-            initialScripts[member.id] = `안녕하세요! ${member.name}입니다.\n\n오늘은 특별한 순간을 함께 나누게 되어서 정말 기쁩니다.\n\n여러분과 함께하는 이 시간이 정말 소중하고 의미있는 시간이 될 것 같아요.\n\n앞으로도 더 좋은 모습으로 찾아뵙겠습니다. 감사합니다!`
-            initialChatMessages[member.id] = [
-              { type: 'ai', content: `안녕하세요! ${member.name}님의 대본 작성을 도와드릴게요. 어떤 내용을 추가하거나 수정하고 싶으신가요?` }
-            ]
-            initialChatInput[member.id] = ''
-          })
-          setScripts(initialScripts)
-          setChatMessages(initialChatMessages)
-          setChatInput(initialChatInput)
+        // 초기 스크립트 데이터 설정
+        const initialScripts: ScriptContent = {}
+        const initialChatMessages: { [memberId: string]: Array<{ type: 'user' | 'ai', content: string }> } = {}
+        const initialChatInput: { [memberId: string]: string } = {}
+        
+        scriptData.members.forEach(member => {
+          initialScripts[member.id] = `안녕하세요! ${member.name}입니다.\n\n오늘은 특별한 순간을 함께 나누게 되어서 정말 기쁩니다.\n\n여러분과 함께하는 이 시간이 정말 소중하고 의미있는 시간이 될 것 같아요.\n\n앞으로도 더 좋은 모습으로 찾아뵙겠습니다. 감사합니다!`
+          initialChatMessages[member.id] = [
+            { type: 'ai', content: `안녕하세요! ${member.name}님의 대본 작성을 도와드릴게요. 어떤 내용을 추가하거나 수정하고 싶으신가요?` }
+          ]
+          initialChatInput[member.id] = ''
+        })
+        setScripts(initialScripts)
+        setChatMessages(initialChatMessages)
+        setChatInput(initialChatInput)
 
-          // 첫 번째 멤버를 기본 선택
-          if (scriptData.members.length > 0) {
-            setActiveMember(scriptData.members[0].id)
-          }
-        } else {
-          setError('스크립트 정보를 불러오는데 실패했습니다.')
+        // 첫 번째 멤버를 기본 선택
+        if (scriptData.members.length > 0) {
+          setActiveMember(scriptData.members[0].id)
         }
       } catch (err) {
         console.error('스크립트 로딩 에러:', err)

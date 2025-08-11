@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { archiveAPI } from '../api/archive'
 import { useAuthStore } from '../store/useAuthStore'
 import type { Photobook, PhotobookSearchParams, PaginatedPhotobookListItem } from '../types/photobook'
-import { getMockSmileStatus } from '../mocks/photobookMockData'
 
 const ArchivePage: React.FC = () => {
   const [photobooks, setPhotobooks] = useState<Photobook[]>([])
@@ -16,6 +15,8 @@ const ArchivePage: React.FC = () => {
   const [isSorting, setIsSorting] = useState(false)
   const [isProcessingClick, setIsProcessingClick] = useState(false)
   
+
+
   // 인증 상태 가져오기
   const { isAuthenticated, checkTokenStorage } = useAuthStore()
   const navigate = useNavigate()
@@ -53,7 +54,7 @@ const ArchivePage: React.FC = () => {
         const convertedPhotobooks: Photobook[] = response.result.content.map((item: PaginatedPhotobookListItem) => ({
           id: item.photobookId.toString(),
           title: item.eventName,
-          artist: '아티스트', // 백엔드에서 제공하지 않는 정보
+          artist: '', // 백엔드에서 제공하지 않는 정보
           coverImage: item.imageUrl, // 새로운 imageUrl 필드 사용
           releaseDate: '2024-01-01', // 백엔드에서 제공하지 않는 정보
           eventName: item.eventName,
@@ -86,59 +87,24 @@ const ArchivePage: React.FC = () => {
     await fetchPhotobooks(newSort)
   }
 
-  // 포토북 클릭 핸들러
+  // 포토북 클릭 핸들러 - 포토북 상세 페이지로 이동
   const handlePhotobookClick = async (photobookId: string, event: React.MouseEvent) => {
     event.preventDefault()
-    
     if (isProcessingClick) return
-    
+
     try {
       setIsProcessingClick(true)
-      
-      // 웃음탐지 상태 확인
-      let smileStatusResponse
-      
-      if (import.meta.env.DEV) {
-        try {
-          // 개발 환경에서 실제 API 시도
-          smileStatusResponse = await archiveAPI.getSmileStatus(photobookId)
-          console.log('웃음탐지 상태 (실제 API):', smileStatusResponse)
-        } catch (err) {
-          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-          // 목업 데이터 사용
-          smileStatusResponse = getMockSmileStatus(photobookId)
-          console.log('웃음탐지 상태 (목업):', smileStatusResponse)
-        }
-      } else {
-        // 프로덕션 환경에서는 실제 API만 사용
-        smileStatusResponse = await archiveAPI.getSmileStatus(photobookId)
-      }
-      
-      if (smileStatusResponse.isSuccess) {
-        const isSmileCompleted = smileStatusResponse.result
-        
-        if (isSmileCompleted) {
-          // 웃음탐지가 완료된 경우 - 포토북 상세 페이지로 이동
-          console.log('웃음탐지 완료 - 포토북 상세 페이지로 이동')
-          navigate(`/archive/${photobookId}`)
-        } else {
-          // 웃음탐지가 완료되지 않은 경우 - 웃음탐지 후보 페이지로 이동
-          console.log('웃음탐지 미완료 - 웃음탐지 후보 페이지로 이동')
-          navigate(`/archive/${photobookId}/smile-candidates`)
-        }
-      } else {
-        console.error('웃음탐지 상태 조회 실패:', smileStatusResponse.message)
-        // 에러가 발생해도 포토북 상세 페이지로 이동 (기본 동작)
-        navigate(`/archive/${photobookId}`)
-      }
+      // 포토북 상세 페이지로 이동
+      navigate(`/archive/${photobookId}`)
     } catch (err) {
       console.error('포토북 클릭 처리 중 에러:', err)
-      // 에러가 발생해도 포토북 상세 페이지로 이동 (기본 동작)
       navigate(`/archive/${photobookId}`)
     } finally {
       setIsProcessingClick(false)
     }
   }
+
+
 
   // 검색 필터링
   useEffect(() => {
@@ -319,6 +285,8 @@ const ArchivePage: React.FC = () => {
           </div>
         )}
       </div>
+
+
     </div>
   )
 }
