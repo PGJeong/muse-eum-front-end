@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import type { Event } from '@/types/event'
-import type { EventFilterTab } from '@/types/common'
+import type { EventFilterTab, SortOption } from '@/types/common'
 
 interface UseEventFiltersProps {
   events: Event[]
@@ -12,9 +12,11 @@ interface UseEventFiltersReturn {
   filteredEvents: Event[]
   activeTab: EventFilterTab
   searchQuery: string
+  sortBy: SortOption
   setActiveTab: (tab: EventFilterTab) => void
   setSearchQuery: (query: string) => void
   handleSearch: (query: string) => void
+  handleSortChange: (sort: SortOption) => void
 }
 
 export const useEventFilters = ({
@@ -22,6 +24,7 @@ export const useEventFilters = ({
 }: UseEventFiltersProps): UseEventFiltersReturn => {
   const [activeTab, setActiveTab] = useState<EventFilterTab>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
+  const [sortBy, setSortBy] = useState<SortOption>('latest')
   const [filteredEvents, setFilteredEvents] = useState<Event[]>([])
 
   // 필터링 로직
@@ -45,8 +48,15 @@ export const useEventFilters = ({
       )
     }
 
+    // 정렬
+    filtered = [...filtered].sort((a, b) => {
+      const dateA = new Date(a.startAt).getTime()
+      const dateB = new Date(b.startAt).getTime()
+      return sortBy === 'latest' ? dateB - dateA : dateA - dateB
+    })
+
     setFilteredEvents(filtered)
-  }, [events, activeTab, searchQuery])
+  }, [events, activeTab, searchQuery, sortBy])
 
   // 필터링 실행
   useEffect(() => {
@@ -57,12 +67,18 @@ export const useEventFilters = ({
     setSearchQuery(query)
   }, [])
 
+  const handleSortChange = useCallback((sort: SortOption) => {
+    setSortBy(sort)
+  }, [])
+
   return {
     filteredEvents,
     activeTab,
     searchQuery,
+    sortBy,
     setActiveTab,
     setSearchQuery,
     handleSearch,
+    handleSortChange,
   }
 }

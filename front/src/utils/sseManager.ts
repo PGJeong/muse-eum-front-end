@@ -1,6 +1,6 @@
 // utils/sseManager.ts - EventSourcePolyfill 기반 구현 (재연결 비활성화)
 import { EventSourcePolyfill } from 'event-source-polyfill'
-import type { ConnectionStatus } from '../types/sse'
+import type { ConnectionStatus } from '@/types/common'
 
 class SSEManager {
   private eventSource: EventSourcePolyfill | null = null
@@ -45,7 +45,7 @@ class SSEManager {
       })
 
       // 🆕 연결 성공 처리
-      this.eventSource.onopen = (event) => {
+      this.eventSource.onopen = (_event) => {
         console.log('SSE EventSource 연결 성공')
         this.connectionStatus = 'connected'
         this.lastError = null
@@ -61,7 +61,7 @@ class SSEManager {
       // 🆕 에러 처리 (재연결 없음)
       this.eventSource.onerror = (error) => {
         console.error('SSE EventSource 연결 오류:', error)
-        this.lastError = error as Error
+        this.lastError = new Error('SSE Connection Error')
         this.connectionStatus = 'error'
 
         console.log('SSE 연결 실패 - 재연결하지 않음 (백엔드에서 처리)')

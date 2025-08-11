@@ -229,7 +229,7 @@ const EventDetailPage = () => {
           {/* 이벤트 이미지 */}
           <div className="w-full mb-8">
             <img
-              src={event.imageUrl}
+              src={event.imageUrl || ''}
               alt={event.name}
               className="w-full h-96 object-cover rounded-lg"
               onError={handleImageError}

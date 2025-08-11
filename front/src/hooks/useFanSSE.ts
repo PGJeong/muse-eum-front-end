@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useSSE } from './useSSE'
 import { SseEventType } from '../types/sse'
+import type { ConnectionStatus } from '@/types/common'
 
 interface UseFanSSEReturn {
   connectionStatus: ConnectionStatus
@@ -38,7 +39,7 @@ export function useFanSSE(eventId?: number, token?: string): UseFanSSEReturn {
     })
 
     // 내 차례 알림
-    subscribe(SseEventType.YOUR_TURN, (event) => {
+    subscribe(SseEventType.YOUR_TURN, (_event) => {
       setIsMyTurn(true)
     })
 

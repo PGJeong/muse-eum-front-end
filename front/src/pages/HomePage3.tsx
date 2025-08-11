@@ -353,28 +353,6 @@ const HomePage: React.FC = () => {
     fetchEvents()
   }, [])
 
-  // 상태 표시를 위한 헬퍼 함수
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'WAITING':
-        return '예정'
-      case 'IN_PROGRESS':
-        return '진행중'
-      case 'COMPLETED':
-        return '완료'
-      default:
-        return status
-    }
-  }
-
-  // 날짜 포맷팅 함수
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('ko-KR', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    })
-  }
 
   // CircularGallery용 데이터 변환
   const galleryItems = events.map((event) => ({

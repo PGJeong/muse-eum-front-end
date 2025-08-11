@@ -43,7 +43,7 @@ const EventGrid: React.FC<EventGridProps> = ({
           id={event.id.toString()}
           title={event.name}
           date={event.startAt}
-          imageUrl={event.imageUrl}
+          imageUrl={event.imageUrl || ''}
           status={getStatusText(event.status)}
         />
       ))}

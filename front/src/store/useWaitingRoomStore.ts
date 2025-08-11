@@ -5,7 +5,7 @@ import { openViduService } from '../services/OpenViduService'
 import { eventAPI } from '../api/event'
 import { sseManager } from '../utils/sseManager'
 import { useAuthStore } from './useAuthStore'
-import type { ConnectionStatus } from '../types/sse'
+import type { ConnectionStatus } from '@/types/common'
 
 interface WaitingRoomState {
   // 기본 상태
@@ -169,7 +169,7 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
       })
 
       // 내 차례 알림
-      sseManager.addEventListener('YOUR_TURN', (event) => {
+      sseManager.addEventListener('YOUR_TURN', (_event) => {
         console.log('내 차례 알림!')
         setIsMyTurn(true)
       })

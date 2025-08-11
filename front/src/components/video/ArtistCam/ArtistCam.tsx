@@ -12,7 +12,7 @@ interface ArtistCamProps {
   pageType?: string // 🆕 페이지 타입 추가
 }
 
-const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType }) => {
+const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream }) => {
   const videoRef = useRef<HTMLVideoElement>(null)
   const location = useLocation()
 

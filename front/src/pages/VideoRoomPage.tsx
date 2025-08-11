@@ -36,7 +36,7 @@ const VideoRoomPage: React.FC = () => {
     toggleCamera,
     toggleMicrophone,
     connectToVideoRoom,
-    disconnectFromVideoRoom,
+    // disconnectFromVideoRoom,
   } = useVideoRoomStore()
 
   // 🆕 연결 로직 (한 번만 실행)
@@ -87,7 +87,7 @@ const VideoRoomPage: React.FC = () => {
       console.log('신고 제출:', { reason, details })
       // TODO: 실제 신고 API 호출 로직 구현
       alert('신고가 접수되었습니다.')
-      setReportModalClose(false)
+      setReportModalOpen(false)
     } catch (error) {
       console.error('신고 접수 오류:', error)
       alert('신고 접수 중 오류가 발생했습니다.')

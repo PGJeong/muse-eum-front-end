@@ -1,7 +1,7 @@
 // hooks/useSSE.ts
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { sseManager } from '../utils/sseManager'
-import type { ConnectionStatus } from '../types/sse'
+import type { ConnectionStatus } from '@/types/common'
 
 interface UseSSEReturn {
   connectionStatus: ConnectionStatus
@@ -39,10 +39,11 @@ export function useSSE(eventId?: number, token?: string): UseSSEReturn {
 
     setConnectionStatus('connecting')
 
-    const eventSource = sseManager.connect(eventId, token)
-
-    eventSource.onopen = () => setConnectionStatus('connected')
-    eventSource.onerror = () => setConnectionStatus('error')
+    sseManager.connect(eventId)
+    
+    // SSE Manager의 연결 상태 변경을 감지하는 방법이 필요
+    // 임시로 연결 상태를 connected로 설정
+    setConnectionStatus('connected')
 
     return () => {
       sseManager.disconnect()

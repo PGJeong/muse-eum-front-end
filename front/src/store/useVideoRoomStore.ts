@@ -4,7 +4,7 @@ import { openViduService } from '../services/OpenViduService'
 import { eventAPI } from '../api/event'
 import { sseManager } from '../utils/sseManager'
 import { useAuthStore } from './useAuthStore'
-import type { ConnectionStatus } from '../types/sse'
+import type { ConnectionStatus } from '@/types/common'
 
 interface VideoRoomState {
   // 기본 상태
@@ -183,7 +183,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       })
 
       // 내 차례 알림
-      sseManager.addEventListener('YOUR_TURN', (event) => {
+      sseManager.addEventListener('YOUR_TURN', (_event) => {
         console.log('영상통화에서 내 차례 알림!')
         setIsMyTurn(true)
       })
@@ -325,7 +325,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
         }
 
         tokenToUse = tokenResponse.result.token
-        sessionIdToUse = tokenResponse.result.connectionId
+        sessionIdToUse = tokenResponse.result.token
       }
 
       // 2. OpenVidu 연결

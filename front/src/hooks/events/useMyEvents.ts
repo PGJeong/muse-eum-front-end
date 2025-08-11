@@ -93,7 +93,7 @@ export const useMyEvents = (): UseMyEventsReturn => {
         const params = {
           sortBy,
           pageSize: DEFAULT_PAGE_SIZE,
-          ...(resetData ? {} : { nextCursor: pagination.nextCursor }),
+          ...(resetData ? {} : { nextCursor: pagination.nextCursor || undefined }),
         }
 
         const response = await eventAPI.getMyEvents(params)

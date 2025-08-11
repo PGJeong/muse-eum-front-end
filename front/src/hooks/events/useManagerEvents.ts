@@ -94,7 +94,7 @@ export const useManagerEvents = (): UseManagerEventsReturn => {
         const params = {
           sortBy,
           pageSize: DEFAULT_PAGE_SIZE,
-          ...(resetData ? {} : { nextCursor: pagination.nextCursor }),
+          ...(resetData ? {} : { nextCursor: pagination.nextCursor || undefined }),
         }
 
         const response = await eventAPI.getMyEvents(params)
@@ -229,12 +229,6 @@ export const useManagerEvents = (): UseManagerEventsReturn => {
     }
   }, [])
 
-  // 영상통화 관리 핸들러 (기존 - 제거 예정)
-  const handleJoinVideoCall = useCallback((eventId: number) => {
-    // TODO: 실제 영상통화 관리 페이지로 이동
-    console.log('영상통화 관리:', eventId)
-    // 예: navigate(`/manager/events/${eventId}/video-call`)
-  }, [])
 
   // 대기실 생성 핸들러
   const handleCreateWaitingRoom = useCallback(async (eventId: number) => {

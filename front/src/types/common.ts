@@ -2,13 +2,14 @@
 export type EventFilterTab = 'ALL' | 'ONGOING' | 'UPCOMING' | 'COMPLETED'
 
 export interface TabConfig {
+  key: EventFilterTab
   value: EventFilterTab
   label: string
   count?: number
 }
 
 export interface EmptyStateConfig {
-  type: 'no-events' | 'no-search-results' | 'error'
+  type: 'no-events' | 'no-search-results' | 'no-filtered-results' | 'error'
   title: string
   description: string
   actionButton?: {
@@ -43,4 +44,39 @@ export interface PaginationState {
 export interface PaginationConfig {
   initialPageSize?: number
   maxPageSize?: number
+}
+
+// API 응답 관련 타입
+export interface ApiResponse {
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result?: any
+}
+
+// 연결 상태 타입
+export type ConnectionStatus = 'idle' | 'connecting' | 'connected' | 'error' | 'disconnected'
+
+// 이벤트 리스트 설정 타입
+export interface EventListConfig {
+  title?: string
+  showCreateButton?: boolean
+  createButtonText?: string
+  createButtonPath?: string
+  pageSize?: number
+  sortBy?: SortOption
+  filterBy?: EventFilterTab
+  emptyStateConfig?: EmptyStateConfig
+}
+
+// 연결 토큰 응답 타입
+export interface ConnectionTokenResponse {
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result: {
+    token: string
+  }
 }

@@ -8,6 +8,7 @@ import type {
   NoticeResponse,
   Event,
 } from '@/types/event'
+import type { ApiResponse, ConnectionTokenResponse } from '@/types/common'
 import type { Photobook, PhotobookListResponse } from '@/types/photobook'
 import type { WaitingRoomResponse, FanTokenResponse } from '@/types/waitingRoom'
 import type { ArtistTokenResponse } from '@/types/artist-videoRoom'
@@ -27,8 +28,10 @@ const EVENT_ENDPOINTS = {
   // 이벤트 관련 기능
   EVENT_NOTICES: (eventId: string) => `/events/${eventId}/notices`,
   // 대기실 관련
-  CREATE_WAITING_ROOM: (eventId: number) => `/rooms/waiting-room/events/${eventId}`,
-  FAN_WAITING_ROOM_TOKEN: (eventId: number) => `/rooms/waiting-room/events/${eventId}/fans`,
+  CREATE_WAITING_ROOM: (eventId: number) =>
+    `/rooms/waiting-room/events/${eventId}`,
+  FAN_WAITING_ROOM_TOKEN: (eventId: number) =>
+    `/rooms/waiting-room/events/${eventId}/fans`,
   ARTIST_VIDEO_ROOM_TOKEN: (eventId: number) => `/rooms/events/${eventId}`,
   // 아카이브 관련
   PHOTOBOOKS: '/photobooks',
@@ -90,7 +93,7 @@ export const eventAPI = {
     let status: Event['status'] = 'WAITING'
     if (!isNaN(startAtDate.getTime()) && !isNaN(endAtDate.getTime())) {
       if (now < startAtDate) status = 'WAITING'
-      else if (now >= startAtDate && now <= endAtDate) status = 'ONAIR'
+      else if (now >= startAtDate && now <= endAtDate) status = 'ONGOING'
       else status = 'ENDED'
     }
 
@@ -112,7 +115,7 @@ export const eventAPI = {
           breaktime: data.result.breaktime,
           managerUuId: data.result.managerUuid,
         },
-      },
+      } as Event & { event: any },
     }
 
     return mapped
@@ -126,11 +129,15 @@ export const eventAPI = {
     id: number,
     formData: FormData,
   ): Promise<EventCreateResponse> => {
-    const response = await apiClient.put(EVENT_ENDPOINTS.EVENT_UPDATE(id), formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
+    const response = await apiClient.put(
+      EVENT_ENDPOINTS.EVENT_UPDATE(id.toString()),
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
       },
-    })
+    )
     return response.data
   },
 
@@ -162,7 +169,9 @@ export const eventAPI = {
   deleteEvent: async (
     id: number,
   ): Promise<{ success: boolean; message: string }> => {
-    const response = await apiClient.delete(EVENT_ENDPOINTS.EVENT_DELETE(id))
+    const response = await apiClient.delete(
+      EVENT_ENDPOINTS.EVENT_DELETE(id.toString()),
+    )
     return response.data
   },
 
@@ -173,7 +182,7 @@ export const eventAPI = {
    * 인증된 사용자만 호출 가능
    * 🆕 페이지네이션 및 정렬 파라미터 추가
    */
-  getMyEvents: async (params?: {
+  getMyEvents: async (_params?: {
     keyword?: string
     sortBy?: string
     status?: string
@@ -253,7 +262,7 @@ export const eventAPI = {
     eventId: number,
   ): Promise<FanTokenResponse> => {
     try {
-      const response = await apiClient.post(
+      const response = await apiClient.get(
         EVENT_ENDPOINTS.FAN_WAITING_ROOM_TOKEN(eventId),
       )
       return response.data
@@ -285,7 +294,9 @@ export const eventAPI = {
     eventId: number,
   ): Promise<ArtistTokenResponse> => {
     try {
-      const response = await apiClient.get(EVENT_ENDPOINTS.ARTIST_VIDEO_ROOM_TOKEN(eventId))
+      const response = await apiClient.get(
+        EVENT_ENDPOINTS.ARTIST_VIDEO_ROOM_TOKEN(eventId),
+      )
       return response.data
     } catch (error) {
       console.error('아티스트 영상통화 토큰 발급 실패:', error)
@@ -330,7 +341,9 @@ export const eventAPI = {
   getArchiveDetail: async (
     id: number,
   ): Promise<{ success: boolean; data: Photobook }> => {
-    const response = await apiClient.get(EVENT_ENDPOINTS.PHOTOBOOK_DETAIL(id))
+    const response = await apiClient.get(
+      EVENT_ENDPOINTS.PHOTOBOOK_DETAIL(id.toString()),
+    )
     return response.data
   },
 }
