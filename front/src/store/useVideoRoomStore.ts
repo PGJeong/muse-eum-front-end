@@ -2,6 +2,9 @@ import { create } from 'zustand'
 import { Session, Publisher } from 'openvidu-browser'
 import { openViduService } from '../services/OpenViduService'
 import { eventAPI } from '../api/event'
+import { sseManager } from '../utils/sseManager'
+import { useAuthStore } from './useAuthStore'
+import type { ConnectionStatus } from '../types/sse'
 
 interface VideoRoomState {
   // 기본 상태
@@ -10,36 +13,54 @@ interface VideoRoomState {
   translationOn: boolean
   sidebarOpen: boolean
   photoModeOpen: boolean
-  reportModalOpen: boolean // 🆕 신고 모달 상태
+  reportModalOpen: boolean
   currentPhotoIndex: number
 
-  // OpenVidu 관련 상태 🆕
+  // OpenVidu 관련 상태
   session: Session | null
   publisher: Publisher | null
   stream: MediaStream | null
   isConnecting: boolean
   connectionError: string | null
 
-  // Actions
+  // SSE 관련 상태 🆕
+  sseConnectionStatus: ConnectionStatus
+  nextToken: string | null
+  queuePosition: number | null
+  isMyTurn: boolean
+  roomStatus: any
+  fanList: any[]
+
+  // 기본 Actions
   setMicOn: (value: boolean) => void
   setCamOn: (value: boolean) => void
   setTranslationOn: (value: boolean) => void
   setSidebarOpen: (value: boolean) => void
   setPhotoModeOpen: (value: boolean) => void
-  setReportModalOpen: (value: boolean) => void // 🆕
+  setReportModalOpen: (value: boolean) => void
   setCurrentPhotoIndex: (value: number) => void
   setStream: (stream: MediaStream | null) => void
-  setSession: (session: Session | null) => void // 🆕
-  setPublisher: (publisher: Publisher | null) => void // 🆕
-  setIsConnecting: (value: boolean) => void // 🆕
-  setConnectionError: (error: string | null) => void // 🆕
+  setSession: (session: Session | null) => void
+  setPublisher: (publisher: Publisher | null) => void
+  setIsConnecting: (value: boolean) => void
+  setConnectionError: (error: string | null) => void
+
+  // SSE Actions 🆕
+  setSseConnectionStatus: (status: ConnectionStatus) => void
+  setNextToken: (token: string | null) => void
+  setQueuePosition: (position: number | null) => void
+  setIsMyTurn: (isMyTurn: boolean) => void
+  setRoomStatus: (status: any) => void
+  setFanList: (fanList: any[]) => void
+  connectToSSE: (eventId: string) => void
+  disconnectFromSSE: () => void
 
   // 복합 액션
   toggleCamera: () => Promise<void>
-  toggleMicrophone: () => void // 🆕
+  toggleMicrophone: () => void
   resetPhotoMode: () => void
-  connectToVideoRoom: (eventId: string, providedToken?: string) => Promise<void> // 🆕
-  disconnectFromVideoRoom: () => void // 🆕
+  connectToVideoRoom: (eventId: string, providedToken?: string) => Promise<void>
+  disconnectFromVideoRoom: () => void
 }
 
 export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
@@ -49,15 +70,23 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
   translationOn: true,
   sidebarOpen: true,
   photoModeOpen: false,
-  reportModalOpen: false, // 🆕
+  reportModalOpen: false,
   currentPhotoIndex: 1,
 
-  // 🆕 OpenVidu 초기 상태
+  // OpenVidu 초기 상태
   session: null,
   publisher: null,
   stream: null,
   isConnecting: false,
   connectionError: null,
+
+  // SSE 초기 상태 🆕
+  sseConnectionStatus: 'disconnected',
+  nextToken: null,
+  queuePosition: null,
+  isMyTurn: false,
+  roomStatus: null,
+  fanList: [],
 
   // 기본 setter들
   setMicOn: (value) => set({ micOn: value }),
@@ -65,15 +94,165 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
   setTranslationOn: (value) => set({ translationOn: value }),
   setSidebarOpen: (value) => set({ sidebarOpen: value }),
   setPhotoModeOpen: (value) => set({ photoModeOpen: value }),
-  setReportModalOpen: (value) => set({ reportModalOpen: value }), // 🆕
+  setReportModalOpen: (value) => set({ reportModalOpen: value }),
   setCurrentPhotoIndex: (value) => set({ currentPhotoIndex: value }),
   setStream: (stream) => set({ stream }),
-  setSession: (session) => set({ session }), // 🆕
-  setPublisher: (publisher) => set({ publisher }), // 🆕
-  setIsConnecting: (value) => set({ isConnecting: value }), // 🆕
-  setConnectionError: (error) => set({ connectionError: error }), // 🆕
+  setSession: (session) => set({ session }),
+  setPublisher: (publisher) => set({ publisher }),
+  setIsConnecting: (value) => set({ isConnecting: value }),
+  setConnectionError: (error) => set({ connectionError: error }),
 
-  // 🆕 OpenVidu 영상통화 연결 (팬용)
+  // SSE setter들 🆕
+  setSseConnectionStatus: (status) => set({ sseConnectionStatus: status }),
+  setNextToken: (token) => set({ nextToken: token }),
+  setQueuePosition: (position) => set({ queuePosition: position }),
+  setIsMyTurn: (isMyTurn) => set({ isMyTurn }),
+  setRoomStatus: (status) => set({ roomStatus: status }),
+  setFanList: (fanList) => set({ fanList }),
+
+  // SSE 연결 함수 🆕
+  connectToSSE: (eventId: string) => {
+    const {
+      setSseConnectionStatus,
+      setNextToken,
+      setQueuePosition,
+      setIsMyTurn,
+      setRoomStatus,
+      setFanList,
+      disconnectFromVideoRoom,
+      connectToVideoRoom,
+    } = get()
+    const { user } = useAuthStore.getState()
+
+    if (!user) {
+      console.error('사용자 정보가 없어 SSE 연결 불가')
+      return
+    }
+
+    console.log(
+      `영상통화에서 SSE 연결 시작 - User: ${user.role}, Event: ${eventId}`,
+    )
+
+    setSseConnectionStatus('connecting')
+
+    // fetch 기반 연결
+    sseManager
+      .connect(parseInt(eventId))
+      .then(() => {
+        console.log('영상통화에서 SSE 연결 성공')
+        setSseConnectionStatus('connected')
+      })
+      .catch((error) => {
+        console.error('영상통화에서 SSE 연결 실패:', error)
+        setSseConnectionStatus('error')
+      })
+
+    // 역할별 이벤트 리스너 설정
+    if (user.role === 'FAN') {
+      // 🆕 다음 아티스트 토큰 수신 (영상통화 → 영상통화 전환)
+      sseManager.addEventListener('NEXT_ARTIST_TOKEN', (event) => {
+        try {
+          const payload = JSON.parse(event.data)
+          console.log('영상통화에서 다음 아티스트 토큰 수신:', payload.data)
+          setNextToken(payload.data)
+
+          // 🆕 현재 영상통화 세션 종료 후 새 세션 시작
+          console.log('현재 영상통화 종료 후 새 아티스트로 전환 시작')
+
+          // 현재 세션 종료
+          disconnectFromVideoRoom()
+
+          // 잠시 후 새 세션 시작
+          setTimeout(() => {
+            connectToVideoRoom(eventId, payload.data)
+          }, 500) // 500ms 대기 후 재연결
+        } catch (error) {
+          console.error('영상통화에서 토큰 파싱 오류:', error)
+        }
+      })
+
+      // 대기 순서 업데이트
+      sseManager.addEventListener('QUEUE_UPDATE', (event) => {
+        try {
+          const payload = JSON.parse(event.data)
+          console.log('영상통화에서 대기 순서 업데이트:', payload.position)
+          setQueuePosition(payload.position)
+        } catch (error) {
+          console.error('영상통화에서 대기순서 파싱 오류:', error)
+        }
+      })
+
+      // 내 차례 알림
+      sseManager.addEventListener('YOUR_TURN', (event) => {
+        console.log('영상통화에서 내 차례 알림!')
+        setIsMyTurn(true)
+      })
+    }
+
+    if (user.role === 'MANAGER') {
+      // 방 상태 업데이트
+      sseManager.addEventListener('ROOM_STATUS', (event) => {
+        try {
+          const data = JSON.parse(event.data)
+          console.log('영상통화에서 방 상태 업데이트:', data)
+          setRoomStatus(data)
+          setFanList(data.waitingFans || [])
+        } catch (error) {
+          console.error('영상통화에서 방 상태 파싱 오류:', error)
+        }
+      })
+
+      // 새 팬 입장
+      sseManager.addEventListener('FAN_JOINED', (event) => {
+        try {
+          const newFan = JSON.parse(event.data)
+          console.log('영상통화에서 새 팬 입장:', newFan)
+          const { fanList } = get()
+          setFanList([...fanList, newFan])
+        } catch (error) {
+          console.error('영상통화에서 팬 입장 파싱 오류:', error)
+        }
+      })
+    }
+
+    if (user.role === 'ARTIST') {
+      // 아티스트용 이벤트 리스너
+      sseManager.addEventListener('SESSION_CONTROL', (event) => {
+        try {
+          const control = JSON.parse(event.data)
+          console.log('영상통화에서 세션 제어 이벤트:', control)
+          // 아티스트 세션 제어 로직 추가
+        } catch (error) {
+          console.error('영상통화에서 세션 제어 파싱 오류:', error)
+        }
+      })
+    }
+  },
+
+  // SSE 연결 해제 🆕
+  disconnectFromSSE: () => {
+    const {
+      setSseConnectionStatus,
+      setNextToken,
+      setQueuePosition,
+      setIsMyTurn,
+      setRoomStatus,
+      setFanList,
+    } = get()
+
+    console.log('영상통화에서 SSE 연결 해제')
+    sseManager.disconnect()
+
+    // SSE 상태 초기화
+    setSseConnectionStatus('disconnected')
+    setNextToken(null)
+    setQueuePosition(null)
+    setIsMyTurn(false)
+    setRoomStatus(null)
+    setFanList([])
+  },
+
+  // OpenVidu 영상통화 연결 (SSE 연결 포함) 🆕
   connectToVideoRoom: async (eventId: string, providedToken?: string) => {
     const {
       setIsConnecting,
@@ -83,6 +262,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setStream,
       setCamOn,
       setMicOn,
+      connectToSSE,
     } = get()
 
     try {
@@ -100,12 +280,12 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
         )
 
         if (providedToken.startsWith('wss://')) {
-          // 🆕 전체 WebSocket URL을 그대로 토큰으로 사용
+          // 전체 WebSocket URL을 그대로 토큰으로 사용
           console.log('전체 WebSocket URL을 토큰으로 사용')
           tokenToUse = providedToken
           sessionIdToUse = `fan-session-${eventId}` // 이건 사실상 사용되지 않음
 
-          // 🆕 sessionId에서 artistUuid 추출
+          // sessionId에서 artistUuid 추출
           try {
             const url = new URL(providedToken)
             const sessionId = url.searchParams.get('sessionId') || ''
@@ -128,7 +308,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
         // 기존 로직: API에서 토큰 발급 (팬용 API)
         console.log('기본 API로 팬 토큰 발급 시작')
 
-        // 🆕 sessionStorage에서 artistUuid 가져오기 (SSE 토큰에서 추출한 것)
+        // sessionStorage에서 artistUuid 가져오기 (SSE 토큰에서 추출한 것)
         const artistUuid =
           sessionStorage.getItem('currentArtistUuid') ||
           '44444444-4444-4444-4444-444444444444'
@@ -168,7 +348,10 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setCamOn(true)
       setMicOn(true)
 
-      console.log('팬 영상통화 연결 완료')
+      // 6. SSE 연결 시작 (OpenVidu 연결 성공 후) 🆕
+      connectToSSE(eventId)
+
+      console.log('팬 영상통화 및 SSE 연결 완료')
     } catch (error) {
       console.error('팬 영상통화 연결 실패:', error)
       const errorMessage =
@@ -200,7 +383,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
     }
   },
 
-  // 🆕 마이크 토글 (OpenVidu 기반)
+  // 마이크 토글 (OpenVidu 기반)
   toggleMicrophone: () => {
     const { micOn, publisher, setMicOn } = get()
 
@@ -214,7 +397,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
     }
   },
 
-  // 🆕 영상통화 연결 해제
+  // 영상통화 연결 해제 (SSE 연결 해제 포함) 🆕
   disconnectFromVideoRoom: () => {
     const {
       setSession,
@@ -223,10 +406,15 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setCamOn,
       setMicOn,
       setConnectionError,
+      disconnectFromSSE,
     } = get()
 
     try {
+      // OpenVidu 연결 해제
       openViduService.disconnect()
+
+      // SSE 연결 해제 🆕
+      disconnectFromSSE()
 
       // 상태 초기화
       setSession(null)
@@ -236,7 +424,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setMicOn(false)
       setConnectionError(null)
 
-      console.log('팬 영상통화 연결 해제 완료')
+      console.log('팬 영상통화 및 SSE 연결 해제 완료')
     } catch (error) {
       console.error('팬 영상통화 연결 해제 중 오류:', error)
     }
