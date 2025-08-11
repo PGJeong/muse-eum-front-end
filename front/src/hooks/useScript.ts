@@ -1,10 +1,14 @@
 // src/hooks/useScript.ts
 import { useState, useEffect, useRef } from 'react';
-import * as ScriptAPI from '../api/scriptApi'; // 👈 이렇게 변경
+import * as ScriptAPI from '../api/scriptApi';
 
-type ScriptItem = ScriptAPI.ScriptItem; // 👈 타입 별칭 생성
+// 새 API 스펙에 맞춘 간단한 스크립트 아이템 타입
+type ScriptItem = {
+  artistUuid: string;
+  content: string | null;
+};
 
-export const useScript = (eventId?: number, artists?: string) => {
+export const useScript = (eventId?: number, _artistsIgnored?: string) => {
   const [scripts, setScripts] = useState<ScriptItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -13,16 +17,14 @@ export const useScript = (eventId?: number, artists?: string) => {
   const scriptsEndRef = useRef<HTMLDivElement>(null);
 
   const loadScripts = async () => {
-    if (!eventId || !artists) return;
+    if (!eventId) return;
 
     try {
       setLoading(true);
       setError(null);
-      const data = await ScriptAPI.scriptApi.fetchEventScripts(
-        eventId,
-        artists,
-      ); // 👈 이렇게 호출
-      setScripts(data);
+      const data = await ScriptAPI.scriptApi.getEventScripts(eventId);
+      const list: ScriptItem[] = data.result?.scripts || [];
+      setScripts(list);
       setCurrentIndex(0);
     } catch (err) {
       setError(err instanceof Error ? err.message : '스크립트 로딩 실패');
@@ -49,10 +51,10 @@ export const useScript = (eventId?: number, artists?: string) => {
   };
 
   useEffect(() => {
-    if (eventId && artists) {
+    if (eventId) {
       loadScripts();
     }
-  }, [eventId, artists]);
+  }, [eventId]);
 
   useEffect(() => {
     scrollToBottom();
