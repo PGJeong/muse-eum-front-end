@@ -187,6 +187,23 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
         console.log('영상통화에서 내 차례 알림!')
         setIsMyTurn(true)
       })
+
+      // 🆕 모든 영통팬싸 종료 알림
+      sseManager.addEventListener('CALL_END', (event) => {
+        try {
+          const payload = JSON.parse(event.data) // {"type":"CALL_END"}
+          console.log('모든 영통팬싸 종료:', payload.type)
+
+          // 현재 영상통화 세션 정리
+          disconnectFromVideoRoom()
+
+          // 아카이브 페이지로 이동
+          console.log('아카이브 페이지로 이동')
+          window.location.href = '/archive'
+        } catch (error) {
+          console.error('CALL_END 파싱 오류:', error)
+        }
+      })
     }
 
     if (user.role === 'MANAGER') {
