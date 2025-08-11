@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { archiveAPI } from '../api/archive'
 import { useAuthStore } from '../store/useAuthStore'
@@ -20,10 +20,12 @@ const ArchivePage: React.FC = () => {
   // 인증 상태 가져오기
   const { isAuthenticated, checkTokenStorage } = useAuthStore()
   const navigate = useNavigate()
+  const latestRequestIdRef = useRef(0)
 
   // 포토북 페이지네이션 목록 가져오기 (모든 정렬에 사용)
   const fetchPhotobooks = async (sort: 'latest' | 'oldest') => {
     try {
+      const requestId = ++latestRequestIdRef.current
       setIsSorting(true)
       setError(null)
       
@@ -50,21 +52,32 @@ const ArchivePage: React.FC = () => {
       console.log('- 정렬 방식:', sort)
       
       if (response.isSuccess) {
+        // 다른 요청이 더 나중에 시작되었으면 이 응답은 무시
+        if (requestId !== latestRequestIdRef.current) {
+          return
+        }
         // 백엔드 응답을 프론트엔드 형식으로 변환
         const convertedPhotobooks: Photobook[] = response.result.content.map((item: PaginatedPhotobookListItem) => ({
           id: item.photobookId.toString(),
           title: item.eventName,
           artist: '', // 백엔드에서 제공하지 않는 정보
-          coverImage: item.imageUrl, // 새로운 imageUrl 필드 사용
-          releaseDate: '2024-01-01', // 백엔드에서 제공하지 않는 정보
+          coverImage: item.imageUrl ?? '/vite.svg', // 이미지가 없을 경우 기본 이미지 사용
+          releaseDate: item.startAt, // 백엔드에서 제공되는 이벤트 시작일 사용
           eventName: item.eventName,
           description: `${item.eventName}에 대한 설명입니다.`,
           members: [], // 백엔드에서 제공하지 않는 정보
           smileDetectionCompleted: false // 백엔드에서 제공하지 않는 정보
         }))
+
+        // 안전성을 위해 프론트에서도 시작일 기준으로 재정렬
+        const sortedPhotobooks = [...convertedPhotobooks].sort((a, b) => {
+          const aTime = new Date(a.releaseDate).getTime()
+          const bTime = new Date(b.releaseDate).getTime()
+          return sort === 'latest' ? bTime - aTime : aTime - bTime
+        })
         
-        setPhotobooks(convertedPhotobooks)
-        setFilteredPhotobooks(convertedPhotobooks)
+        setPhotobooks(sortedPhotobooks)
+        setFilteredPhotobooks(sortedPhotobooks)
       } else {
         setError('아카이브를 불러오는데 실패했습니다.')
       }

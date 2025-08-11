@@ -49,7 +49,8 @@ export interface PaginatedPhotobookListItem {
   photobookId: number
   eventId: number
   eventName: string
-  imageUrl: string
+  imageUrl: string | null
+  startAt: string
 }
 
 export interface PaginatedPhotobookListResponse {
