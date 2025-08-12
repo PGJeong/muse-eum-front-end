@@ -163,7 +163,7 @@ const ScriptPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
           <p className="text-gray-600">로딩 중...</p>
@@ -174,7 +174,7 @@ const ScriptPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 mb-4">
             <svg
@@ -208,7 +208,7 @@ const ScriptPage: React.FC = () => {
 
   if (!scriptData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-600">스크립트를 찾을 수 없습니다.</p>
         </div>
@@ -217,7 +217,7 @@ const ScriptPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* 브레드크럼 */}
         <nav className="mb-6">

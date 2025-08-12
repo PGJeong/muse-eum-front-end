@@ -1,6 +1,10 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import juyeonImage from '../../../assets/juyeon.jpg'
 import cameraIcon from '../../../assets/camera.png'
+import { useVideoRoomStore } from '../../../store/useVideoRoomStore'
+import { useArtistVideoRoomStore } from '../../../store/useArtistVideoRoomStore'
+import { Subscriber } from 'openvidu-browser'
 
 interface PhotoModeModalProps {
   camOn: boolean
@@ -10,6 +14,17 @@ interface PhotoModeModalProps {
   resetPhotoMode: () => void
 }
 
+// 사진 설정값 (변수화)
+const PHOTO_CONFIG = {
+  CANVAS_WIDTH: 600,      // 전체 캔버스 너비
+  CANVAS_HEIGHT: 300,     // 전체 캔버스 높이
+  FRAME_WIDTH: 300,       // 각 프레임 너비
+  FRAME_HEIGHT: 300,      // 각 프레임 높이
+  GAP: 0,                 // 프레임 간격
+  BORDER_WIDTH: 2,        // 테두리 두께
+  QUALITY: 0.95           // JPEG 품질
+}
+
 const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
   camOn,
   stream,
@@ -17,12 +32,176 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
   setCurrentPhotoIndex,
   resetPhotoMode,
 }) => {
-  const handleTakePhoto = () => {
-    if (currentPhotoIndex < 5) {
-      setCurrentPhotoIndex(currentPhotoIndex + 1)
-    } else {
-      // 5번 촬영 완료 시 모달 닫기
+  const location = useLocation()
+  const artistVideoRef = useRef<HTMLVideoElement>(null)
+  const fanVideoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  
+  // 현재 페이지에 따라 올바른 스토어 사용
+  const isFanPage = location.pathname.startsWith('/video-room')
+  const fanStore = useVideoRoomStore()
+  const artistStore = useArtistVideoRoomStore()
+  const currentStore = isFanPage ? fanStore : artistStore
+  const { session } = currentStore
+  
+  // 상대방 subscriber 상태
+  const [otherParticipantSubscriber, setOtherParticipantSubscriber] = useState<Subscriber | null>(null)
+  const [capturedPhotos, setCapturedPhotos] = useState<string[]>([])
+  
+  // OpenVidu 세션에서 상대방 스트림 구독
+  useEffect(() => {
+    if (!session) return
+    
+    const handleStreamCreated = (event: any) => {
+      // 자신의 스트림이 아닌 경우에만 구독
+      if (event.stream.connection.connectionId !== session.connection?.connectionId) {
+        try {
+          const subscriber = session.subscribe(event.stream, undefined)
+          setOtherParticipantSubscriber(subscriber)
+          console.log('PhotoModeModal - 상대방 스트림 구독 성공')
+        } catch (error) {
+          console.error('PhotoModeModal - 스트림 구독 실패:', error)
+        }
+      }
+    }
+    
+    const handleStreamDestroyed = (event: any) => {
+      if (event.stream.connection.connectionId !== session.connection?.connectionId) {
+        setOtherParticipantSubscriber(null)
+      }
+    }
+    
+    session.on('streamCreated', handleStreamCreated)
+    session.on('streamDestroyed', handleStreamDestroyed)
+    
+    // 이미 존재하는 스트림 확인
+    session.remoteConnections.forEach((connection: any) => {
+      if (connection.stream) {
+        handleStreamCreated({ stream: connection.stream })
+      }
+    })
+    
+    return () => {
+      session.off('streamCreated', handleStreamCreated)
+      session.off('streamDestroyed', handleStreamDestroyed)
+    }
+  }, [session])
+  
+  // subscriber를 아티스트 비디오 엘리먼트에 연결
+  useEffect(() => {
+    const videoElement = artistVideoRef.current
+    if (!videoElement || !otherParticipantSubscriber) return
+    
+    try {
+      otherParticipantSubscriber.addVideoElement(videoElement)
+      console.log('PhotoModeModal - 아티스트 비디오 연결됨')
+    } catch (error) {
+      console.error('PhotoModeModal - 아티스트 비디오 연결 실패:', error)
+    }
+  }, [otherParticipantSubscriber])
+  
+  // 스페이스바 키보드 이벤트 처리
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      // 스페이스바를 누르고, 다른 입력 필드에 포커스가 없을 때
+      if (e.code === 'Space' && e.target === document.body) {
+        e.preventDefault() // 스페이스바 기본 동작(스크롤) 방지
+        handleTakePhoto()
+      }
+    }
+    
+    document.addEventListener('keydown', handleKeyPress)
+    
+    return () => {
+      document.removeEventListener('keydown', handleKeyPress)
+    }
+  }, [currentPhotoIndex]) // currentPhotoIndex를 의존성에 추가
+  const handleTakePhoto = async () => {
+    if (currentPhotoIndex > 5) {
       resetPhotoMode()
+      return
+    }
+    
+    const canvas = canvasRef.current
+    const artistVideo = artistVideoRef.current
+    const fanVideo = fanVideoRef.current
+    
+    if (!canvas) {
+      console.error('Canvas를 찾을 수 없습니다')
+      return
+    }
+    
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      console.error('Canvas context를 가져올 수 없습니다')
+      return
+    }
+    
+    // Canvas 크기 설정
+    canvas.width = PHOTO_CONFIG.CANVAS_WIDTH
+    canvas.height = PHOTO_CONFIG.CANVAS_HEIGHT
+    
+    // 배경 흰색으로 초기화
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, PHOTO_CONFIG.CANVAS_WIDTH, PHOTO_CONFIG.CANVAS_HEIGHT)
+    
+    try {
+      // 왼쪽: 아티스트 캠
+      if (isFanPage && otherParticipantSubscriber && artistVideo) {
+        ctx.drawImage(artistVideo, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
+      } else if (!isFanPage && fanVideo && stream) {
+        ctx.drawImage(fanVideo, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
+      } else {
+        const img = new Image()
+        img.src = juyeonImage
+        await new Promise((resolve) => { img.onload = resolve })
+        ctx.drawImage(img, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
+      }
+      
+      // 오른쪽: 팬 캠 (좌우반전)
+      if (isFanPage && fanVideo && stream) {
+        ctx.save()
+        ctx.translate(PHOTO_CONFIG.FRAME_WIDTH * 2, 0)
+        ctx.scale(-1, 1)
+        ctx.drawImage(fanVideo, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
+        ctx.restore()
+      } else if (!isFanPage && otherParticipantSubscriber && artistVideo) {
+        ctx.drawImage(artistVideo, PHOTO_CONFIG.FRAME_WIDTH, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
+      } else {
+        ctx.fillStyle = '#cce5ff'
+        ctx.fillRect(PHOTO_CONFIG.FRAME_WIDTH, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
+      }
+      
+      // 중간 구분선 추가 (옵션)
+      if (PHOTO_CONFIG.GAP > 0) {
+        ctx.fillStyle = '#333'
+        ctx.fillRect(
+          PHOTO_CONFIG.FRAME_WIDTH - PHOTO_CONFIG.GAP / 2,
+          0,
+          PHOTO_CONFIG.GAP,
+          PHOTO_CONFIG.FRAME_HEIGHT
+        )
+      }
+      
+      // 이미지 데이터 추출
+      const photoData = canvas.toDataURL('image/jpeg', PHOTO_CONFIG.QUALITY)
+      
+      // 촬영된 사진 저장
+      setCapturedPhotos(prev => [...prev, photoData])
+      
+      console.log(`사진 ${currentPhotoIndex}장 촬영 완료`)
+      console.log('촬영된 사진 보기:', photoData)
+      
+      // 개발자 도구 콘솔에서 사진 보기 위한 전역 변수 설정
+      ;(window as any).lastPhoto = photoData
+      ;(window as any).allPhotos = [...capturedPhotos, photoData]
+      console.log('💡 콘솔에서 확인: window.lastPhoto (마지막 사진), window.allPhotos (전체 사진)')
+      
+      // 카운터 증가
+      setCurrentPhotoIndex(currentPhotoIndex + 1)
+      
+    } catch (error) {
+      console.error('사진 촬영 중 오류:', error)
     }
   }
 
@@ -80,12 +259,13 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
         <div
           style={{
             display: 'flex',
-            gap: '4px',
+            gap: '0',
             width: '600px',
             height: '400px',
             border: '3px solid #333',
             padding: '8px',
             backgroundColor: '#f5f5f5',
+            position: 'relative',
           }}
         >
           {/* 첫 번째 컷 - Artist CAM */}
@@ -104,20 +284,53 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
               overflow: 'hidden',
             }}
           >
-            {/* 기본 아티스트 이미지 */}
-            <img
-              src={juyeonImage}
-              alt="Artist Juyeon"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none'
-              }}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                opacity: 0.8,
-              }}
-            />
+            {/* 실제 아티스트 비디오 또는 정적 이미지 */}
+            {isFanPage && otherParticipantSubscriber ? (
+              <video
+                ref={artistVideoRef}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                }}
+                autoPlay
+                playsInline
+                muted
+              />
+            ) : !isFanPage && camOn && stream ? (
+              // 아티스트 페이지에서는 자신의 비디오를 왼쪽에
+              <video
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                }}
+                ref={(video) => {
+                  if (video && stream) {
+                    video.srcObject = stream
+                    video.play().catch(console.error)
+                  }
+                }}
+                autoPlay
+                muted
+                playsInline
+              />
+            ) : (
+              // 폴백: 정적 이미지
+              <img
+                src={juyeonImage}
+                alt="Artist Juyeon"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none'
+                }}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  opacity: 0.8,
+                }}
+              />
+            )}
             <div
               style={{
                 position: 'absolute',
@@ -130,7 +343,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                 fontSize: '12px',
               }}
             >
-              Artist CAM
+              {isFanPage ? 'Artist CAM' : 'My CAM'}
             </div>
           </div>
 
@@ -150,40 +363,40 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
               overflow: 'hidden',
             }}
           >
-            {camOn && stream ? (
+            {isFanPage && camOn && stream ? (
+              // 팬 페이지: 자신의 비디오를 오른쪽에 (좌우반전)
               <video
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                }}
                 ref={(video) => {
                   if (video && stream) {
-                    console.log(
-                      'PhotoModeModal: 비디오에 스트림 연결 중...',
-                      stream,
-                    )
+                    fanVideoRef.current = video
                     video.srcObject = stream
                     video.play().catch((error) => {
                       console.error('PhotoModeModal: 비디오 재생 오류:', error)
                     })
                   }
                 }}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  transform: 'scaleX(-1)',
+                }}
                 autoPlay
                 muted
                 playsInline
-                onLoadedMetadata={() => {
-                  console.log('PhotoModeModal: 비디오 메타데이터 로드됨')
+              />
+            ) : !isFanPage && otherParticipantSubscriber ? (
+              // 아티스트 페이지: 팬 비디오를 오른쪽에
+              <video
+                ref={artistVideoRef}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
                 }}
-                onCanPlay={() => {
-                  console.log('PhotoModeModal: 비디오 재생 준비됨')
-                }}
-                onPlay={() => {
-                  console.log('PhotoModeModal: 비디오 재생 시작됨')
-                }}
-                onError={(e) => {
-                  console.error('PhotoModeModal: 비디오 에러:', e)
-                }}
+                autoPlay
+                playsInline
+                muted
               />
             ) : (
               <div
@@ -216,10 +429,18 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                 fontSize: '12px',
               }}
             >
-              Fan CAM {camOn && stream && '● LIVE'}
+              {isFanPage ? 'Fan CAM' : 'Fan CAM'} {((isFanPage && camOn && stream) || (!isFanPage && otherParticipantSubscriber)) && '● LIVE'}
             </div>
           </div>
         </div>
+        
+        {/* Hidden Canvas for photo capture */}
+        <canvas
+          ref={canvasRef}
+          style={{ display: 'none' }}
+          width={PHOTO_CONFIG.CANVAS_WIDTH}
+          height={PHOTO_CONFIG.CANVAS_HEIGHT}
+        />
 
         {/* 하단 컨트롤 영역 */}
         <div
@@ -293,10 +514,64 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
               color: '#333',
             }}
           >
-            {currentPhotoIndex} / 5
+            {currentPhotoIndex - 1} / 5
+          </div>
+          
+          {/* 스페이스바 안내 */}
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '-30px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              fontSize: '12px',
+              color: '#666',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            💡 Tip: 스페이스바를 눌러서 촬영할 수도 있어요!
           </div>
         </div>
 
+        {/* 개발용 임시 미리보기 (촬영된 사진이 있을 때만 표시) */}
+        {capturedPhotos.length > 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '20px',
+              left: '20px',
+              display: 'flex',
+              gap: '5px',
+              padding: '5px',
+              backgroundColor: 'rgba(0,0,0,0.5)',
+              borderRadius: '4px',
+            }}
+          >
+            {capturedPhotos.slice(-3).map((photo, index) => (
+              <img
+                key={index}
+                src={photo}
+                alt={`촬영 ${index + 1}`}
+                style={{
+                  width: '60px',
+                  height: '30px',
+                  objectFit: 'cover',
+                  border: '1px solid white',
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  // 클릭하면 새 탭에서 원본 크기로 보기
+                  const newWindow = window.open()
+                  if (newWindow) {
+                    newWindow.document.write(`<img src="${photo}" style="max-width:100%">`)
+                  }
+                }}
+                title="클릭하면 원본 크기로 볼 수 있습니다"
+              />
+            ))}
+          </div>
+        )}
+        
         {/* 닫기 버튼 */}
         <button
           onClick={handleCloseModal}

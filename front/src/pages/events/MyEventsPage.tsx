@@ -97,8 +97,7 @@ const MyEventsPage: React.FC = () => {
   )
 
   return (
-    <>
-      <div style={{ height: '11vh' }} />
+    <div className="pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 */}
         <EventListHeader
@@ -187,7 +186,7 @@ const MyEventsPage: React.FC = () => {
           </>
         )}
       </div>
-    </>
+    </div>
   )
 }
 

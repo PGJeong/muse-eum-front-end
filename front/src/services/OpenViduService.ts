@@ -149,6 +149,27 @@ export class OpenViduService {
   }
 
   /**
+   * 시그널 전송
+   */
+  async sendSignal(type: string, data?: string): Promise<void> {
+    if (!this.session) {
+      console.error('세션이 없어 시그널을 전송할 수 없습니다')
+      return
+    }
+
+    try {
+      await this.session.signal({
+        type,
+        data,
+      })
+      console.log('시그널 전송 성공:', type, data)
+    } catch (error) {
+      console.error('시그널 전송 실패:', error)
+      throw error
+    }
+  }
+
+  /**
    * 이벤트 리스너 설정
    */
   private setupEventListeners(): void {

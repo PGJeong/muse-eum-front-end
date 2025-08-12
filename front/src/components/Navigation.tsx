@@ -1,106 +1,118 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useAuthStore } from '@/store/useAuthStore'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import AuthButtons from '@/components/common/AuthButtons'
 import MobileMenuButton from '@/components/common/MobileMenuButton'
 
 const Navigation: React.FC = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isManagerMenuOpen, setIsManagerMenuOpen] = useState(false)
   const [showNav, setShowNav] = useState(false)
   const { user, isAuthenticated, logout } = useAuthStore()
   const managerMenuRef = useRef<HTMLDivElement>(null)
 
-  // 스크롤 감지하여 네비게이션 표시/숨김
+  // 네비게이션 바 표시/숨김 로직
   useEffect(() => {
-    const handleScroll = (event: Event) => {
-      const target = event.target as HTMLElement
-      if (target) {
-        const scrollY = target.scrollTop
-        // 50px 이상 스크롤하면 네비게이션 표시
-        setShowNav(scrollY > 50)
-        console.log('스크롤 위치:', scrollY, '네비 표시:', scrollY > 50) // 디버그용
-      }
+    const hideNavigationPaths = [
+      '/login',
+      '/signup',
+    ]
+    
+    // 동적 경로 패턴들
+    const hideNavigationPatterns = [
+      /^\/waiting-room\/.*$/,
+      /^\/video-room$/,
+      /^\/artist-video-room\/.*$/,
+    ]
+    
+    const isHomePage = location.pathname === '/'
+    const shouldHideNav = hideNavigationPaths.includes(location.pathname) || 
+                         hideNavigationPatterns.some(pattern => pattern.test(location.pathname))
+    
+    if (shouldHideNav) {
+      // 특정 페이지에서는 네비게이션 바 완전 숨김
+      setShowNav(false)
+      // Hero Section 상태는 더 이상 필요하지 않음
+      return
+    }
+    
+    if (!isHomePage) {
+      // 홈페이지가 아니면 항상 표시
+      setShowNav(true)
+      // Hero Section 상태는 더 이상 필요하지 않음
+      return
     }
 
-    let scrollContainer: Element | null = null
+    // 홈페이지인 경우 스크롤 감지
+    const handleScroll = () => {
+      const scrollContainer = document.querySelector('.snap-y.snap-mandatory.overflow-y-scroll')
+      if (!scrollContainer) return
 
-    // 여러 방법으로 스크롤 컨테이너 찾기
-    const findScrollContainer = () => {
-      // 방법 1: 클래스 조합으로 찾기
-      scrollContainer = document.querySelector(
-        '.snap-y.snap-mandatory.overflow-y-scroll',
-      )
-      if (scrollContainer) return scrollContainer
-
-      // 방법 2: 각각의 클래스로 찾기
-      scrollContainer = document.querySelector('.snap-y')
-      if (scrollContainer) return scrollContainer
-
-      // 방법 3: overflow-y-scroll만으로 찾기
-      scrollContainer = document.querySelector('.overflow-y-scroll')
-      if (scrollContainer) return scrollContainer
-
-      // 방법 4: z-10 클래스를 가진 스크롤 가능한 div (HomePage의 메인 컨테이너)
-      scrollContainer = document.querySelector(
-        '.relative.z-10[style*="scroll-behavior"]',
-      )
-      if (scrollContainer) return scrollContainer
-
-      // 방법 5: 높이가 screen이고 overflow가 scroll인 요소
-      const elements = document.querySelectorAll('div')
-      for (const element of elements) {
-        const styles = window.getComputedStyle(element)
-        if (styles.overflowY === 'scroll' && styles.height === '100vh') {
-          scrollContainer = element
-          return scrollContainer
-        }
-      }
-
-      console.log('스크롤 컨테이너를 찾을 수 없습니다')
-      return null
+      const scrollY = scrollContainer.scrollTop
+      const isInHero = scrollY < 100 // Hero Section 기준점
+      
+      setShowNav(!isInHero) // Hero Section에 있으면 숨김, 벗어나면 표시
     }
 
-    // DOM이 완전히 로드된 후 실행
-    const initScrollListener = () => {
-      const container = findScrollContainer()
-      if (container) {
-        console.log('스크롤 컨테이너 발견:', container)
-        container.addEventListener('scroll', handleScroll, { passive: true })
-        return container
+    // 스크롤 컨테이너를 찾고 초기 상태 설정
+    const initializeNavigation = () => {
+      const scrollContainer = document.querySelector('.snap-y.snap-mandatory.overflow-y-scroll')
+      if (scrollContainer) {
+        // 초기 상태 설정
+        handleScroll()
+        // 이벤트 리스너 등록
+        scrollContainer.addEventListener('scroll', handleScroll, { passive: true })
+        return scrollContainer
       }
       return null
     }
 
-    // 여러 시점에서 시도
-    let foundContainer: Element | null = null
-
-    // 즉시 시도
-    foundContainer = initScrollListener()
-
-    // 100ms 후 재시도
-    const timer1 = setTimeout(() => {
-      if (!foundContainer) {
-        foundContainer = initScrollListener()
-      }
-    }, 100)
-
-    // 500ms 후 재시도
-    const timer2 = setTimeout(() => {
-      if (!foundContainer) {
-        foundContainer = initScrollListener()
-      }
-    }, 500)
+    // 여러 시점에서 초기화 시도
+    let scrollContainer = initializeNavigation()
+    
+    // DOM이 완전히 로드되지 않았을 경우를 위한 재시도
+    const retryTimers: NodeJS.Timeout[] = []
+    
+    if (!scrollContainer) {
+      [100, 300, 500].forEach(delay => {
+        const timer = setTimeout(() => {
+          if (!scrollContainer) {
+            scrollContainer = initializeNavigation()
+          }
+        }, delay)
+        retryTimers.push(timer)
+      })
+    }
 
     return () => {
-      clearTimeout(timer1)
-      clearTimeout(timer2)
-      if (foundContainer) {
-        foundContainer.removeEventListener('scroll', handleScroll)
+      // 타이머 정리
+      retryTimers.forEach(timer => clearTimeout(timer))
+      
+      // 이벤트 리스너 정리
+      if (scrollContainer) {
+        scrollContainer.removeEventListener('scroll', handleScroll)
       }
     }
-  }, [])
+  }, [location.pathname])
+
+  // 페이지 전환 후 즉시 스크롤 위치 체크
+  useEffect(() => {
+    if (location.pathname === '/') {
+      // 홈페이지로 돌아왔을 때 현재 스크롤 위치 즉시 확인
+      const timer = setTimeout(() => {
+        const scrollContainer = document.querySelector('.snap-y.snap-mandatory.overflow-y-scroll')
+        if (scrollContainer) {
+          const scrollY = scrollContainer.scrollTop
+          const isInHero = scrollY < 100
+          setShowNav(!isInHero)
+        }
+      }, 50) // 매우 빠른 체크
+
+      return () => clearTimeout(timer)
+    }
+  }, [location])
 
   const handleLogout = async () => {
     try {
