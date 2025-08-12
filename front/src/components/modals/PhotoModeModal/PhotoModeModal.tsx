@@ -366,13 +366,6 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
             {isFanPage && camOn && stream ? (
               // 팬 페이지: 자신의 비디오를 오른쪽에 (좌우반전)
               <video
-                ref={fanVideoRef}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  transform: 'scaleX(-1)',
-                }}
                 ref={(video) => {
                   if (video && stream) {
                     fanVideoRef.current = video
@@ -381,6 +374,12 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                       console.error('PhotoModeModal: 비디오 재생 오류:', error)
                     })
                   }
+                }}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  transform: 'scaleX(-1)',
                 }}
                 autoPlay
                 muted

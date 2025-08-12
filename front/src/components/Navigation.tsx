@@ -10,7 +10,6 @@ const Navigation: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isManagerMenuOpen, setIsManagerMenuOpen] = useState(false)
   const [showNav, setShowNav] = useState(false)
-  const [isInHeroSection, setIsInHeroSection] = useState(false)
   const { user, isAuthenticated, logout } = useAuthStore()
   const managerMenuRef = useRef<HTMLDivElement>(null)
 
@@ -35,14 +34,14 @@ const Navigation: React.FC = () => {
     if (shouldHideNav) {
       // 특정 페이지에서는 네비게이션 바 완전 숨김
       setShowNav(false)
-      setIsInHeroSection(false)
+      // Hero Section 상태는 더 이상 필요하지 않음
       return
     }
     
     if (!isHomePage) {
       // 홈페이지가 아니면 항상 표시
       setShowNav(true)
-      setIsInHeroSection(false)
+      // Hero Section 상태는 더 이상 필요하지 않음
       return
     }
 
@@ -54,7 +53,6 @@ const Navigation: React.FC = () => {
       const scrollY = scrollContainer.scrollTop
       const isInHero = scrollY < 100 // Hero Section 기준점
       
-      setIsInHeroSection(isInHero)
       setShowNav(!isInHero) // Hero Section에 있으면 숨김, 벗어나면 표시
     }
 
@@ -108,7 +106,6 @@ const Navigation: React.FC = () => {
         if (scrollContainer) {
           const scrollY = scrollContainer.scrollTop
           const isInHero = scrollY < 100
-          setIsInHeroSection(isInHero)
           setShowNav(!isInHero)
         }
       }, 50) // 매우 빠른 체크
