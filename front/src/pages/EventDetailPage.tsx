@@ -222,8 +222,7 @@ const EventDetailPage = () => {
   }
 
   return (
-    <>
-      <div style={{ height: '11vh' }} />
+    <div className="pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           {/* 이벤트 이미지 */}
@@ -378,7 +377,7 @@ const EventDetailPage = () => {
           </div>
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
