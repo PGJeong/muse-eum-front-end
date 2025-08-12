@@ -1,23 +1,19 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import type { ChatRoom, ChatMessage } from '../../types/index';
-import { sendMessage } from '../../api/chat';
+import React, { useState, useRef, useEffect, useCallback } from 'react'
+import type { ChatRoom } from '../../types/index'
 
 interface ChatConversationProps {
-  selectedChat?: ChatRoom;
-  onMessageSent: (message: ChatMessage) => void;
+  selectedChat?: ChatRoom
+  sendTextMessage: (receiverUuid: string, body: string) => Promise<void>
 }
 
-const ChatConversation = React.memo<ChatConversationProps>(({ 
-  selectedChat, 
-  onMessageSent 
-}) => {
+const ChatConversation = React.memo<ChatConversationProps>(({ selectedChat, sendTextMessage }) => {
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
   }, []);
 
   useEffect(() => {
@@ -45,38 +41,27 @@ const ChatConversation = React.memo<ChatConversationProps>(({
   }, []);
 
   const formatTime = useCallback((timestamp: string) => {
-    return new Date(timestamp).toLocaleTimeString('ko-KR', { 
-      hour: '2-digit', 
-      minute: '2-digit',
-      hour12: false 
-    });
-  }, []);
+    // timestamp는 ISO 문자열(수신 sentAt을 변환한 값)이라고 가정
+    const d = new Date(timestamp)
+    const timeStr = d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })
+    return `${timeStr}`
+  }, [])
 
   const handleSendMessage = useCallback(async () => {
-    if (!message.trim() || !selectedChat || isSending) return;
-
-    setIsSending(true);
+    if (!message.trim() || !selectedChat || isSending) return
+    setIsSending(true)
     try {
-      const response = await sendMessage({
-        roomId: selectedChat.id,
-        content: message.trim()
-      });
-
-      if (response.success) {
-        onMessageSent(response.message);
-        setMessage('');
-        // 메시지 전송 후 입력창에 포커스 유지
-        setTimeout(() => {
-          inputRef.current?.focus();
-        }, 0);
-      }
+      await sendTextMessage(selectedChat.id, message.trim())
+      setMessage('')
+      setTimeout(() => {
+        inputRef.current?.focus()
+      }, 0)
     } catch (error) {
-      console.error('메시지 전송 실패:', error);
-      // 에러 처리 (토스트 메시지 등)
+      console.error('메시지 전송 실패:', error)
     } finally {
-      setIsSending(false);
+      setIsSending(false)
     }
-  }, [message, selectedChat, isSending, onMessageSent]);
+  }, [message, selectedChat, isSending, sendTextMessage])
 
   const handleKeyPress = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -129,12 +114,6 @@ const ChatConversation = React.memo<ChatConversationProps>(({
               {selectedChat.participant.eventTitle}
             </p>
           </div>
-          {selectedChat.participant.isOnline && (
-            <div className="flex items-center space-x-1 sm:space-x-2 bg-green-50 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <span className="text-xs text-green-700 font-medium">온라인</span>
-            </div>
-          )}
         </div>
       </div>
 
@@ -164,9 +143,7 @@ const ChatConversation = React.memo<ChatConversationProps>(({
                 <div className={`flex items-center mt-1 space-x-1 ${
                   msg.isFromManager ? 'justify-end' : 'justify-start'
                 }`}>
-                  <span className="text-xs text-gray-500">
-                    {formatTime(msg.timestamp)}
-                  </span>
+                   <span className="text-xs text-gray-500">{formatTime(msg.timestamp)}</span>
                 </div>
               </div>
             </div>

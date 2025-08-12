@@ -287,10 +287,8 @@ export const useMyEvents = (): UseMyEventsReturn => {
 
   // 대본 작성 핸들러
   const handleWriteScript = useCallback((eventId: number) => {
-    // TODO: 실제 대본 작성 페이지로 이동
-    console.log('대본 작성:', eventId)
-    // 예: navigate(`/events/${eventId}/script`)
-  }, [])
+    navigate(`/script/${eventId}`)
+  }, [navigate])
 
   return {
     events,

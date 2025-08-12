@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useAuthStore } from '@/store/useAuthStore'
+import { isManager } from '@/utils/role'
 import { useNavigate, useLocation } from 'react-router-dom'
 import AuthButtons from '@/components/common/AuthButtons'
 import MobileMenuButton from '@/components/common/MobileMenuButton'
@@ -124,7 +125,7 @@ const Navigation: React.FC = () => {
     }
   }
 
-  const isManager = user?.role === 'MANAGER'
+  const isManagerUser = user ? isManager(user) : false
 
   // 드롭다운 메뉴 외부 클릭 감지
   useEffect(() => {
@@ -205,12 +206,12 @@ const Navigation: React.FC = () => {
             <NavLink to="/events">이벤트</NavLink>
 
             {/* 팬/아티스트 전용 입장하기 메뉴 */}
-            {isAuthenticated && !isManager && (
+            {isAuthenticated && !isManagerUser && (
               <NavLink to="/enter">입장하기</NavLink>
             )}
 
             {/* 매니저 전용 메뉴 */}
-            {isAuthenticated && isManager && (
+            {isAuthenticated && isManagerUser && (
               <>
                 <NavLink to="/manager/chat">1:1 채팅</NavLink>
                 <div className="relative" ref={managerMenuRef}>
@@ -290,7 +291,7 @@ const Navigation: React.FC = () => {
               </NavLink>
 
               {/* 모바일 팬/아티스트 전용 입장하기 메뉴 */}
-              {isAuthenticated && !isManager && (
+              {isAuthenticated && !isManagerUser && (
                 <NavLink
                   to="/enter"
                   isMobile
@@ -301,7 +302,7 @@ const Navigation: React.FC = () => {
               )}
 
               {/* 모바일 매니저 메뉴 */}
-              {isAuthenticated && isManager && (
+              {isAuthenticated && isManagerUser && (
                 <>
                   <NavLink
                     to="/manager/chat"

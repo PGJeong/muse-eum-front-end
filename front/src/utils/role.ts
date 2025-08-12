@@ -1,5 +1,10 @@
 import type { User } from '@/types/auth'
 
+function normalizeRole(role?: string): string {
+  if (!role) return ''
+  return role.replace(/^ROLE_/i, '').toUpperCase()
+}
+
 /**
  * 사용자 역할 관련 유틸리티 함수들
  */
@@ -10,7 +15,7 @@ import type { User } from '@/types/auth'
  * @returns 팬이면 true
  */
 export function isFan(user: User): boolean {
-  return user.role === 'FAN' || user.userType === 'fan'
+  return normalizeRole(user.role) === 'FAN' || user.userType === 'fan'
 }
 
 /**
@@ -19,7 +24,7 @@ export function isFan(user: User): boolean {
  * @returns 매니저이면 true
  */
 export function isManager(user: User): boolean {
-  return user.role === 'MANAGER' || user.userType === 'manager'
+  return normalizeRole(user.role) === 'MANAGER' || user.userType === 'manager'
 }
 
 /**
@@ -28,7 +33,7 @@ export function isManager(user: User): boolean {
  * @returns 아티스트이면 true
  */
 export function isArtist(user: User): boolean {
-  return user.role === 'ARTIST' || user.userType === 'artist'
+  return normalizeRole(user.role) === 'ARTIST' || user.userType === 'artist'
 }
 
 /**
@@ -37,7 +42,7 @@ export function isArtist(user: User): boolean {
  * @returns 역할 (대문자)
  */
 export function getUserRole(user: User): string {
-  return user.role || user.userType.toUpperCase()
+  return normalizeRole(user.role) || user.userType.toUpperCase()
 }
 
 /**

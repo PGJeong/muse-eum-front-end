@@ -8,6 +8,10 @@ export default defineConfig({
   css: {
     postcss: './postcss.config.js',
   },
+  define: {
+    // 일부 브라우저 번들에서 사용되는 Node 글로벌을 브라우저 글로벌로 매핑
+    global: 'globalThis',
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -69,18 +73,37 @@ export default defineConfig({
   //           console.log('Sending Request to the Target:', req.method, req.url)
   //         })
 
-  //         // ✅ 서버 → 클라이언트 응답 시 로그
-  //         proxy.on('proxyRes', (proxyRes, req, _res) => {
-  //           console.log(
-  //             'Received Response from the Target:',
-  //             proxyRes.statusCode,
-  //             req.url,
-  //           )
-  //         })
-  //       },
-  //     },
-  //   },
-  // },
+          // ✅ 서버 → 클라이언트 응답 시 로그
+          proxy.on('proxyRes', (proxyRes, req, _res) => {
+            console.log(
+              'Received Response from the Target:',
+              proxyRes.statusCode,
+              req.url,
+            )
+          })
+        },
+      },
+      // 📌 SockJS/STOMP 채팅 엔드포인트 프록시 (개발 환경)
+      // Dev에서는 동일 출처로 접속하기 위해 Vite가 8443 포트의 백엔드를 중계
+      '/ws-chat': {
+        target: 'http://i13e204.p.ssafy.io:8443',
+        changeOrigin: true,
+        ws: true,
+        secure: false,
+        configure: (proxy, _options) => {
+          proxy.on('error', (err, _req, _res) => {
+            console.log('ws proxy error', err)
+          })
+          proxy.on('proxyReq', (_proxyReq, req, _res) => {
+            console.log('WS Sending Request:', req.method, req.url)
+          })
+          proxy.on('proxyRes', (proxyRes, req, _res) => {
+            console.log('WS Received Response:', proxyRes.statusCode, req.url)
+          })
+        },
+      },
+    },
+  },
 
   /* 
   📝 프록시 작동 원리:

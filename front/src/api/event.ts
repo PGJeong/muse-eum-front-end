@@ -103,19 +103,17 @@ export const eventAPI = {
       message: data.message,
       code: data.code,
       result: {
-        event: {
-          id: Number(id),
-          name: data.result.name,
-          imageUrl: data.result.imageUrl,
-          startAt: data.result.startAt,
-          endAt: data.result.endAt,
-          status,
-          description: data.result.description,
-          calltime: data.result.calltime,
-          breaktime: data.result.breaktime,
-          managerUuId: data.result.managerUuid,
-        },
-      } as Event & { event: any },
+        id: Number(id),
+        name: data.result.name,
+        imageUrl: data.result.imageUrl,
+        startAt: data.result.startAt,
+        endAt: data.result.endAt,
+        status,
+        description: data.result.description,
+        calltime: data.result.calltime,
+        breaktime: data.result.breaktime,
+        managerUuId: data.result.managerUuid,
+      },
     }
 
     return mapped
