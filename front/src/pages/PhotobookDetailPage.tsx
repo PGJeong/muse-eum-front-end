@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { archiveAPI } from '../api/archive'
-import type { Member, SmileCandidatesResponse } from '../types/photobook'
-import { getMockSmileStatus, getMockSmileCandidates, getMockSmileFinal, getMockPhotobookData } from '../mocks/photobookMockData'
+import type { Member } from '../types/photobook'
+
 import SmileDetectionModal from '../components/modals/SmileDetectionModal'
 import VideoEditModal from '../components/modals/VideoEditModal'
 
@@ -28,10 +28,7 @@ const PhotobookDetailPage: React.FC = () => {
   const [photoIndices, setPhotoIndices] = useState<{ [memberId: string]: number }>({})
   const [currentVideoUrl, setCurrentVideoUrl] = useState<string>('')
   
-  // 웃음탐지 모달 관련 상태
-  const [showSmileModal, setShowSmileModal] = useState(false)
-  const [smileCandidates, setSmileCandidates] = useState<SmileCandidatesResponse | null>(null)
-  const [isLoadingCandidates, setIsLoadingCandidates] = useState(false)
+
 
   // 실제 API 호출로 아카이브 상세 정보 가져오기
   useEffect(() => {
@@ -42,26 +39,16 @@ const PhotobookDetailPage: React.FC = () => {
         setLoading(true)
         setError(null)
         
-        let archiveData
-        
-        if (import.meta.env.DEV) {
-          try {
-            // 개발 환경에서 실제 API 시도
-            const response = await archiveAPI.getArchiveDetail(id)
-            archiveData = response
-            console.log('포토북 상세 정보 (실제 API):', archiveData)
-          } catch (err) {
-            console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-            // 목업 데이터 사용
-            const mockResponse = getMockPhotobookData(id)
-            archiveData = mockResponse.data
-            console.log('포토북 상세 정보 (목업):', archiveData)
-          }
-        } else {
-          // 프로덕션 환경에서는 실제 API만 사용
-          const response = await archiveAPI.getArchiveDetail(id)
-          archiveData = response
+        // 포토북 상세 정보 API가 404 에러로 실패하므로 임시 데이터 사용
+        console.log('포토북 상세 정보 API가 존재하지 않음, 임시 데이터 사용')
+        const archiveData = {
+          id: id,
+          title: `포토북 ${id}`,
+          releaseDate: '2024-01-01',
+          members: ['4310a6e2-45f5-4d8a-9ac4-aab6783d7d35', 'f1255923-bfc2-4463-85d3-08190b15af10'],
+          smileDetectionCompleted: false
         }
+        console.log('포토북 상세 정보 (임시 데이터):', archiveData)
         
         // API 응답을 PhotobookData 형태로 변환
         const photobookData: PhotobookData = {
@@ -101,23 +88,9 @@ const PhotobookDetailPage: React.FC = () => {
   // 웃음탐지 상태 확인 및 모달 표시
   const checkSmileDetectionStatus = async (photobookId: string) => {
     try {
-      let smileStatusResponse
-
-      if (import.meta.env.DEV) {
-        try {
-          // 개발 환경에서 실제 API 시도
-          smileStatusResponse = await archiveAPI.getSmileStatus(photobookId)
-          console.log('웃음탐지 상태 (실제 API):', smileStatusResponse)
-        } catch (err) {
-          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-          // 목업 데이터 사용
-          smileStatusResponse = getMockSmileStatus(photobookId)
-          console.log('웃음탐지 상태 (목업):', smileStatusResponse)
-        }
-      } else {
-        // 프로덕션 환경에서는 실제 API만 사용
-        smileStatusResponse = await archiveAPI.getSmileStatus(photobookId)
-      }
+      // 실제 API만 사용
+      const smileStatusResponse = await archiveAPI.getSmileStatus(photobookId)
+      console.log('웃음탐지 상태 (실제 API):', smileStatusResponse)
       
       if (smileStatusResponse.isSuccess) {
         // 새로운 API 응답 형식: result가 배열이므로 길이로 완료 여부 판단
@@ -132,10 +105,9 @@ const PhotobookDetailPage: React.FC = () => {
             setActiveSection(`member-${photobookData.members[0].id}`)
           }
         } else {
-          // 웃음탐지가 완료되지 않은 경우 - 모달 띄우기
-          console.log('웃음탐지 미완료 - 모달 띄우기')
-          await loadSmileCandidates(photobookId)
-          setShowSmileModal(true)
+          // 웃음탐지가 완료되지 않은 경우 - 바로 선택 모달 띄우기
+          console.log('웃음탐지 미완료 - 바로 선택 모달 띄우기')
+          setShowSmileDetectionModal(true)
         }
       } else {
         console.error('웃음탐지 상태 조회 실패:', smileStatusResponse.message)
@@ -153,52 +125,14 @@ const PhotobookDetailPage: React.FC = () => {
     }
   }
 
-  // 웃음탐지 후보 이미지 로드
-  const loadSmileCandidates = async (photobookId: string) => {
-    try {
-      setIsLoadingCandidates(true)
-      let candidatesResponse
 
-      // 실제 API 우선 시도 (스웨거에서 제공한 artistUuid 사용)
-      try {
-        // 스웨거에서 제공한 실제 artistUuid 사용
-        const artistUuid = '4310a6e2-45f5-4d8a-9ac4-aab6783d7d35'
-        console.log('웃음탐지 후보 API 호출:', { photobookId, artistUuid })
-        candidatesResponse = await archiveAPI.getSmileCandidates(photobookId, artistUuid)
-        console.log('웃음탐지 후보 (실제 API):', candidatesResponse)
-      } catch (err) {
-        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-        console.log('에러 상세:', err.response?.data || err.message)
-        candidatesResponse = getMockSmileCandidates(photobookId)
-        console.log('웃음탐지 후보 (목업):', candidatesResponse)
-      }
-
-      if (candidatesResponse.isSuccess) {
-        setSmileCandidates(candidatesResponse)
-      } else {
-        console.error('웃음탐지 후보 로드 실패:', candidatesResponse.message)
-      }
-    } catch (err) {
-      console.error('웃음탐지 후보 로드 중 에러:', err)
-    } finally {
-      setIsLoadingCandidates(false)
-    }
-  }
 
   // 웃음탐지 최종 이미지 로드
   const loadSmileFinalImages = async (photobookId: string) => {
     try {
-      let finalResponse
-
-      // 실제 API 우선 시도
-      try {
-        finalResponse = await archiveAPI.getSmileFinal(photobookId)
-        console.log('웃음탐지 최종 이미지 (실제 API):', finalResponse)
-      } catch (err) {
-        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-        finalResponse = getMockSmileFinal(photobookId)
-        console.log('웃음탐지 최종 이미지 (목업):', finalResponse)
-      }
+      // 실제 API만 사용
+      const finalResponse = await archiveAPI.getSmileFinal(photobookId)
+      console.log('웃음탐지 최종 이미지 (실제 API):', finalResponse)
 
       if (finalResponse.isSuccess) {
         // 최종 이미지를 멤버별로 매핑하여 저장
@@ -234,18 +168,84 @@ const PhotobookDetailPage: React.FC = () => {
     }
   }
 
-  // 모달 닫기
-  const handleCloseModal = () => {
-    setShowSmileModal(false)
-    setSmileCandidates(null)
+  // 실시간 기념사진 로드 (멤버별)
+  const loadLivePhotos = async (photobookId: string, memberId: string) => {
+    try {
+      console.log('실시간 기념사진 API 호출:', { photobookId, artistUuid: memberId })
+      const liveResponse = await archiveAPI.getLivePhotos(photobookId, memberId)
+      console.log('실시간 기념사진 (실제 API):', liveResponse)
+
+      if (liveResponse.isSuccess && photobookData) {
+        // 실시간 사진을 멤버별로 매핑하여 저장
+        const livePhotos = liveResponse.result.livePhotoList.map(item => ({
+          id: `live-${item.artistUuid}-${Date.now()}`,
+          url: item.imageUrl,
+          memberId: item.artistUuid,
+          timestamp: new Date().toISOString()
+        }))
+
+        const updatedMembers = photobookData.members.map(member => {
+          if (member.id === memberId) {
+            return {
+              ...member,
+              realtimePhotos: livePhotos
+            }
+          }
+          return member
+        })
+
+        setPhotobookData({
+          ...photobookData,
+          members: updatedMembers
+        })
+      } else {
+        console.error('실시간 기념사진 로드 실패:', liveResponse.message)
+      }
+    } catch (err) {
+      console.error('실시간 기념사진 로드 중 에러:', err)
+    }
   }
 
-  // 웃음탐지 시작하기 (모달에서)
-  const handleStartSmileDetection = () => {
-    // 웃음탐지 모달 열기
-    setShowSmileDetectionModal(true)
-    handleCloseModal()
+  // 전체 영상 로드 (멤버별)
+  const loadVideos = async (photobookId: string, memberId: string) => {
+    try {
+      console.log('전체 영상 API 호출:', { photobookId, artistUuid: memberId })
+      const videoResponse = await archiveAPI.getVideos(photobookId, memberId)
+      console.log('전체 영상 (실제 API):', videoResponse)
+
+      if (videoResponse.isSuccess && photobookData) {
+        // 영상을 멤버별로 매핑하여 저장
+        const videos = videoResponse.result.map(item => ({
+          id: `video-${item.videoRecordingId}`,
+          url: item.fileUrl,
+          memberId: item.artistUuid,
+          duration: item.duration,
+          timestamp: new Date().toISOString()
+        }))
+
+        const updatedMembers = photobookData.members.map(member => {
+          if (member.id === memberId) {
+            return {
+              ...member,
+              videos: videos
+            }
+          }
+          return member
+        })
+
+        setPhotobookData({
+          ...photobookData,
+          members: updatedMembers
+        })
+      } else {
+        console.error('전체 영상 로드 실패:', videoResponse.message)
+      }
+    } catch (err) {
+      console.error('전체 영상 로드 중 에러:', err)
+    }
   }
+
+
 
 
 
@@ -274,6 +274,16 @@ const PhotobookDetailPage: React.FC = () => {
       ...prev,
       [memberId]: tab
     }))
+
+    // 실시간 기념사진 탭을 클릭했을 때 해당 멤버의 실시간 사진 로드
+    if (tab === 'realtime' && id) {
+      loadLivePhotos(id, memberId)
+    }
+
+    // 전체 영상 다시보기 탭을 클릭했을 때 해당 멤버의 영상 로드
+    if (tab === 'video' && id) {
+      loadVideos(id, memberId)
+    }
   }
 
   const navigatePhotos = (memberId: string, direction: 'prev' | 'next') => {
@@ -349,7 +359,6 @@ const PhotobookDetailPage: React.FC = () => {
             photobookId={id || ''}
             members={photobookData.members}
             eventTitle={photobookData.eventTitle}
-            artistUuid="4310a6e2-45f5-4d8a-9ac4-aab6783d7d35"
           />
         )}
 
@@ -632,40 +641,47 @@ const PhotobookDetailPage: React.FC = () => {
                       </div>
                     )}
 
-                    {/* 전체 영상 다시보기 탭 */}
-                    {activeTabs[member.id] === 'video' && (
-                      <div>
-                        {member.videoUrl ? (
-                          <div>
-                            <div className="aspect-video rounded-lg overflow-hidden shadow-md mb-4">
-                              <video
-                                src={member.videoUrl}
-                                controls
-                                className="w-full h-full object-cover"
-                                poster="https://picsum.photos/800/450?random=video"
-                              >
-                                브라우저가 비디오를 지원하지 않습니다.
-                              </video>
-                            </div>
-                            <div className="flex justify-center mb-4">
-                              <button
-                                onClick={() => handleVideoEdit(member.videoUrl!)}
-                                className="px-6 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition-colors"
-                              >
-                                편집하기
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
-                            <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                            </svg>
-                            <p>영상이 없습니다.</p>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                                         {/* 전체 영상 다시보기 탭 */}
+                     {activeTabs[member.id] === 'video' && (
+                       <div>
+                         {member.videos && member.videos.length > 0 ? (
+                           <div>
+                             {member.videos.map((video, index) => (
+                               <div key={video.id} className="mb-6">
+                                 <div className="aspect-video rounded-lg overflow-hidden shadow-md mb-4">
+                                   <video
+                                     src={video.url}
+                                     controls
+                                     className="w-full h-full object-cover"
+                                     poster="https://picsum.photos/800/450?random=video"
+                                   >
+                                     브라우저가 비디오를 지원하지 않습니다.
+                                   </video>
+                                 </div>
+                                 <div className="flex justify-between items-center mb-4">
+                                   <div className="text-sm text-gray-600">
+                                     영상 {index + 1} • {Math.floor(video.duration / 60)}:{(video.duration % 60).toString().padStart(2, '0')}
+                                   </div>
+                                   <button
+                                     onClick={() => handleVideoEdit(video.url)}
+                                     className="px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition-colors text-sm"
+                                   >
+                                     편집하기
+                                   </button>
+                                 </div>
+                               </div>
+                             ))}
+                           </div>
+                         ) : (
+                           <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
+                             <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                             </svg>
+                             <p>영상이 없습니다.</p>
+                           </div>
+                         )}
+                       </div>
+                     )}
                   </div>
                 </div>
               </div>
@@ -674,86 +690,7 @@ const PhotobookDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 웃음탐지 모달 */}
-      {showSmileModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl p-6 max-w-2xl w-full mx-4">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-bold text-gray-900">웃음탐지 후보</h3>
-              <button
-                onClick={handleCloseModal}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            
-            {isLoadingCandidates ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-4"></div>
-                <p className="text-gray-600">웃음탐지 후보를 불러오는 중...</p>
-              </div>
-            ) : smileCandidates ? (
-              <div>
-                <p className="text-gray-700 mb-4">
-                  웃음탐지가 완료되지 않았습니다. 아티스트별로 최고의 웃음 사진을 선택해주세요.
-                </p>
-                
-                {/* 웃음탐지 후보 이미지 미리보기 */}
-                <div className="mb-6">
-                  <h4 className="text-sm font-medium text-gray-700 mb-3">후보 이미지 (8장)</h4>
-                  <div className="grid grid-cols-4 gap-2">
-                    {smileCandidates.result.imageUrl.slice(0, 8).map((imageUrl: string, index: number) => (
-                      <div key={index} className="aspect-square overflow-hidden rounded-lg">
-                        <img
-                          src={imageUrl}
-                          alt={`웃음탐지 후보 ${index + 1}`}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                
-                <div className="flex justify-end space-x-3">
-                  <button
-                    onClick={handleCloseModal}
-                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all duration-200"
-                  >
-                    취소
-                  </button>
-                  <button
-                    onClick={handleStartSmileDetection}
-                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-300"
-                  >
-                    웃음탐지 시작
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-gray-600 mb-4">웃음탐지 후보를 불러올 수 없습니다.</p>
-                <div className="flex justify-end space-x-3">
-                  <button
-                    onClick={handleCloseModal}
-                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all duration-200"
-                  >
-                    취소
-                  </button>
-                  <button
-                    onClick={handleStartSmileDetection}
-                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-300"
-                  >
-                    웃음탐지 시작
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      
     </div>
   )
 }

@@ -60,11 +60,16 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       setLoading(true)
       let response: SmileCandidatesResponse
 
-      // 실제 API 우선 시도 (props로 전달받은 artistUuid 사용)
+      // 실제 API 우선 시도 (현재 멤버의 ID를 artistUuid로 사용)
       try {
-        const uuid = artistUuid || '4310a6e2-45f5-4d8a-9ac4-aab6783d7d35' // 기본값으로 스웨거에서 제공한 값 사용
-        console.log('웃음탐지 후보 API 호출:', { photobookId, artistUuid: uuid })
-        response = await archiveAPI.getSmileCandidates(photobookId, uuid)
+        const currentMemberId = currentMember?.id
+        if (!currentMemberId) {
+          console.error('현재 멤버 ID가 없습니다.')
+          return
+        }
+        
+        console.log('웃음탐지 후보 API 호출:', { photobookId, artistUuid: currentMemberId })
+        response = await archiveAPI.getSmileCandidates(photobookId, currentMemberId)
         console.log('웃음탐지 후보 (실제 API):', response)
       } catch (err) {
         console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
@@ -124,7 +129,232 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   }
 
   // 프레임 이미지 경로 (public 폴더에 저장했다고 가정)
-  const POLAROID_FRAME_PATH = '/images/polaroide_frame.png'; // 실제 파일명으로 수정
+  const POLAROID_FRAME_PATH = '/images/polaroid_frame.png'; // 실제 파일명으로 수정
+
+  // Base64를 통한 이미지 합성 (CORS 우회)
+  const createMergedPhotoWithBase64 = async (imageUrls: string[]): Promise<string> => {
+    if (imageUrls.length !== 4) {
+      console.error('4장의 이미지가 필요합니다.');
+      return '';
+    }
+
+    // Canvas 생성
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) {
+      console.error('Canvas context를 가져올 수 없습니다.');
+      return '';
+    }
+
+    // 이미지를 Base64로 변환하는 함수
+    const imageToBase64 = (url: string): Promise<string> => {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'Anonymous';
+        
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Canvas context를 가져올 수 없습니다.'));
+            return;
+          }
+          
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+          
+          try {
+            const dataURL = canvas.toDataURL('image/jpeg', 0.8);
+            resolve(dataURL);
+          } catch (error) {
+            reject(error);
+          }
+        };
+        
+        img.onerror = () => {
+          // CORS 에러시 다른 방법 시도
+          fetch(url)
+            .then(response => response.blob())
+            .then(blob => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result as string);
+              reader.onerror = () => reject(new Error('이미지 변환 실패'));
+              reader.readAsDataURL(blob);
+            })
+            .catch(() => {
+              // 모든 방법 실패시 원본 URL 반환
+              resolve(url);
+            });
+        };
+        
+        img.src = url;
+      });
+    };
+
+    try {
+      // 4장의 이미지를 Base64로 변환
+      const base64Promises = imageUrls.map(async (url, index) => {
+        try {
+          const base64 = await imageToBase64(url);
+          console.log(`이미지 ${index + 1} Base64 변환 성공`);
+          return base64;
+        } catch (error) {
+          console.warn(`이미지 ${index + 1} Base64 변환 실패:`, error);
+          return url; // 실패시 원본 URL 사용
+        }
+      });
+      
+      const base64Images = await Promise.all(base64Promises);
+      
+      // Base64 이미지들을 Canvas에 로드
+      const imagePromises = base64Images.map(async (base64, index) => {
+        try {
+          return await new Promise<HTMLImageElement>((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error(`이미지 ${index + 1} 로드 실패`));
+            img.src = base64;
+          });
+        } catch (error) {
+          console.warn(`이미지 ${index + 1} 로드 실패:`, error);
+          return null;
+        }
+      });
+      
+      const loadedImages = await Promise.all(imagePromises);
+      const [img1, img2, img3, img4] = loadedImages;
+      
+      // 모든 이미지가 로드 실패한 경우
+      if (!img1 && !img2 && !img3 && !img4) {
+        throw new Error('모든 이미지 로드 실패');
+      }
+
+      // 캔버스 크기 설정 (4장 세로 배치)
+      const firstImg = img1 || img2 || img3 || img4;
+      const canvasWidth = firstImg ? firstImg.width : 800;
+      const canvasHeight = firstImg ? firstImg.height * 4 : 1200;
+
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+
+      // 배경을 흰색으로 채움
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 4장의 이미지를 세로로 배치
+      const imageHeight = canvasHeight / 4;
+      const images = [img1, img2, img3, img4];
+      
+      images.forEach((img, index) => {
+        if (img) {
+          const y = index * imageHeight;
+          ctx.drawImage(img, 0, y, canvasWidth, imageHeight);
+        }
+      });
+
+      // Canvas를 data URL로 변환
+      return canvas.toDataURL('image/jpeg', 0.8);
+    } catch (error) {
+      console.error('이미지 합성 중 오류 발생:', error);
+      throw error;
+    }
+  };
+
+  // CORS 문제를 우회하기 위한 프록시를 통한 이미지 합성
+  const createMergedPhotoWithProxy = async (imageUrls: string[]): Promise<string> => {
+    if (imageUrls.length !== 4) {
+      console.error('4장의 이미지가 필요합니다.');
+      return '';
+    }
+
+    // Canvas 생성
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) {
+      console.error('Canvas context를 가져올 수 없습니다.');
+      return '';
+    }
+
+    // 이미지 로드 (CORS 우회 시도)
+    const loadImage = (src: string): Promise<HTMLImageElement> => {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        
+        // 먼저 crossOrigin 없이 시도
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+          // 실패하면 crossOrigin 설정으로 재시도
+          const retryImg = new Image();
+          retryImg.crossOrigin = 'Anonymous';
+          retryImg.onload = () => resolve(retryImg);
+          retryImg.onerror = () => {
+            // 두 번째 시도도 실패하면 프록시 URL 시도
+            const proxyImg = new Image();
+            proxyImg.onload = () => resolve(proxyImg);
+            proxyImg.onerror = () => reject(new Error(`이미지 로드 실패: ${src}`));
+            // 프록시 URL 사용
+            const proxyUrl = `https://cors-anywhere.herokuapp.com/${src}`;
+            proxyImg.src = proxyUrl;
+          };
+          retryImg.src = src;
+        };
+        
+        img.src = src;
+      });
+    };
+
+    try {
+      // 4장의 사진을 로드
+      const imagePromises = imageUrls.map(async (url, index) => {
+        try {
+          return await loadImage(url);
+        } catch (error) {
+          console.warn(`이미지 ${index + 1} 로드 실패:`, url, error);
+          return null;
+        }
+      });
+      
+      const loadedImages = await Promise.all(imagePromises);
+      const [img1, img2, img3, img4] = loadedImages;
+      
+      // 모든 이미지가 로드 실패한 경우
+      if (!img1 && !img2 && !img3 && !img4) {
+        throw new Error('모든 이미지 로드 실패');
+      }
+
+      // 캔버스 크기 설정 (4장 세로 배치)
+      const firstImg = img1 || img2 || img3 || img4;
+      const canvasWidth = firstImg ? firstImg.width : 800;
+      const canvasHeight = firstImg ? firstImg.height * 4 : 1200;
+
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+
+      // 배경을 흰색으로 채움
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 4장의 이미지를 세로로 배치
+      const imageHeight = canvasHeight / 4;
+      const images = [img1, img2, img3, img4];
+      
+      images.forEach((img, index) => {
+        if (img) {
+          const y = index * imageHeight;
+          ctx.drawImage(img, 0, y, canvasWidth, imageHeight);
+        }
+      });
+
+      // Canvas를 data URL로 변환
+      return canvas.toDataURL('image/jpeg', 0.8);
+    } catch (error) {
+      console.error('이미지 합성 중 오류 발생:', error);
+      throw error;
+    }
+  };
 
   // 4장의 사진을 세로로 이어붙이고 폴라로이드 프레임을 추가하여 1장의 이미지로 생성
   const createMergedPhoto = async (imageUrls: string[]): Promise<string> => {
@@ -142,25 +372,61 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       return '';
     }
 
-    // 이미지 로드
+    // 이미지 로드 (CORS 에러 처리 개선)
     const loadImage = (src: string): Promise<HTMLImageElement> => {
       return new Promise((resolve, reject) => {
         const img = new Image();
-        img.crossOrigin = 'Anonymous'; // CORS 문제 방지
+        
+        // CORS 설정 시도
+        img.crossOrigin = 'Anonymous';
+        
         img.onload = () => resolve(img);
-        img.onerror = reject;
+        img.onerror = (error) => {
+          console.warn(`이미지 로드 실패 (CORS 가능성): ${src}`, error);
+          
+          // CORS 에러인 경우 crossOrigin을 제거하고 재시도
+          if (img.crossOrigin) {
+            const retryImg = new Image();
+            retryImg.onload = () => resolve(retryImg);
+            retryImg.onerror = () => {
+              // 두 번째 시도도 실패하면 프록시 URL 시도
+              console.warn('두 번째 시도도 실패, 프록시 URL 시도');
+              const proxyImg = new Image();
+              proxyImg.onload = () => resolve(proxyImg);
+              proxyImg.onerror = () => reject(new Error(`이미지 로드 실패: ${src}`));
+              // 프록시 URL 사용 (개발 환경에서만)
+              const proxyUrl = `https://cors-anywhere.herokuapp.com/${src}`;
+              proxyImg.src = proxyUrl;
+            };
+            retryImg.src = src;
+          } else {
+            reject(new Error(`이미지 로드 실패: ${src}`));
+          }
+        };
+        
         img.src = src;
       });
     };
 
     try {
-      // 먼저 4장의 사진을 로드
-      const [img1, img2, img3, img4] = await Promise.all([
-        loadImage(imageUrls[0]),
-        loadImage(imageUrls[1]),
-        loadImage(imageUrls[2]),
-        loadImage(imageUrls[3])
-      ]);
+      // 먼저 4장의 사진을 로드 (개별적으로 처리하여 일부 실패해도 계속 진행)
+      const imagePromises = imageUrls.map(async (url, index) => {
+        try {
+          return await loadImage(url);
+        } catch (error) {
+          console.warn(`이미지 ${index + 1} 로드 실패:`, url, error);
+          // 실패한 이미지는 기본 이미지로 대체
+          return null;
+        }
+      });
+      
+      const loadedImages = await Promise.all(imagePromises);
+      const [img1, img2, img3, img4] = loadedImages;
+      
+      // 모든 이미지가 로드 실패한 경우
+      if (!img1 && !img2 && !img3 && !img4) {
+        throw new Error('모든 이미지 로드 실패');
+      }
 
       // 프레임 이미지 로드 시도 (실패해도 계속 진행)
       let frameImg: HTMLImageElement | null = null;
@@ -181,9 +447,15 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         canvasHeight = frameImg.height;
       } else {
         // 프레임이 없으면 4장의 사진을 세로로 이어붙인 크기 계산
-        const firstImg = img1;
-        canvasWidth = firstImg.width;
-        canvasHeight = firstImg.height * 4; // 4장 세로 배치
+        const firstImg = img1 || img2 || img3 || img4;
+        if (firstImg) {
+          canvasWidth = firstImg.width;
+          canvasHeight = firstImg.height * 4; // 4장 세로 배치
+        } else {
+          // 기본 크기 설정
+          canvasWidth = 800;
+          canvasHeight = 1200;
+        }
       }
 
       canvas.width = canvasWidth;
@@ -250,10 +522,10 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         ctx.drawImage(img, x, y, drawWidth, drawHeight);
       };
 
-      drawPhoto(img1, singlePhotoHeight * 0);
-      drawPhoto(img2, singlePhotoHeight * 1);
-      drawPhoto(img3, singlePhotoHeight * 2);
-      drawPhoto(img4, singlePhotoHeight * 3);
+      if (img1) drawPhoto(img1, singlePhotoHeight * 0);
+      if (img2) drawPhoto(img2, singlePhotoHeight * 1);
+      if (img3) drawPhoto(img3, singlePhotoHeight * 2);
+      if (img4) drawPhoto(img4, singlePhotoHeight * 3);
 
       // Canvas 내용을 이미지 URL로 반환
       return canvas.toDataURL('image/png'); // PNG 형식으로 저장
@@ -273,19 +545,35 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
     setIsSaving(true)
     try {
-      // 4장의 사진을 합성하여 1장의 이미지 URL 생성
-      const mergedImageUrl = await createMergedPhoto(currentMemberSelected);
-      if (!mergedImageUrl) {
-        throw new Error('이미지 합성 실패');
+      console.log('선택된 이미지들:', currentMemberSelected);
+      
+      // 프론트엔드에서 이미지 합성 시도
+      console.log('프론트엔드에서 이미지 합성 시작...');
+      
+      let mergedImageUrl: string;
+      try {
+        // Base64를 통한 이미지 합성 시도
+        console.log('Base64를 통한 이미지 합성 시도...');
+        mergedImageUrl = await createMergedPhotoWithBase64(currentMemberSelected);
+        console.log('이미지 합성 성공:', mergedImageUrl ? '성공' : '실패');
+      } catch (error) {
+        console.warn('이미지 합성 실패, 개별 이미지로 대체:', error);
+        // 합성 실패시 개별 이미지들을 JSON으로 저장
+        const selectedImagesData = {
+          images: currentMemberSelected,
+          timestamp: new Date().toISOString(),
+          memberId: currentMember.id
+        };
+        mergedImageUrl = JSON.stringify(selectedImagesData);
       }
 
-      // 로컬에 우선 저장 (개발/목업 확인용)
+      // 로컬에 저장
       saveMergedPhoto(photobookId, currentMember.id, mergedImageUrl)
 
-      // API 요청 데이터 구성
+      // API 요청 데이터 구성 - 합성된 이미지 URL 또는 개별 이미지들
       const requestData = {
         artistUuid: currentMember.id,
-        selectedImages: [mergedImageUrl] // 합성된 이미지 URL을 배열로 전송
+        selectedImages: mergedImageUrl.startsWith('data:') ? [mergedImageUrl] : currentMemberSelected
       }
 
       // 실제 API 우선 시도
@@ -300,7 +588,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       }
 
       if (response.isSuccess) {
-        // 최종 결과에 합성된 이미지 추가 (로컬 저장 기준으로 동기화)
+        // 최종 결과에 합성된 이미지 추가
         setMergedPhotos(prev => ({
           ...prev,
           [currentMember.id]: mergedImageUrl
@@ -321,6 +609,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
           }
         } else {
           // 모든 멤버 선택 완료
+          console.log('모든 멤버 선택 완료, 웃음탐지 완료 처리 시작');
           await completeSmileDetection()
         }
       } else {
@@ -337,6 +626,8 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   // 웃음탐지 완료 처리
   const completeSmileDetection = async () => {
     try {
+      console.log('웃음탐지 완료 처리 시작...');
+      
       // 실제 API 우선 시도
       let response
       try {
@@ -348,9 +639,8 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       }
 
       if (response.isSuccess) {
-        // 최종 결과 표시: 로컬 저장된 이미지로 갱신
-        const local = getAllMergedPhotos(photobookId)
-        setMergedPhotos(local)
+        // 백엔드에서 합성 기능을 구현하지 않으므로 로컬 데이터 사용
+        console.log('백엔드에서 합성 기능을 구현하지 않으므로 로컬 데이터 사용');
         setShowFinalResult(true)
         setCurrentFinalPhotoIndex(0)
       }
@@ -388,21 +678,47 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   if (!isOpen) return null
 
     if (showFinalResult) {
-    const finalPhotoUrls = Object.values(mergedPhotos); // 합성된 사진들만 가져옴
-    const currentFinalPhotoUrl = finalPhotoUrls[currentFinalPhotoIndex];
+    console.log('showFinalResult에서 mergedPhotos:', mergedPhotos);
+    console.log('showFinalResult에서 currentFinalPhotoIndex:', currentFinalPhotoIndex);
+    
+    // mergedPhotos에서 합성된 이미지 또는 개별 이미지들을 가져옴
+    console.log('미리보기에서 mergedPhotos 확인:', mergedPhotos);
+    const finalPhotoUrls = Object.values(mergedPhotos).map(photoData => {
+      console.log('각 photoData 확인:', typeof photoData, photoData?.substring(0, 50));
+      
+      // 합성된 이미지인지 확인 (data:image로 시작하는지)
+      if (typeof photoData === 'string' && photoData.startsWith('data:image')) {
+        console.log('합성된 이미지 발견:', photoData.substring(0, 100));
+        return photoData; // 합성된 이미지 URL 반환
+      }
+      
+      // JSON 형태의 개별 이미지들인지 확인
+      try {
+        const parsed = JSON.parse(photoData as string);
+        console.log('파싱된 데이터:', parsed);
+        return parsed.images; // 선택된 이미지 배열 반환
+      } catch (error) {
+        console.warn('JSON 파싱 실패:', error);
+        return []; // 파싱 실패 시 빈 배열 반환
+      }
+    });
+    
+    console.log('finalPhotoUrls:', finalPhotoUrls);
+    const currentMemberPhoto = finalPhotoUrls[currentFinalPhotoIndex];
+    console.log('currentMemberPhoto:', currentMemberPhoto);
 
     return (
       <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-        <div className="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] flex flex-col relative">
+        <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[95vh] flex flex-col relative">
           {/* Header */}
           <div className="p-6 border-b border-gray-200 flex-shrink-0">
             <h2 className="text-2xl font-bold text-gray-900 text-center">
-              {eventTitle} - 최종 네컷사진
+              {eventTitle} - 나와 아티스트의 웃음 모먼트
             </h2>
           </div>
 
           {/* 네컷사진 표시 */}
-          <div className="flex-1 p-6 flex items-center justify-center relative">
+          <div className="flex-1 p-4 flex items-center justify-center relative overflow-auto">
             {/* 이전 버튼 */}
             <button
               onClick={prevFinalPhoto}
@@ -425,28 +741,64 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
               </svg>
             </button>
 
-            {currentFinalPhotoUrl ? (
-              <div className="flex flex-col items-center">
-                <img
-                  src={currentFinalPhotoUrl}
-                  alt={`최종 네컷사진 ${currentFinalPhotoIndex + 1}`}
-                  className="max-w-full max-h-[calc(90vh-150px)] object-contain" // 모달 높이에 맞춰 조정
-                />
-                <p className="mt-4 text-lg font-semibold text-gray-700">
-                  {members[currentFinalPhotoIndex]?.name}의 네컷사진 ({currentFinalPhotoIndex + 1} / {finalPhotoUrls.length})
+            {currentMemberPhoto ? (
+              <div className="flex flex-col items-center w-full h-full">
+                {/* 합성된 이미지인지 개별 이미지들인지 확인 */}
+                {typeof currentMemberPhoto === 'string' && currentMemberPhoto.startsWith('data:image') ? (
+                  // 합성된 이미지 표시
+                  <div className="bg-white p-3 shadow-lg max-w-[280px] w-full rounded-lg">
+                    <img
+                      src={currentMemberPhoto}
+                      alt="합성된 네컷사진"
+                      className="w-full h-auto object-contain"
+                      style={{ maxHeight: '400px' }}
+                    />
+                  </div>
+                ) : (
+                  // 개별 이미지들 표시 (선택 중 미리보기와 동일한 프레임, 크기 조정)
+                  <div className="bg-white border-2 border-gray-200 p-4 max-w-[320px] w-full" style={{ paddingBottom: 'calc(100% * 0.250)', maxHeight: '500px' }}>
+                    <div className="bg-gray-100 overflow-hidden h-full">
+                      <div className="grid grid-cols-1 gap-1 h-full" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
+                        {Array.from({ length: 4 }).map((_, index) => {
+                          const imageUrl = currentMemberPhoto[index];
+                          return (
+                            <div
+                              key={index}
+                              className="relative aspect-[8/3]"
+                            >
+                              {imageUrl ? (
+                                <img
+                                  src={imageUrl}
+                                  alt={`선택된 이미지 ${index + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                                  <span className="text-gray-400 text-sm">이미지 없음</span>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <p className="mt-3 text-base font-semibold text-gray-700 text-center">
+                  {members[currentFinalPhotoIndex]?.name}의 선택된 이미지들 ({currentFinalPhotoIndex + 1} / {finalPhotoUrls.length})
                 </p>
               </div>
             ) : (
-              <p className="text-gray-500">최종 사진을 불러오는 중...</p>
+              <p className="text-gray-500">선택된 이미지를 불러오는 중...</p>
             )}
           </div>
 
           {/* 완료 버튼 (사진 영역 밖에 위치) */}
-          <div className="p-6 border-t border-gray-200 flex-shrink-0">
+          <div className="p-4 border-t border-gray-200 flex-shrink-0">
             <div className="flex justify-end">
               <button
                 onClick={onClose}
-                className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-lg font-semibold"
+                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold"
               >
                 완료
               </button>

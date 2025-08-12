@@ -10,7 +10,9 @@ import type {
   SmileFinalResponse,
   SmileSelectionRequest,
   SmileSelectionResponse,
-  SmileStatusUpdateResponse
+  SmileStatusUpdateResponse,
+  LivePhotosResponse,
+  VideoResponse
 } from '@/types/photobook'
 
 export const archiveAPI = {
@@ -75,7 +77,7 @@ export const archiveAPI = {
     photobookId: string,
     data: SmileSelectionRequest
   ): Promise<SmileSelectionResponse> => {
-    const response = await apiClient.post(`/photobooks/${photobookId}/smile/status`, data)
+    const response = await apiClient.put(`/photobooks/${photobookId}/smile/status`, data)
     return response.data
   },
 
@@ -92,6 +94,30 @@ export const archiveAPI = {
    */
   getSmileFinal: async (photobookId: string): Promise<SmileFinalResponse> => {
     const response = await apiClient.get(`/photobooks/${photobookId}/smile`)
+    return response.data
+  },
+
+  /**
+   * 실시간 기념사진 조회 (멤버별)
+   */
+  getLivePhotos: async (photobookId: string, artistUuid?: string): Promise<LivePhotosResponse> => {
+    const params = new URLSearchParams()
+    if (artistUuid) {
+      params.append('artistUuid', artistUuid)
+    }
+    const response = await apiClient.get(`/photobooks/${photobookId}/live?${params.toString()}`)
+    return response.data
+  },
+
+  /**
+   * 전체 영상 다시보기 조회 (멤버별)
+   */
+  getVideos: async (photobookId: string, artistUuid?: string): Promise<VideoResponse> => {
+    const params = new URLSearchParams()
+    if (artistUuid) {
+      params.append('artistUuid', artistUuid)
+    }
+    const response = await apiClient.get(`/photobooks/${photobookId}/video?${params.toString()}`)
     return response.data
   },
 } 

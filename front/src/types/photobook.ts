@@ -12,6 +12,15 @@ export interface Member {
   smileDetectionPhotos?: Photo[]
   realtimePhotos?: Photo[]
   videoUrl?: string
+  videos?: Video[]
+}
+
+export interface Video {
+  id: string
+  url: string
+  memberId: string
+  duration: number
+  timestamp: string
 }
 
 export interface Photobook {
@@ -168,4 +177,46 @@ export interface SmileStatusUpdateResponse {
 
 export interface PhotobookSearchParams {
   eventName?: string
-} 
+}
+
+// 실시간 기념사진 관련 타입들
+export interface LivePhotoItem {
+  artistUuid: string
+  artistName: string
+  imageUrl: string
+  type: string
+}
+
+export interface LivePhotosResponse {
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result: {
+    totalCount: number
+    livePhotoList: LivePhotoItem[]
+  }
+}
+
+// 비디오 관련 타입들
+export interface VideoItem {
+  videoRecordingId: number
+  fileUrl: string
+  duration: number
+  artistUuid: string
+}
+
+export interface VideoResponse {
+  httpStatus: {
+    error: boolean
+    is4xxClientError: boolean
+    is5xxServerError: boolean
+    is1xxInformational: boolean
+    is2xxSuccessful: boolean
+    is3xxRedirection: boolean
+  }
+  isSuccess: boolean
+  message: string
+  code: number
+  result: VideoItem[]
+}
