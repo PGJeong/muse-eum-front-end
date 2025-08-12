@@ -1,17 +1,119 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useAuthStore } from '@/store/useAuthStore'
-import { useNavigate } from 'react-router-dom'
-import Logo from '@/components/common/Logo'
-import NavLink from '@/components/common/NavLink'
+import { isManager } from '@/utils/role'
+import { useNavigate, useLocation } from 'react-router-dom'
 import AuthButtons from '@/components/common/AuthButtons'
 import MobileMenuButton from '@/components/common/MobileMenuButton'
 
 const Navigation: React.FC = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isManagerMenuOpen, setIsManagerMenuOpen] = useState(false)
+  const [showNav, setShowNav] = useState(false)
   const { user, isAuthenticated, logout } = useAuthStore()
   const managerMenuRef = useRef<HTMLDivElement>(null)
+
+  // 네비게이션 바 표시/숨김 로직
+  useEffect(() => {
+    const hideNavigationPaths = [
+      '/login',
+      '/signup',
+    ]
+    
+    // 동적 경로 패턴들
+    const hideNavigationPatterns = [
+      /^\/waiting-room\/.*$/,
+      /^\/video-room$/,
+      /^\/artist-video-room\/.*$/,
+    ]
+    
+    const isHomePage = location.pathname === '/'
+    const shouldHideNav = hideNavigationPaths.includes(location.pathname) || 
+                         hideNavigationPatterns.some(pattern => pattern.test(location.pathname))
+    
+    if (shouldHideNav) {
+      // 특정 페이지에서는 네비게이션 바 완전 숨김
+      setShowNav(false)
+      // Hero Section 상태는 더 이상 필요하지 않음
+      return
+    }
+    
+    if (!isHomePage) {
+      // 홈페이지가 아니면 항상 표시
+      setShowNav(true)
+      // Hero Section 상태는 더 이상 필요하지 않음
+      return
+    }
+
+    // 홈페이지인 경우 스크롤 감지
+    const handleScroll = () => {
+      const scrollContainer = document.querySelector('.snap-y.snap-mandatory.overflow-y-scroll')
+      if (!scrollContainer) return
+
+      const scrollY = scrollContainer.scrollTop
+      const isInHero = scrollY < 100 // Hero Section 기준점
+      
+      setShowNav(!isInHero) // Hero Section에 있으면 숨김, 벗어나면 표시
+    }
+
+    // 스크롤 컨테이너를 찾고 초기 상태 설정
+    const initializeNavigation = () => {
+      const scrollContainer = document.querySelector('.snap-y.snap-mandatory.overflow-y-scroll')
+      if (scrollContainer) {
+        // 초기 상태 설정
+        handleScroll()
+        // 이벤트 리스너 등록
+        scrollContainer.addEventListener('scroll', handleScroll, { passive: true })
+        return scrollContainer
+      }
+      return null
+    }
+
+    // 여러 시점에서 초기화 시도
+    let scrollContainer = initializeNavigation()
+    
+    // DOM이 완전히 로드되지 않았을 경우를 위한 재시도
+    const retryTimers: NodeJS.Timeout[] = []
+    
+    if (!scrollContainer) {
+      [100, 300, 500].forEach(delay => {
+        const timer = setTimeout(() => {
+          if (!scrollContainer) {
+            scrollContainer = initializeNavigation()
+          }
+        }, delay)
+        retryTimers.push(timer)
+      })
+    }
+
+    return () => {
+      // 타이머 정리
+      retryTimers.forEach(timer => clearTimeout(timer))
+      
+      // 이벤트 리스너 정리
+      if (scrollContainer) {
+        scrollContainer.removeEventListener('scroll', handleScroll)
+      }
+    }
+  }, [location.pathname])
+
+  // 페이지 전환 후 즉시 스크롤 위치 체크
+  useEffect(() => {
+    if (location.pathname === '/') {
+      // 홈페이지로 돌아왔을 때 현재 스크롤 위치 즉시 확인
+      const timer = setTimeout(() => {
+        const scrollContainer = document.querySelector('.snap-y.snap-mandatory.overflow-y-scroll')
+        if (scrollContainer) {
+          const scrollY = scrollContainer.scrollTop
+          const isInHero = scrollY < 100
+          setShowNav(!isInHero)
+        }
+      }, 50) // 매우 빠른 체크
+
+      return () => clearTimeout(timer)
+    }
+  }, [location])
 
   const handleLogout = async () => {
     try {
@@ -23,7 +125,7 @@ const Navigation: React.FC = () => {
     }
   }
 
-  const isManager = user?.role === 'MANAGER'
+  const isManagerUser = user ? isManager(user) : false
 
   // 드롭다운 메뉴 외부 클릭 감지
   useEffect(() => {
@@ -45,33 +147,77 @@ const Navigation: React.FC = () => {
     }
   }, [isManagerMenuOpen])
 
+  const NavLink: React.FC<{
+    to: string
+    children: React.ReactNode
+    onClick?: () => void
+    className?: string
+    isMobile?: boolean
+  }> = ({ to, children, onClick, className = '', isMobile = false }) => {
+    const handleClick = () => {
+      navigate(to)
+      if (onClick) onClick()
+    }
+
+    if (isMobile) {
+      return (
+        <button
+          onClick={handleClick}
+          className={`block w-full text-left px-4 py-3 text-black hover:bg-gray-50 transition-colors ${className}`}
+        >
+          {children}
+        </button>
+      )
+    }
+
+    return (
+      <button
+        onClick={handleClick}
+        className={`text-black hover:text-gray-600 transition-colors font-medium ${className}`}
+      >
+        {children}
+      </button>
+    )
+  }
+
   return (
-    <nav className="bg-white/95 backdrop-blur-md shadow-lg border-b border-gray-200/50 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo/Brand */}
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 font-sans transition-all duration-500 ease-in-out ${
+        showNav
+          ? 'bg-white/95 backdrop-blur-md shadow-lg translate-y-0'
+          : 'bg-transparent -translate-y-full'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="flex items-center" style={{ height: '11vh' }}>
+          {/* Logo */}
           <div className="flex-shrink-0">
-            <Logo />
+            <button onClick={() => navigate('/')} className="flex items-center">
+              <img
+                src="/src/assets/muse-eum-black.png"
+                alt="MUSE:EUM"
+                className="h-8 w-auto"
+              />
+            </button>
           </div>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center space-x-8">
-            <NavLink to="/">홈</NavLink>
+          <div className="hidden md:flex items-center space-x-12 ml-16">
             <NavLink to="/events">이벤트</NavLink>
 
             {/* 팬/아티스트 전용 입장하기 메뉴 */}
-            {isAuthenticated && !isManager && (
+            {isAuthenticated && !isManagerUser && (
               <NavLink to="/enter">입장하기</NavLink>
             )}
 
             {/* 매니저 전용 메뉴 */}
-            {isAuthenticated && isManager && (
+            {isAuthenticated && isManagerUser && (
               <>
                 <NavLink to="/manager/chat">1:1 채팅</NavLink>
                 <div className="relative" ref={managerMenuRef}>
                   <button
                     onClick={() => setIsManagerMenuOpen(!isManagerMenuOpen)}
-                    className="flex items-center space-x-1 px-3 py-2 text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
+                    className="flex items-center space-x-1 text-black hover:text-gray-600 transition-colors font-medium"
                   >
                     <span>내 그룹</span>
                     <svg
@@ -91,17 +237,17 @@ const Navigation: React.FC = () => {
 
                   {/* 드롭다운 메뉴 */}
                   {isManagerMenuOpen && (
-                    <div className="absolute top-full left-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+                    <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50">
                       <NavLink
                         to="/manager/artists"
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        className="block px-4 py-2 text-sm text-black hover:bg-gray-50"
                         onClick={() => setIsManagerMenuOpen(false)}
                       >
                         아티스트 관리
                       </NavLink>
                       <NavLink
                         to="/manager/events"
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        className="block px-4 py-2 text-sm text-black hover:bg-gray-50"
                         onClick={() => setIsManagerMenuOpen(false)}
                       >
                         나의 이벤트
@@ -111,27 +257,20 @@ const Navigation: React.FC = () => {
                 </div>
               </>
             )}
+
+            <NavLink to="/photo-book">포토북</NavLink>
           </div>
 
-          {/* Desktop Auth Buttons */}
-          <div className="hidden md:flex items-center space-x-4">
-            {!isAuthenticated ? (
-              <AuthButtons
-                isAuthenticated={isAuthenticated}
-                onLogout={handleLogout}
-              />
-            ) : (
-              <div className="flex items-center space-x-4">
-                <AuthButtons
-                  isAuthenticated={isAuthenticated}
-                  onLogout={handleLogout}
-                />
-              </div>
-            )}
+          {/* Desktop Auth Section */}
+          <div className="hidden md:flex items-center ml-auto">
+            <AuthButtons
+              isAuthenticated={isAuthenticated}
+              onLogout={handleLogout}
+            />
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="md:hidden ml-auto">
             <MobileMenuButton
               isOpen={isMobileMenuOpen}
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -141,15 +280,8 @@ const Navigation: React.FC = () => {
 
         {/* Mobile menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 bg-white/95 backdrop-blur-md rounded-lg mt-2 shadow-lg border border-gray-200/50">
-              <NavLink
-                to="/"
-                isMobile
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                홈
-              </NavLink>
+          <div className="md:hidden border-t border-gray-100">
+            <div className="py-2 space-y-1 bg-white/90 backdrop-blur-md">
               <NavLink
                 to="/events"
                 isMobile
@@ -159,7 +291,7 @@ const Navigation: React.FC = () => {
               </NavLink>
 
               {/* 모바일 팬/아티스트 전용 입장하기 메뉴 */}
-              {isAuthenticated && !isManager && (
+              {isAuthenticated && !isManagerUser && (
                 <NavLink
                   to="/enter"
                   isMobile
@@ -170,7 +302,7 @@ const Navigation: React.FC = () => {
               )}
 
               {/* 모바일 매니저 메뉴 */}
-              {isAuthenticated && isManager && (
+              {isAuthenticated && isManagerUser && (
                 <>
                   <NavLink
                     to="/manager/chat"
@@ -179,8 +311,8 @@ const Navigation: React.FC = () => {
                   >
                     1:1 채팅
                   </NavLink>
-                  <div className="pt-2 pb-1 border-t border-gray-200">
-                    <div className="px-3 py-2 text-sm font-medium text-gray-500">
+                  <div className="border-t border-gray-100 mt-2 pt-2">
+                    <div className="px-4 py-2 text-sm font-medium text-gray-500">
                       내 그룹
                     </div>
                     <NavLink
@@ -201,25 +333,23 @@ const Navigation: React.FC = () => {
                 </>
               )}
 
-              <div className="pt-4 pb-3 border-t border-gray-200">
-                {!isAuthenticated ? (
-                  <AuthButtons
-                    isAuthenticated={isAuthenticated}
-                    onLogout={handleLogout}
-                    isMobile
-                  />
-                ) : (
-                  <div className="space-y-2">
-                    <AuthButtons
-                      isAuthenticated={isAuthenticated}
-                      onLogout={() => {
-                        handleLogout()
-                        setIsMobileMenuOpen(false)
-                      }}
-                      isMobile
-                    />
-                  </div>
-                )}
+              <NavLink
+                to="/photo-book"
+                isMobile
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                포토북
+              </NavLink>
+
+              <div className="border-t border-gray-100 pt-2 mt-2">
+                <AuthButtons
+                  isAuthenticated={isAuthenticated}
+                  onLogout={() => {
+                    handleLogout()
+                    setIsMobileMenuOpen(false)
+                  }}
+                  isMobile
+                />
               </div>
             </div>
           </div>

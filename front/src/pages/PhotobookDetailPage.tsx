@@ -24,8 +24,12 @@ const PhotobookDetailPage: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('smile-detection')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [activeTabs, setActiveTabs] = useState<{ [memberId: string]: string }>({})
-  const [photoIndices, setPhotoIndices] = useState<{ [memberId: string]: number }>({})
+  const [activeTabs, setActiveTabs] = useState<{ [memberId: string]: string }>(
+    {},
+  )
+  const [photoIndices, setPhotoIndices] = useState<{
+    [memberId: string]: number
+  }>({})
   const [currentVideoUrl, setCurrentVideoUrl] = useState<string>('')
   
 
@@ -270,9 +274,9 @@ const PhotobookDetailPage: React.FC = () => {
   }
 
   const setActiveTab = (memberId: string, tab: string) => {
-    setActiveTabs(prev => ({
+    setActiveTabs((prev) => ({
       ...prev,
-      [memberId]: tab
+      [memberId]: tab,
     }))
 
     // 실시간 기념사진 탭을 클릭했을 때 해당 멤버의 실시간 사진 로드
@@ -287,7 +291,7 @@ const PhotobookDetailPage: React.FC = () => {
   }
 
   const navigatePhotos = (memberId: string, direction: 'prev' | 'next') => {
-    const member = photobookData?.members.find(m => m.id === memberId)
+    const member = photobookData?.members.find((m) => m.id === memberId)
     if (!member?.realtimePhotos) return
 
     const currentIndex = photoIndices[memberId] || 0
@@ -300,15 +304,15 @@ const PhotobookDetailPage: React.FC = () => {
       newIndex = Math.min(totalPhotos - 1, currentIndex + 1)
     }
 
-    setPhotoIndices(prev => ({
+    setPhotoIndices((prev) => ({
       ...prev,
-      [memberId]: newIndex
+      [memberId]: newIndex,
     }))
   }
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
           <p className="text-gray-600">로딩 중...</p>
@@ -319,14 +323,26 @@ const PhotobookDetailPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 mb-4">
-            <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            <svg
+              className="mx-auto h-12 w-12"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+              />
             </svg>
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">오류가 발생했습니다</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            오류가 발생했습니다
+          </h3>
           <p className="text-gray-500 mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
@@ -341,7 +357,7 @@ const PhotobookDetailPage: React.FC = () => {
 
   if (!photobookData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-600">포토북을 찾을 수 없습니다.</p>
         </div>
@@ -384,8 +400,18 @@ const PhotobookDetailPage: React.FC = () => {
                   onClick={() => setShowFinalResult(false)}
                   className="text-gray-400 hover:text-gray-600 transition-colors"
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <svg
+                    className="w-6 h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
                   </svg>
                 </button>
               </div>
@@ -396,16 +422,26 @@ const PhotobookDetailPage: React.FC = () => {
               <div className="grid grid-cols-1 gap-8 max-w-2xl mx-auto">
                 {photobookData.members?.map((member) => (
                   <div key={member.id} className="bg-gray-50 rounded-lg p-6">
-                    <h3 className="text-xl font-semibold text-gray-900 mb-4 text-center">{member.name}</h3>
-                    {member.smileDetectionPhotos && member.smileDetectionPhotos.length > 0 ? (
+                    <h3 className="text-xl font-semibold text-gray-900 mb-4 text-center">
+                      {member.name}
+                    </h3>
+                    {member.smileDetectionPhotos &&
+                    member.smileDetectionPhotos.length > 0 ? (
                       <div className="bg-white p-6 shadow-lg">
                         <div className="bg-white p-4 shadow-inner">
                           <div className="bg-gray-100 overflow-hidden">
-                            <div className="grid grid-cols-1 gap-1 h-full" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
+                            <div
+                              className="grid grid-cols-1 gap-1 h-full"
+                              style={{ gridTemplateRows: 'repeat(4, 1fr)' }}
+                            >
                               {Array.from({ length: 4 }).map((_, index) => {
-                                const photo = member.smileDetectionPhotos?.[index]
+                                const photo =
+                                  member.smileDetectionPhotos?.[index]
                                 return (
-                                  <div key={photo ? photo.id : `empty-${index}`} className="relative">
+                                  <div
+                                    key={photo ? photo.id : `empty-${index}`}
+                                    className="relative"
+                                  >
                                     {photo ? (
                                       <img
                                         src={photo.url}
@@ -452,22 +488,33 @@ const PhotobookDetailPage: React.FC = () => {
         <nav className="mb-6">
           <ol className="flex items-center space-x-2 text-sm text-gray-600">
             <li>
-              <Link to="/archive" className="hover:text-purple-600 transition-colors">
+              <Link
+                to="/archive"
+                className="hover:text-purple-600 transition-colors"
+              >
                 아카이브
               </Link>
             </li>
             <li>
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                <path
+                  fillRule="evenodd"
+                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                  clipRule="evenodd"
+                />
               </svg>
             </li>
-            <li className="text-gray-900 font-medium">{photobookData.eventTitle}</li>
+            <li className="text-gray-900 font-medium">
+              {photobookData.eventTitle}
+            </li>
           </ol>
         </nav>
 
         {/* 포토북 타이틀 */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">{photobookData.eventTitle}</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">
+            {photobookData.eventTitle}
+          </h1>
           <p className="text-gray-600 mb-2">특별한 순간들을 담은 포토북</p>
           <p className="text-sm text-gray-500">{photobookData.eventDate}</p>
         </div>
@@ -477,7 +524,9 @@ const PhotobookDetailPage: React.FC = () => {
           {/* 좌측 멤버 인덱스 */}
           <div className="w-48 flex-shrink-0">
             <div className="bg-white rounded-lg shadow-lg p-6 sticky top-8">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">멤버별 콘텐츠</h2>
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                멤버별 콘텐츠
+              </h2>
               <div className="flex flex-col gap-2">
                 {photobookData.members?.map((member) => (
                   <button
@@ -501,8 +550,10 @@ const PhotobookDetailPage: React.FC = () => {
             {photobookData.members?.map((member) => (
               <div key={member.id} id={`member-${member.id}`} className="mb-12">
                 <div className="bg-white rounded-lg shadow-lg p-6">
-                  <h3 className="text-2xl font-bold text-gray-900 mb-6">{member.name}</h3>
-                  
+                  <h3 className="text-2xl font-bold text-gray-900 mb-6">
+                    {member.name}
+                  </h3>
+
                   {/* 탭 네비게이션 */}
                   <div className="flex border-b border-gray-200 mb-6">
                     <button
@@ -542,28 +593,44 @@ const PhotobookDetailPage: React.FC = () => {
                     {/* 웃음탐지 네컷사진 탭 */}
                     {activeTabs[member.id] === 'smile' && (
                       <div>
-                        {member.smileDetectionPhotos && member.smileDetectionPhotos.length > 0 ? (
+                        {member.smileDetectionPhotos &&
+                        member.smileDetectionPhotos.length > 0 ? (
                           <div>
                             <div className="bg-white p-6 shadow-lg">
                               <div className="bg-white p-4 shadow-inner">
                                 <div className="bg-gray-100 overflow-hidden">
-                                  <div className="grid grid-cols-1 gap-1 h-full" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
-                                    {Array.from({ length: 4 }).map((_, index) => {
-                                      const photo = member.smileDetectionPhotos?.[index]
-                                      return (
-                                        <div key={photo ? photo.id : `empty-${index}`} className="relative">
-                                          {photo ? (
-                                            <img
-                                              src={photo.url}
-                                              alt={`웃음탐지 사진 ${index + 1}`}
-                                              className="w-full h-full object-cover"
-                                            />
-                                          ) : (
-                                            <div className="w-full h-full bg-gray-200" />
-                                          )}
-                                        </div>
-                                      )
-                                    })}
+                                  <div
+                                    className="grid grid-cols-1 gap-1 h-full"
+                                    style={{
+                                      gridTemplateRows: 'repeat(4, 1fr)',
+                                    }}
+                                  >
+                                    {Array.from({ length: 4 }).map(
+                                      (_, index) => {
+                                        const photo =
+                                          member.smileDetectionPhotos?.[index]
+                                        return (
+                                          <div
+                                            key={
+                                              photo
+                                                ? photo.id
+                                                : `empty-${index}`
+                                            }
+                                            className="relative"
+                                          >
+                                            {photo ? (
+                                              <img
+                                                src={photo.url}
+                                                alt={`웃음탐지 사진 ${index + 1}`}
+                                                className="w-full h-full object-cover"
+                                              />
+                                            ) : (
+                                              <div className="w-full h-full bg-gray-200" />
+                                            )}
+                                          </div>
+                                        )
+                                      },
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -576,8 +643,18 @@ const PhotobookDetailPage: React.FC = () => {
                           </div>
                         ) : (
                           <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
-                            <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            <svg
+                              className="w-12 h-12 mx-auto mb-4 text-gray-400"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                              />
                             </svg>
                             <p>웃음탐지 네컷사진이 선택되지 않았습니다.</p>
                           </div>
@@ -588,43 +665,78 @@ const PhotobookDetailPage: React.FC = () => {
                     {/* 실시간 기념 사진 탭 */}
                     {activeTabs[member.id] === 'realtime' && (
                       <div>
-                        {member.realtimePhotos && member.realtimePhotos.length > 0 ? (
+                        {member.realtimePhotos &&
+                        member.realtimePhotos.length > 0 ? (
                           <div className="relative">
                             {/* 현재 사진 표시 */}
                             <div className="mb-6">
                               <div className="bg-white p-6 shadow-lg rounded-lg relative">
                                 <img
-                                  src={member.realtimePhotos[photoIndices[member.id] || 0]?.url}
+                                  src={
+                                    member.realtimePhotos[
+                                      photoIndices[member.id] || 0
+                                    ]?.url
+                                  }
                                   alt="실시간 사진"
                                   className="w-full h-auto max-h-96 object-contain"
                                 />
                               </div>
                             </div>
-                            
+
                             {/* 실시간 사진 페이지네이션 */}
                             {member.realtimePhotos.length > 1 && (
                               <div className="flex justify-between items-center">
                                 <button
-                                  onClick={() => navigatePhotos(member.id, 'prev')}
-                                  disabled={(photoIndices[member.id] || 0) === 0}
+                                  onClick={() =>
+                                    navigatePhotos(member.id, 'prev')
+                                  }
+                                  disabled={
+                                    (photoIndices[member.id] || 0) === 0
+                                  }
                                   className="p-3 bg-purple-600 text-white rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-700 transition-colors"
                                 >
-                                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                  <svg
+                                    className="w-6 h-6"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M15 19l-7-7 7-7"
+                                    />
                                   </svg>
                                 </button>
-                                
+
                                 <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
-                                  {photoIndices[member.id] + 1 || 1} / {member.realtimePhotos.length}
+                                  {photoIndices[member.id] + 1 || 1} /{' '}
+                                  {member.realtimePhotos.length}
                                 </span>
-                                
+
                                 <button
-                                  onClick={() => navigatePhotos(member.id, 'next')}
-                                  disabled={(photoIndices[member.id] || 0) === (member.realtimePhotos?.length || 1) - 1}
+                                  onClick={() =>
+                                    navigatePhotos(member.id, 'next')
+                                  }
+                                  disabled={
+                                    (photoIndices[member.id] || 0) ===
+                                    (member.realtimePhotos?.length || 1) - 1
+                                  }
                                   className="p-3 bg-purple-600 text-white rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-700 transition-colors"
                                 >
-                                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                  <svg
+                                    className="w-6 h-6"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M9 5l7 7-7 7"
+                                    />
                                   </svg>
                                 </button>
                               </div>
@@ -632,8 +744,18 @@ const PhotobookDetailPage: React.FC = () => {
                           </div>
                         ) : (
                           <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg">
-                            <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            <svg
+                              className="w-12 h-12 mx-auto mb-4 text-gray-400"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                              />
                             </svg>
                             <p>실시간 기념 사진이 없습니다.</p>
                           </div>
@@ -695,4 +817,4 @@ const PhotobookDetailPage: React.FC = () => {
   )
 }
 
-export default PhotobookDetailPage 
+export default PhotobookDetailPage

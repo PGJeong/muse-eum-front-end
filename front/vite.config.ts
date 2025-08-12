@@ -8,6 +8,10 @@ export default defineConfig({
   css: {
     postcss: './postcss.config.js',
   },
+  define: {
+    // 일부 브라우저 번들에서 사용되는 Node 글로벌을 브라우저 글로벌로 매핑
+    global: 'globalThis',
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -41,13 +45,14 @@ export default defineConfig({
   // },
   // 여기까지 feature-archive 브랜치
 
-  // ⭐ 새로 추가된 부분: CORS 문제 해결을 위한 개발 서버 프록시 설정
+  // // ⭐ 새로 추가된 부분: CORS 문제 해결을 위한 개발 서버 프록시 설정
   server: {
     proxy: {
       // 📌 프록시 규칙: '/api'로 시작하는 모든 요청을 프록시 처리
       '/api': {
         // 🎯 타겟 서버: 실제 백엔드 API 서버 주소
         target: 'https://i13e204.p.ssafy.io',
+        // target: 'https://d318136ab22c.ngrok-free.app',
 
         // 🔄 changeOrigin: Origin 헤더를 타겟 서버로 변경 (CORS 우회)
         // false: localhost:5173 → true: i13e204.p.ssafy.io
@@ -75,6 +80,25 @@ export default defineConfig({
               proxyRes.statusCode,
               req.url,
             )
+          })
+        },
+      },
+      // 📌 SockJS/STOMP 채팅 엔드포인트 프록시 (개발 환경)
+      // Dev에서는 동일 출처로 접속하기 위해 Vite가 8443 포트의 백엔드를 중계
+      '/ws-chat': {
+        target: 'http://i13e204.p.ssafy.io:8443',
+        changeOrigin: true,
+        ws: true,
+        secure: false,
+        configure: (proxy, _options) => {
+          proxy.on('error', (err, _req, _res) => {
+            console.log('ws proxy error', err)
+          })
+          proxy.on('proxyReq', (_proxyReq, req, _res) => {
+            console.log('WS Sending Request:', req.method, req.url)
+          })
+          proxy.on('proxyRes', (proxyRes, req, _res) => {
+            console.log('WS Received Response:', proxyRes.statusCode, req.url)
           })
         },
       },
@@ -126,4 +150,3 @@ export default defineConfig({
 //     },
 //   },
 // })
-

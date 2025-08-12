@@ -16,8 +16,8 @@ const defaultGetStatusText = (status: string) => {
   switch (status) {
     case 'WAITING':
       return '예정'
-    case 'ONAIR':
-      return 'ONAIR'
+    case 'ONGOING':
+      return 'ONGOING'
     case 'ENDED':
       return '완료'
     default:
@@ -43,7 +43,7 @@ const EventGrid: React.FC<EventGridProps> = ({
           id={event.id.toString()}
           title={event.name}
           date={event.startAt}
-          imageUrl={event.imageUrl}
+          imageUrl={event.imageUrl || ''}
           status={getStatusText(event.status)}
         />
       ))}

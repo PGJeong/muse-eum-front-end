@@ -10,6 +10,7 @@ import {
 export interface OpenViduConfig {
   token: string
   sessionId?: string
+  serverUrl?: string // 🆕 서버 주소 추가
 }
 
 export class OpenViduService {
@@ -29,6 +30,7 @@ export class OpenViduService {
   ): Promise<{ session: Session; publisher: Publisher }> {
     try {
       console.log('OpenVidu 연결 시작:', config)
+      console.log('받은 토큰:', config.token)
 
       // 세션 생성
       this.session = this.OV.initSession()
@@ -36,27 +38,39 @@ export class OpenViduService {
       // 이벤트 리스너 등록
       this.setupEventListeners()
 
-      // 세션 연결
+      // 🆕 토큰으로 연결 (OpenVidu는 토큰에 포함된 서버 정보를 자동으로 사용)
       await this.session.connect(config.token)
       console.log('OpenVidu 세션 연결 성공')
 
       // 퍼블리셔 생성 (카메라/마이크)
       this.publisher = await this.OV.initPublisherAsync(undefined, {
-        audioSource: undefined, // 기본 마이크
-        videoSource: undefined, // 기본 카메라
+        audioSource: undefined,
+        videoSource: undefined,
         publishAudio: true,
         publishVideo: true,
         resolution: '640x480',
         frameRate: 30,
         insertMode: 'APPEND',
-        mirror: true, // 셀프카메라처럼 좌우 반전
+        mirror: true,
       })
 
       console.log('OpenVidu 퍼블리셔 생성 성공')
 
       // 세션에 퍼블리셔 발행
-      await this.session.publish(this.publisher)
-      console.log('OpenVidu 퍼블리셔 발행 성공')
+      console.log(
+        '퍼블리셔 발행 시작 - session:',
+        !!this.session,
+        'publisher:',
+        !!this.publisher,
+      )
+      if (this.session && this.publisher) {
+        await this.session.publish(this.publisher)
+        console.log('OpenVidu 퍼블리셔 발행 성공')
+      } else {
+        throw new Error(
+          `발행 실패 - session: ${!!this.session}, publisher: ${!!this.publisher}`,
+        )
+      }
 
       return {
         session: this.session,
@@ -64,6 +78,18 @@ export class OpenViduService {
       }
     } catch (error) {
       console.error('OpenVidu 연결 실패:', error)
+
+      // 🆕 실패 시 세션 정리
+      if (this.session) {
+        try {
+          this.session.disconnect()
+        } catch (cleanupError) {
+          console.warn('세션 정리 중 오류:', cleanupError)
+        }
+      }
+      this.session = null
+      this.publisher = null
+
       throw error
     }
   }
@@ -94,6 +120,7 @@ export class OpenViduService {
    * 연결 해제
    */
   disconnect(): void {
+    console.log('🔴 disconnect 메서드 호출됨 - 호출 스택:', new Error().stack)
     try {
       if (this.session) {
         this.session.disconnect()
@@ -119,6 +146,27 @@ export class OpenViduService {
    */
   getSession(): Session | null {
     return this.session
+  }
+
+  /**
+   * 시그널 전송
+   */
+  async sendSignal(type: string, data?: string): Promise<void> {
+    if (!this.session) {
+      console.error('세션이 없어 시그널을 전송할 수 없습니다')
+      return
+    }
+
+    try {
+      await this.session.signal({
+        type,
+        data,
+      })
+      console.log('시그널 전송 성공:', type, data)
+    } catch (error) {
+      console.error('시그널 전송 실패:', error)
+      throw error
+    }
   }
 
   /**

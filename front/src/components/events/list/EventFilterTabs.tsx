@@ -11,10 +11,10 @@ interface EventFilterTabsProps {
 }
 
 const defaultTabs: TabConfig[] = [
-  { key: 'ALL', label: '전체' },
-  { key: 'ONAIR', label: 'ONAIR' },
-  { key: 'UPCOMING', label: '예정' },
-  { key: 'COMPLETED', label: '완료' },
+  { key: 'ALL', value: 'ALL', label: '전체' },
+  { key: 'ONGOING', value: 'ONGOING', label: 'ONGOING' },
+  { key: 'UPCOMING', value: 'UPCOMING', label: '예정' },
+  { key: 'COMPLETED', value: 'COMPLETED', label: '완료' },
 ]
 
 const EventFilterTabs: React.FC<EventFilterTabsProps> = ({

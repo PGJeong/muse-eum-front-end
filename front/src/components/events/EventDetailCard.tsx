@@ -8,6 +8,7 @@ interface EventDetailCardProps {
   onJoinVideoCall: (eventId: number) => void
   onWriteScript?: (eventId: number) => void
   onSecondAction?: (eventId: number) => void
+  onStartFanEntry?: (eventId: number) => void
   primaryActionText?: string
   secondActionText?: string
   isManager?: boolean
@@ -18,6 +19,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
   onJoinVideoCall,
   onWriteScript,
   onSecondAction,
+  onStartFanEntry,
   primaryActionText,
   secondActionText = '대본 작성하기',
   isManager = false,
@@ -39,6 +41,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
     isManager,
     hasOnSecondAction: !!onSecondAction,
     hasOnWriteScript: !!onWriteScript,
+    hasOnStartFanEntry: !!onStartFanEntry,
   })
 
   const formatDate = (dateString: string) => {
@@ -52,7 +55,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'ONAIR':
+      case 'ONGOING':
         return 'bg-red-100 text-red-800 border-red-300'
       case 'WAITING':
         return 'bg-blue-100 text-blue-800 border-blue-300'
@@ -67,8 +70,8 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
     switch (status) {
       case 'WAITING':
         return '예정'
-      case 'ONAIR':
-        return 'ONAIR'
+      case 'ONGOING':
+        return 'ONGOING'
       case 'ENDED':
         return '완료'
       default:
@@ -80,18 +83,26 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
     if (primaryActionText) return primaryActionText
 
     if (isManager) {
-      return event.status === 'ONAIR'
-        ? '영상통화 관리하기'
+      return event.status === 'ONGOING'
+        ? '영통팬싸 세션 생성하기'
         : event.status === 'ENDED'
           ? '종료된 이벤트'
-          : '영상통화 준비하기'
+          : '영통팬싸 세션 생성하기'
     } else {
-      return event.status === 'ONAIR'
+      return event.status === 'ONGOING'
         ? '영상통화 입장하기'
         : event.status === 'ENDED'
           ? '종료된 이벤트'
           : '영상통화 대기하기'
     }
+  }
+
+  const getFanEntryButtonText = () => {
+    return '팬 입장 시작'
+  }
+
+  const canStartFanEntry = () => {
+    return ['WAITING', 'ONGOING'].includes(event.status)
   }
 
   const handleSecondAction = () => {
@@ -167,33 +178,85 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
 
           {/* 액션 버튼들 */}
           <div className="space-y-3">
-            {/* 영상통화 관련 버튼 */}
-            <button
-              onClick={() => onJoinVideoCall(event.id)}
-              disabled={event.status === 'ENDED'}
-              className={`w-full py-3 px-4 rounded-lg font-medium transition-colors ${
-                event.status === 'ENDED'
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : event.status === 'ONAIR'
-                    ? 'bg-red-500 text-white hover:bg-red-600'
-                    : 'bg-blue-500 text-white hover:bg-blue-600'
-              }`}
-            >
-              {getPrimaryActionText()}
-            </button>
+            {/* 매니저용 레이아웃 */}
+            {isManager && onStartFanEntry ? (
+              <>
+                {/* 보조 버튼들 (가로 배치) */}
+                <div className="grid grid-cols-2 gap-3">
+                  {/* 대기실 생성 버튼 */}
+                  <button
+                    onClick={handleSecondAction}
+                    disabled={event.status === 'ENDED'}
+                    className={`py-3 px-4 rounded-lg font-medium border transition-colors ${
+                      event.status === 'ENDED'
+                        ? 'border-gray-300 text-gray-400 cursor-not-allowed'
+                        : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    {secondActionText}
+                  </button>
 
-            {/* 두 번째 액션 버튼 */}
-            <button
-              onClick={handleSecondAction}
-              disabled={event.status === 'ENDED'}
-              className={`w-full py-3 px-4 rounded-lg font-medium border transition-colors ${
-                event.status === 'ENDED'
-                  ? 'border-gray-300 text-gray-400 cursor-not-allowed'
-                  : 'border-gray-300 text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              {secondActionText}
-            </button>
+                  {/* 영상통화 세션 버튼 */}
+                  <button
+                    onClick={() => onJoinVideoCall(event.id)}
+                    disabled={event.status === 'ENDED'}
+                    className={`py-3 px-4 rounded-lg font-medium border transition-colors ${
+                      event.status === 'ENDED'
+                        ? 'border-gray-300 text-gray-400 cursor-not-allowed'
+                        : 'border-blue-300 text-blue-700 hover:bg-blue-50'
+                    }`}
+                  >
+                    {getPrimaryActionText()}
+                  </button>
+                </div>
+
+                {/* 팬 입장 시작 버튼 (주요 버튼) */}
+                <button
+                  onClick={() => onStartFanEntry(event.id)}
+                  disabled={!canStartFanEntry()}
+                  className={`w-full py-3 px-4 rounded-lg font-medium transition-colors ${
+                    !canStartFanEntry()
+                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      : event.status === 'ONGOING'
+                        ? 'bg-green-500 text-white hover:bg-green-600'
+                        : 'bg-blue-500 text-white hover:bg-blue-600'
+                  }`}
+                >
+                  {getFanEntryButtonText()}
+                </button>
+              </>
+            ) : (
+              <>
+                {/* 일반 사용자용 레이아웃 (기존) */}
+                {/* 영상통화 관련 버튼 */}
+                <button
+                  onClick={() => onJoinVideoCall(event.id)}
+                  disabled={event.status === 'ENDED'}
+                  className={`w-full py-3 px-4 rounded-lg font-medium transition-colors ${
+                    event.status === 'ENDED'
+                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      : event.status === 'ONGOING'
+                        ? 'bg-red-500 text-white hover:bg-red-600'
+                        : 'bg-blue-500 text-white hover:bg-blue-600'
+                  }`}
+                >
+                  {getPrimaryActionText()}
+                </button>
+
+                {/* 두 번째 액션 버튼 */}
+                <button
+                  onClick={handleSecondAction}
+                  disabled={event.status === 'ENDED'}
+                  className={`w-full py-3 px-4 rounded-lg font-medium border transition-colors ${
+                    event.status === 'ENDED'
+                      ? 'border-gray-300 text-gray-400 cursor-not-allowed'
+                      : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  {secondActionText}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

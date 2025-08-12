@@ -2,10 +2,15 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import { eventAPI } from '@/api/event'
 import { useEventFilters } from './useEventFilters'
 import type { Event } from '@/types/event'
-import type { EventFilterTab } from '@/types/common'
+import type {
+  EventFilterTab,
+  SortOption,
+  PaginationState,
+} from '@/types/common'
 
 // API 에러 타입 정의
 interface ApiError {
@@ -20,20 +25,39 @@ interface UseManagerEventsReturn {
   events: Event[]
   filteredEvents: Event[]
   loading: boolean
+  loadingMore: boolean
   error: string | null
   activeTab: EventFilterTab
   searchQuery: string
+  sortBy: SortOption
+  hasNext: boolean
   setActiveTab: (tab: EventFilterTab) => void
   handleSearch: (query: string) => void
+  handleSortChange: (sort: SortOption) => void
   handleRetry: () => void
-  handleJoinVideoCall: (eventId: number) => void
+  handleLoadMore: () => void
+  handleCreateVideoSession: (eventId: number) => void
   handleCreateWaitingRoom: (eventId: number) => void
+  handleStartFanEntry: (eventId: number) => void
 }
+
+const DEFAULT_PAGE_SIZE = 10
 
 export const useManagerEvents = (): UseManagerEventsReturn => {
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [sortBy, setSortBy] = useState<SortOption>('latest')
+
+  // 페이지네이션 상태
+  const [pagination, setPagination] = useState<PaginationState>({
+    nextCursor: null,
+    hasNext: false,
+    pageSize: DEFAULT_PAGE_SIZE,
+    loading: false,
+    loadingMore: false,
+  })
+
   const navigate = useNavigate()
 
   // 필터링 훅 사용
@@ -55,49 +79,156 @@ export const useManagerEvents = (): UseManagerEventsReturn => {
     }
   }
 
-  // 이벤트 데이터 로드
-  const loadEvents = useCallback(async () => {
-    try {
-      setLoading(true)
-      setError(null)
+  // 이벤트 데이터 로드 (초기 로드)
+  const loadEvents = useCallback(
+    async (resetData: boolean = true) => {
+      try {
+        if (resetData) {
+          setLoading(true)
+          setEvents([])
+        } else {
+          setPagination((prev) => ({ ...prev, loadingMore: true }))
+        }
+        setError(null)
 
-      // 매니저도 동일한 myevents API 사용
-      const response = await eventAPI.getMyEvents()
-      setEvents(response.result.content || [])
-    } catch (err) {
-      console.error('매니저 이벤트 로드 실패:', err)
+        const params = {
+          sortBy,
+          pageSize: DEFAULT_PAGE_SIZE,
+          ...(resetData ? {} : { nextCursor: pagination.nextCursor || undefined }),
+        }
 
-      const apiError = err as ApiError
-      const errorMessage = getErrorMessage(apiError)
-      setError(errorMessage)
+        const response = await eventAPI.getMyEvents(params)
 
-      // 401 에러인 경우 로그인 페이지로 리다이렉트
-      if (apiError?.response?.status === 401) {
-        setTimeout(() => {
-          navigate('/login')
-        }, 2000)
+        if (resetData) {
+          setEvents(response.result.content || [])
+        } else {
+          // 중복 제거하면서 새 데이터 추가
+          setEvents((prevEvents) => {
+            const existingIds = new Set(prevEvents.map((event) => event.id))
+            const newEvents = (response.result.content || []).filter(
+              (event) => !existingIds.has(event.id),
+            )
+            return [...prevEvents, ...newEvents]
+          })
+        }
+
+        setPagination((prev) => ({
+          ...prev,
+          nextCursor: response.result.nextCursor,
+          hasNext: response.result.hasNext,
+          loading: false,
+          loadingMore: false,
+        }))
+      } catch (err) {
+        console.error('매니저 이벤트 로드 실패:', err)
+
+        const apiError = err as ApiError
+        const errorMessage = getErrorMessage(apiError)
+        setError(errorMessage)
+
+        setPagination((prev) => ({
+          ...prev,
+          loading: false,
+          loadingMore: false,
+        }))
+
+        // 401 에러인 경우 로그인 페이지로 리다이렉트
+        if (apiError?.response?.status === 401) {
+          setTimeout(() => {
+            navigate('/login')
+          }, 2000)
+        }
+      } finally {
+        setLoading(false)
       }
-    } finally {
-      setLoading(false)
+    },
+    [navigate, sortBy, pagination.nextCursor],
+  )
+
+  // 정렬 변경 핸들러
+  const handleSortChange = useCallback((newSort: SortOption) => {
+    setSortBy(newSort)
+    // 정렬 변경 시 페이지네이션 리셋
+    setPagination((prev) => ({
+      ...prev,
+      nextCursor: null,
+      hasNext: false,
+    }))
+  }, [])
+
+  // 더보기 핸들러
+  const handleLoadMore = useCallback(() => {
+    if (pagination.hasNext && !pagination.loadingMore) {
+      loadEvents(false)
     }
-  }, [navigate])
+  }, [loadEvents, pagination.hasNext, pagination.loadingMore])
 
   // 컴포넌트 마운트 시 이벤트 로드
   useEffect(() => {
-    loadEvents()
-  }, [loadEvents])
+    loadEvents(true)
+  }, [sortBy]) // sortBy 변경 시에도 새로 로드
 
   // 재시도 핸들러
   const handleRetry = useCallback(() => {
-    loadEvents()
+    setPagination((prev) => ({
+      ...prev,
+      nextCursor: null,
+      hasNext: false,
+    }))
+    loadEvents(true)
   }, [loadEvents])
 
-  // 영상통화 관리 핸들러
-  const handleJoinVideoCall = useCallback((eventId: number) => {
-    // TODO: 실제 영상통화 관리 페이지로 이동
-    console.log('영상통화 관리:', eventId)
-    // 예: navigate(`/manager/events/${eventId}/video-call`)
+  // 영통팬싸 세션 생성 핸들러
+  const handleCreateVideoSession = useCallback(async (eventId: number) => {
+    try {
+      console.log('=== 영통팬싸 세션 생성 디버깅 ===')
+      console.log('전달받은 eventId:', eventId)
+      console.log('eventId 타입:', typeof eventId)
+      console.log('API 호출 URL:', `/rooms/events/${eventId}`)
+
+      // 로딩 토스트 시작
+      const toastId = toast.loading('영통팬싸 세션을 생성하는 중...')
+
+      const response = await eventAPI.createVideoSession(eventId)
+
+      if (response.isSuccess) {
+        console.log('영통팬싸 세션 생성 성공:', response.result)
+
+        const roomCount = response.result.rooms?.length || 0
+
+        // 로딩 토스트를 성공 토스트로 변경
+        toast.success(
+          `영통팬싸 세션이 생성되었습니다!\n총 ${roomCount}개 룸이 생성됨`,
+          { id: toastId },
+        )
+
+        // TODO: 필요시 이벤트 목록 새로고침
+        // loadEvents(true)
+      }
+    } catch (err: any) {
+      console.error('=== 영통팬싸 세션 생성 에러 ===')
+      console.error('eventId:', eventId)
+      console.error('전체 에러:', err)
+      console.error('요청 URL:', err?.config?.url)
+      console.error('요청 메서드:', err?.config?.method)
+
+      // 에러별 토스트 메시지
+      if (err?.response?.status === 404) {
+        toast.error('이벤트를 찾을 수 없습니다.')
+      } else if (err?.response?.status === 400) {
+        toast.error('영통팬싸 세션을 생성할 수 없는 상태입니다.')
+      } else if (err?.response?.status === 409) {
+        toast.error('이미 영통팬싸 세션이 생성되었습니다.')
+      } else if (err?.response?.status === 401) {
+        toast.error('로그인이 필요합니다.')
+      } else if (err?.response?.status === 403) {
+        toast.error('매니저 권한이 필요합니다.')
+      } else {
+        toast.error('영통팬싸 세션 생성에 실패했습니다. 다시 시도해주세요.')
+      }
+    }
   }, [])
+
 
   // 대기실 생성 핸들러
   const handleCreateWaitingRoom = useCallback(async (eventId: number) => {
@@ -146,17 +277,80 @@ export const useManagerEvents = (): UseManagerEventsReturn => {
     }
   }, [])
 
+  // 팬 입장 시작 핸들러
+  const handleStartFanEntry = useCallback(async (eventId: number) => {
+    try {
+      console.log('=== 팬 입장 시작 디버깅 ===')
+      console.log('전달받은 eventId:', eventId)
+      console.log('eventId 타입:', typeof eventId)
+      console.log('API 호출 URL:', `/rooms/events/${eventId}/start`)
+
+      // 로딩 토스트 시작
+      const toastId = toast.loading('팬 입장을 시작하는 중...')
+
+      const response = await eventAPI.startFanEntry(eventId)
+
+      if (response.isSuccess) {
+        console.log('팬 입장 시작 성공:', response.result)
+
+        // 로딩 토스트를 성공 토스트로 변경
+        toast.success('팬 입장이 시작되었습니다!', { id: toastId })
+
+        // TODO: 필요시 이벤트 목록 새로고침
+        // loadEvents(true)
+      }
+    } catch (err: any) {
+      console.error('=== 팬 입장 시작 에러 ===')
+      console.error('eventId:', eventId)
+      console.error('전체 에러:', err)
+      console.error('요청 URL:', err?.config?.url)
+      console.error('요청 메서드:', err?.config?.method)
+      console.error('응답 상태:', err?.response?.status)
+      console.error('응답 데이터:', err?.response?.data)
+      console.error('응답 헤더:', err?.response?.headers)
+
+      // 에러별 토스트 메시지
+      if (err?.response?.status === 404) {
+        toast.error('이벤트를 찾을 수 없습니다.')
+      } else if (err?.response?.status === 400) {
+        const errorMessage =
+          err?.response?.data?.message || '팬 입장을 시작할 수 없는 상태입니다.'
+        toast.error(errorMessage)
+        console.log('400 에러 상세:', err?.response?.data)
+      } else if (err?.response?.status === 409) {
+        toast.error('이미 팬 입장이 시작되었습니다.')
+      } else if (err?.response?.status === 401) {
+        toast.error('로그인이 필요합니다.')
+      } else if (err?.response?.status === 403) {
+        toast.error('매니저 권한이 필요합니다.')
+      } else if (err?.response?.status === 500) {
+        const errorMessage =
+          err?.response?.data?.message || '서버 내부 오류가 발생했습니다.'
+        toast.error(`서버 오류: ${errorMessage}`)
+        console.log('500 에러 상세:', err?.response?.data)
+      } else {
+        toast.error('팬 입장 시작에 실패했습니다. 다시 시도해주세요.')
+      }
+    }
+  }, [])
+
   return {
     events,
     filteredEvents,
     loading,
+    loadingMore: pagination.loadingMore,
     error,
     activeTab,
     searchQuery,
+    sortBy,
+    hasNext: pagination.hasNext,
     setActiveTab,
     handleSearch,
+    handleSortChange,
     handleRetry,
-    handleJoinVideoCall,
+    handleLoadMore,
+    handleCreateVideoSession,
     handleCreateWaitingRoom,
+    handleStartFanEntry,
   }
 }
