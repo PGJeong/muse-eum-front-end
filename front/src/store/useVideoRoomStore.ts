@@ -31,6 +31,9 @@ interface VideoRoomState {
   roomStatus: any
   fanList: any[]
 
+  // 채팅 상대 UUID (팬 ↔ 아티스트 1:1 채팅용)
+  chatPeerUuid: string | null
+
   // 기본 Actions
   setMicOn: (value: boolean) => void
   setCamOn: (value: boolean) => void
@@ -52,6 +55,7 @@ interface VideoRoomState {
   setIsMyTurn: (isMyTurn: boolean) => void
   setRoomStatus: (status: any) => void
   setFanList: (fanList: any[]) => void
+  setChatPeerUuid: (uuid: string | null) => void
   connectToSSE: (eventId: string) => void
   disconnectFromSSE: () => void
 
@@ -88,6 +92,9 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
   roomStatus: null,
   fanList: [],
 
+  // 채팅 상대 UUID 초기값
+  chatPeerUuid: null,
+
   // 기본 setter들
   setMicOn: (value) => set({ micOn: value }),
   setCamOn: (value) => set({ camOn: value }),
@@ -119,6 +126,8 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
   setIsMyTurn: (isMyTurn) => set({ isMyTurn }),
   setRoomStatus: (status) => set({ roomStatus: status }),
   setFanList: (fanList) => set({ fanList }),
+  // 채팅 상대 UUID setter
+  setChatPeerUuid: (uuid: string | null) => set({ chatPeerUuid: uuid }),
 
   // SSE 연결 함수 🆕
   connectToSSE: (eventId: string) => {
@@ -131,6 +140,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setFanList,
       disconnectFromVideoRoom,
       connectToVideoRoom,
+      setChatPeerUuid,
     } = get()
     const { user } = useAuthStore.getState()
 
@@ -172,8 +182,21 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
           // 현재 세션 종료
           disconnectFromVideoRoom()
 
-          // 잠시 후 새 세션 시작
+          // 잠시 후 새 세션 시작: 새 아티스트 UUID를 sessionId에서 파싱하여 채팅 상대 갱신
           setTimeout(() => {
+            try {
+              const url = new URL(payload.data)
+              const sessionId = url.searchParams.get('sessionId') || ''
+              const parts = sessionId.split('-')
+              if (parts.length >= 6) {
+                const nextArtistUuid = parts.slice(2).join('-')
+                sessionStorage.setItem('currentArtistUuid', nextArtistUuid)
+                setChatPeerUuid(nextArtistUuid)
+                console.log('다음 아티스트 UUID 설정:', nextArtistUuid)
+              }
+            } catch (e) {
+              console.warn('다음 아티스트 UUID 파싱 실패:', e)
+            }
             connectToVideoRoom(eventId, payload.data)
           }, 500) // 500ms 대기 후 재연결
         } catch (error) {
@@ -290,6 +313,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setCamOn,
       setMicOn,
       connectToSSE,
+      setChatPeerUuid,
     } = get()
 
     try {
@@ -323,6 +347,8 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
               console.log('추출된 artistUuid:', extractedArtistUuid)
               // 나중에 필요하면 사용할 수 있도록 저장
               sessionStorage.setItem('currentArtistUuid', extractedArtistUuid)
+              // 채팅 상대도 즉시 설정
+              setChatPeerUuid(extractedArtistUuid)
             }
           } catch (error) {
             console.warn('sessionId에서 artistUuid 추출 실패:', error)
@@ -353,6 +379,8 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
 
         tokenToUse = tokenResponse.result.token
         sessionIdToUse = tokenResponse.result.token
+        // 채팅 상대 설정 (팬 → 아티스트)
+        setChatPeerUuid(artistUuid)
       }
 
       // 2. OpenVidu 연결
@@ -377,6 +405,9 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
 
       // 6. SSE 연결 시작 (OpenVidu 연결 성공 후) 🆕
       connectToSSE(eventId)
+      // 6-1. 다음 아티스트 전환 시 채팅 상대 초기화 준비
+      // 다음 아티스트 토큰 수신 시 connectToSSE 내부에서 disconnectFromVideoRoom 후 재연결
+      // 재연결 경로에서 sessionId 파싱 또는 API로 받은 artistUuid로 setChatPeerUuid를 갱신함
 
       console.log('팬 영상통화 및 SSE 연결 완료')
     } catch (error) {
@@ -391,6 +422,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setStream(null)
       setCamOn(false)
       setMicOn(false)
+      setChatPeerUuid(null)
     } finally {
       setIsConnecting(false)
     }
@@ -450,6 +482,8 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setCamOn(false)
       setMicOn(false)
       setConnectionError(null)
+      // 채팅 상대 해제
+      set({ chatPeerUuid: null })
 
       console.log('팬 영상통화 및 SSE 연결 해제 완료')
     } catch (error) {

@@ -98,6 +98,13 @@ export function useStompChat(): UseStompChatReturn {
 
       const senderUuid: string = raw.senderUuid
       const receiverUuid: string = raw.receiverUuid
+      // 현재 사용자와 무관한 메시지는 무시 (공용 큐 수신 대비)
+      if (!currentUserUuid || (senderUuid !== currentUserUuid && receiverUuid !== currentUserUuid)) {
+        if (import.meta.env.DEV) {
+          console.log('[STOMP] 무시된 메시지(내 UUID와 무관):', { senderUuid, receiverUuid, currentUserUuid })
+        }
+        return
+      }
       const isFromSelf = senderUuid === currentUserUuid
       const peerUuid = isFromSelf ? receiverUuid : senderUuid
 

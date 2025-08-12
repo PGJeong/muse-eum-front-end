@@ -35,6 +35,10 @@ interface VideoRoomState {
   setIsConnecting: (value: boolean) => void
   setConnectionError: (error: string | null) => void
 
+  // 채팅 상대 UUID (아티스트 ↔ 팬 1:1 채팅용)
+  chatPeerUuid: string | null
+  setChatPeerUuid: (uuid: string | null) => void
+
   // OpenVidu 복합 액션
   connectToVideoRoom: (eventId: string, providedToken?: string) => Promise<void>
   toggleCamera: () => Promise<void>
@@ -58,6 +62,9 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   isConnecting: false,
   connectionError: null,
 
+   // 채팅 상대 UUID 초기값
+  chatPeerUuid: null,
+
   // 기본 setter들
   setMicOn: (value) => set({ micOn: value }),
   setCamOn: (value) => set({ camOn: value }),
@@ -71,6 +78,7 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   setPublisher: (publisher) => set({ publisher }),
   setIsConnecting: (value) => set({ isConnecting: value }),
   setConnectionError: (error) => set({ connectionError: error }),
+  setChatPeerUuid: (uuid) => set({ chatPeerUuid: uuid }),
 
   // 🆕 OpenVidu 영상통화 연결 (SSE 토큰 지원 추가)
   connectToVideoRoom: async (eventId: string, providedToken?: string) => {
@@ -82,6 +90,7 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setStream,
       setCamOn,
       setMicOn,
+      setChatPeerUuid,
     } = get()
 
     try {
@@ -148,6 +157,17 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
         }
       })
 
+      // 3-2. 접속 중인 팬의 UUID를 채팅 상대에 설정 (가능한 경우)
+      try {
+        const currentConnections = session?.connection?.connections
+        if (currentConnections && currentConnections.size > 0) {
+          // OpenVidu에서 팬 UUID가 connection.data 등에 포함되는 경우 해당 값을 파싱해야 함
+          // 여기서는 백엔드에서 STOMP 메시지의 senderUuid/receiverUuid로도 상호 인식되므로,
+          // 우선 undefined에 대비하여 null로 초기화
+          setChatPeerUuid(null)
+        }
+      } catch {}
+
       // 4. 스트림 상태 동기화 (기존 컴포넌트 호환성을 위해)
       if (publisher && publisher.stream && publisher.stream.getMediaStream()) {
         setStream(publisher.stream.getMediaStream())
@@ -170,6 +190,7 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setStream(null)
       setCamOn(false)
       setMicOn(false)
+      setChatPeerUuid(null)
     } finally {
       setIsConnecting(false)
     }
@@ -224,6 +245,7 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setCamOn(false)
       setMicOn(false)
       setConnectionError(null)
+      set({ chatPeerUuid: null })
 
       console.log('아티스트 영상통화 연결 해제 완료')
     } catch (error) {
