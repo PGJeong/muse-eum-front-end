@@ -67,7 +67,7 @@ const ScriptPage: React.FC = () => {
         setError(null)
         // 이벤트 이름
         const eventDetail = await eventAPI.getEvent(String(eventId))
-        setEventName(eventDetail.result.event.name)
+        setEventName(eventDetail.result.name)
         // 아티스트 목록
         const artistsRes = await eventAPI.getEventArtists(String(eventId))
         const sorted = [...(artistsRes.result || [])].sort((a, b) => a.order - b.order)

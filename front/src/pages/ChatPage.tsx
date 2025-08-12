@@ -8,6 +8,7 @@ import SearchBar from '../components/common/SearchBar'
 import LoadingSkeleton from '../components/common/LoadingSkeleton'
 import ErrorState from '../components/common/ErrorState'
 import { useStompChat } from '@/hooks/useStompChat'
+import { isManager } from '@/utils/role'
 
 const ChatPage: React.FC = () => {
   const { user, isAuthenticated } = useAuthStore()
@@ -15,8 +16,8 @@ const ChatPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [peerUuidInput, setPeerUuidInput] = useState('')
 
-  // 매니저 권한 체크
-  if (!isAuthenticated || user?.role !== 'MANAGER') {
+  // 매니저 권한 체크 (ROLE_ 접두사 등 다양한 표기 지원)
+  if (!isAuthenticated || !user || !isManager(user)) {
     return <Navigate to="/" replace />
   }
 
@@ -120,13 +121,8 @@ const ChatPage: React.FC = () => {
   }
 
   return (
-<<<<<<< HEAD
-    <div className="bg-gray-50 overflow-hidden chat-container">
-      <div className="max-w-7xl mx-auto p-2 sm:p-4" style={{ height: 'calc(100vh - var(--nav-h, 64px))' }}>
-=======
     <div className="min-h-screen bg-gray-50 overflow-hidden chat-container pt-nav">
       <div className="max-w-7xl mx-auto h-screen p-2 sm:p-4">
->>>>>>> 50e1edb5cd63b7cfbb49c29ac8a3132337606a8f
         <div className="flex h-full bg-white rounded-lg shadow-lg overflow-hidden">
           {/* 왼쪽 패널 - 채팅 목록 */}
           <div className="w-full sm:w-1/3 flex flex-col bg-gray-50 min-h-0">

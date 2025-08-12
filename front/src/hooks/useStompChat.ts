@@ -54,8 +54,8 @@ export function useStompChat(): UseStompChatReturn {
 
   const wsUrl = useMemo(() => {
     if (!token) return null
-    // SockJS는 http/https 스킴 사용
-    return `http://i13e204.p.ssafy.io:8443/ws-chat?token=${encodeURIComponent(token)}`
+    // 동일 출처 경로 사용: 프로토콜/호스트/포트는 현재 페이지를 따름 (HTTPS 강제 및 프록시/Nginx 경유)
+    return `/ws-chat?token=${encodeURIComponent(token)}`
   }, [token])
 
   // 메시지를 해당 peer 채팅방에 추가

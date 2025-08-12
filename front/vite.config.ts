@@ -83,6 +83,25 @@ export default defineConfig({
           })
         },
       },
+      // 📌 SockJS/STOMP 채팅 엔드포인트 프록시 (개발 환경)
+      // Dev에서는 동일 출처로 접속하기 위해 Vite가 8443 포트의 백엔드를 중계
+      '/ws-chat': {
+        target: 'http://i13e204.p.ssafy.io:8443',
+        changeOrigin: true,
+        ws: true,
+        secure: false,
+        configure: (proxy, _options) => {
+          proxy.on('error', (err, _req, _res) => {
+            console.log('ws proxy error', err)
+          })
+          proxy.on('proxyReq', (_proxyReq, req, _res) => {
+            console.log('WS Sending Request:', req.method, req.url)
+          })
+          proxy.on('proxyRes', (proxyRes, req, _res) => {
+            console.log('WS Received Response:', proxyRes.statusCode, req.url)
+          })
+        },
+      },
     },
   },
 
