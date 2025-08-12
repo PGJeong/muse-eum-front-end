@@ -1,25 +1,24 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Navigate } from 'react-router-dom';
-import { getChatList, getChatMessages } from '../api/chat';
-import type { ChatRoom, ChatMessage } from '../types/index';
-import { useAuthStore } from '../store/useAuthStore';
-import ChatList from '../components/chat/ChatList';
-import ChatConversation from '../components/chat/ChatConversation';
-import SearchBar from '../components/common/SearchBar';
-import LoadingSkeleton from '../components/common/LoadingSkeleton';
-import ErrorState from '../components/common/ErrorState';
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { Navigate } from 'react-router-dom'
+import type { ChatRoom } from '../types/index'
+import { useAuthStore } from '../store/useAuthStore'
+import ChatList from '../components/chat/ChatList'
+import ChatConversation from '../components/chat/ChatConversation'
+import SearchBar from '../components/common/SearchBar'
+import LoadingSkeleton from '../components/common/LoadingSkeleton'
+import ErrorState from '../components/common/ErrorState'
+import { useStompChat } from '@/hooks/useStompChat'
+import { isManager } from '@/utils/role'
 
 const ChatPage: React.FC = () => {
-  const { user, isAuthenticated } = useAuthStore();
-  const [chats, setChats] = useState<ChatRoom[]>([]);
-  const [selectedChat, setSelectedChat] = useState<ChatRoom | undefined>();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { user, isAuthenticated } = useAuthStore()
+  const { status, error, chats, selectedChatId, setSelectedChatId, upsertChatByPeerUuid, sendTextMessage } = useStompChat()
+  const [searchQuery, setSearchQuery] = useState('')
+  const [peerUuidInput, setPeerUuidInput] = useState('')
 
-  // 매니저 권한 체크
-  if (!isAuthenticated || user?.role !== 'MANAGER') {
-    return <Navigate to="/" replace />;
+  // 매니저 권한 체크 (ROLE_ 접두사 등 다양한 표기 지원)
+  if (!isAuthenticated || !user || !isManager(user)) {
+    return <Navigate to="/" replace />
   }
 
   // 모바일 환경에서 키보드로 인한 화면 이동 방지
@@ -58,40 +57,15 @@ const ChatPage: React.FC = () => {
     };
   }, []);
 
-  // 채팅 목록 로드
-  const loadChats = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const response = await getChatList();
-      setChats(response.chats);
-    } catch (err) {
-      setError('채팅 목록을 불러오는데 실패했습니다.');
-      console.error('채팅 목록 로드 실패:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  // 선택된 채팅방 메시지 업데이트
-  const loadChatMessages = useCallback(async (chatId: string) => {
-    try {
-      const chatData = await getChatMessages(chatId);
-      setChats(prevChats => 
-        prevChats.map(chat => 
-          chat.id === chatId ? chatData : chat
-        )
-      );
-      setSelectedChat(chatData);
-    } catch (err) {
-      console.error('채팅 메시지 로드 실패:', err);
-    }
-  }, []);
+  // 선택된 채팅 방
+  const selectedChat: ChatRoom | undefined = useMemo(
+    () => chats.find(c => c.id === selectedChatId),
+    [chats, selectedChatId]
+  )
 
   // 채팅 선택 핸들러
   const handleChatSelect = useCallback((chat: ChatRoom) => {
-    setSelectedChat(chat);
-    loadChatMessages(chat.id);
+    setSelectedChatId(chat.id)
     
     // 모바일에서 채팅 선택 시 스크롤 위치 복원 제거 (레이아웃 깨짐 방지)
     // if (window.innerWidth <= 768) {
@@ -99,60 +73,27 @@ const ChatPage: React.FC = () => {
     //     window.scrollTo(0, 0);
     //   }, 100);
     // }
-  }, [loadChatMessages]);
+  }, [setSelectedChatId]);
 
   // 채팅 삭제 핸들러
   const handleChatDelete = useCallback((chatId: string) => {
     // 삭제 확인 다이얼로그 (실제 구현에서는 모달 사용 권장)
     if (window.confirm('이 채팅을 삭제하시겠습니까?')) {
-      setChats(prevChats => prevChats.filter(chat => chat.id !== chatId));
+      // 프론트 단 삭제만 수행 (백엔드 보관은 유지)
+      // 화면에서만 숨김 처리: 현재 간단히 필터링
+      // 별도 상태로 관리하지 않고 임시로 무시
+      // 실제 서비스에서는 서버에 대화 숨김/삭제 요청 필요
+      // 여기서는 목록에서 제거된 상태를 반영하기 위해 로컬에서 필터링된 목록을 구성
+      // 채팅 훅이 소유한 상태를 직접 변경하지 않기 위해 선택 해제만 처리
       
       // 삭제된 채팅이 현재 선택된 채팅인 경우 선택 해제
       if (selectedChat?.id === chatId) {
-        setSelectedChat(undefined);
+        setSelectedChatId(null)
       }
     }
-  }, [selectedChat?.id]);
+  }, [selectedChat?.id, setSelectedChatId])
 
-  // 메시지 전송 핸들러
-  const handleMessageSent = useCallback((newMessage: ChatMessage) => {
-    if (!selectedChat) return;
-
-    // 선택된 채팅방의 메시지 업데이트
-    setSelectedChat(prev => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        messages: [...prev.messages, newMessage],
-        lastActivity: newMessage.timestamp
-      };
-    });
-
-    // 전체 채팅 목록에서도 해당 채팅방 업데이트
-    setChats(prevChats => 
-      prevChats.map(chat => 
-        chat.id === selectedChat.id 
-          ? {
-              ...chat,
-              messages: [...chat.messages, newMessage],
-              lastActivity: newMessage.timestamp,
-              participant: {
-                ...chat.participant,
-                lastMessage: newMessage.content,
-                lastMessageTime: newMessage.timestamp
-              }
-            }
-          : chat
-      )
-    );
-  }, [selectedChat]);
-
-  // 초기 로드
-  useEffect(() => {
-    loadChats();
-  }, [loadChats]);
-
-  if (isLoading) {
+  if (status === 'connecting' || status === 'idle') {
     return (
       <div className="min-h-screen bg-gray-50 pt-nav">
         <div className="max-w-7xl mx-auto">
@@ -171,7 +112,7 @@ const ChatPage: React.FC = () => {
           <div className="p-6">
             <ErrorState 
               error={error}
-              onRetry={loadChats}
+              onRetry={() => window.location.reload()}
             />
           </div>
         </div>
@@ -187,10 +128,40 @@ const ChatPage: React.FC = () => {
           <div className="w-full sm:w-1/3 flex flex-col bg-gray-50 min-h-0">
             {/* 검색 바 */}
             <div className="flex-shrink-0 p-4 sm:p-6 bg-white border-b border-gray-200">
-              <SearchBar
-                placeholder="사용자를 입력해주세요."
-                onSearch={setSearchQuery}
-              />
+              <div className="space-y-3">
+                <SearchBar
+                  placeholder="사용자를 입력해주세요."
+                  onSearch={setSearchQuery}
+                />
+                <div className="flex gap-2">
+                  <input
+                    value={peerUuidInput}
+                    onChange={(e) => setPeerUuidInput(e.target.value)}
+                    placeholder="상대 UUID를 입력 후 시작"
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  />
+                  <button
+                    className="px-3 py-2 bg-blue-500 text-white text-sm rounded-md disabled:opacity-50"
+                    disabled={!peerUuidInput.trim()}
+                    onClick={() => {
+                      const uuid = peerUuidInput.trim()
+                      if (!uuid) return
+                      upsertChatByPeerUuid(uuid)
+                      setPeerUuidInput('')
+                    }}
+                  >
+                    대화 시작
+                  </button>
+                </div>
+                <div className="flex items-center justify-between text-xs text-gray-600">
+                  <div>
+                    상태: {status === 'connected' ? '연결됨' : status === 'error' ? '오류' : '연결 중'}
+                  </div>
+                  <div className="truncate">
+                    내 UUID: <span className="font-mono">{user?.uuid}</span>
+                  </div>
+                </div>
+              </div>
             </div>
             
             {/* 채팅 목록 */}
@@ -207,10 +178,7 @@ const ChatPage: React.FC = () => {
 
           {/* 오른쪽 패널 - 채팅 대화 */}
           <div className="hidden sm:flex flex-1 bg-white border-l border-gray-200 min-h-0">
-            <ChatConversation
-              selectedChat={selectedChat}
-              onMessageSent={handleMessageSent}
-            />
+            <ChatConversation selectedChat={selectedChat} sendTextMessage={sendTextMessage} />
           </div>
         </div>
       </div>
