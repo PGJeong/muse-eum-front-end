@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import juyeonImage from '../../../assets/juyeon.jpg'
+import { useLocation, useParams } from 'react-router-dom'
 import cameraIcon from '../../../assets/camera.png'
 import { useVideoRoomStore } from '../../../store/useVideoRoomStore'
 import { useArtistVideoRoomStore } from '../../../store/useArtistVideoRoomStore'
+import { eventAPI } from '../../../api/event'
 import { Subscriber } from 'openvidu-browser'
 
 interface PhotoModeModalProps {
@@ -33,6 +33,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
   resetPhotoMode,
 }) => {
   const location = useLocation()
+  const { eventId } = useParams<{ eventId: string }>()
   const artistVideoRef = useRef<HTMLVideoElement>(null)
   const fanVideoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -47,6 +48,29 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
   // 상대방 subscriber 상태
   const [otherParticipantSubscriber, setOtherParticipantSubscriber] = useState<Subscriber | null>(null)
   const [capturedPhotos, setCapturedPhotos] = useState<string[]>([])
+  const [photobookId, setPhotobookId] = useState<number | null>(null)
+  const [isUploading, setIsUploading] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+  
+  // 포토북 정보 조회
+  useEffect(() => {
+    const fetchPhotobookInfo = async () => {
+      if (!eventId) return
+      
+      try {
+        const response = await eventAPI.getPhotobookByEventId(parseInt(eventId, 10))
+        if (response.isSuccess && response.result) {
+          setPhotobookId(response.result.photobookId)
+          console.log('포토북 ID 조회 성공:', response.result.photobookId)
+        }
+      } catch (error) {
+        console.error('포토북 정보 조회 실패:', error)
+        // 포토북 조회 실패해도 모달은 열리도록 함
+      }
+    }
+    
+    fetchPhotobookInfo()
+  }, [eventId])
   
   // OpenVidu 세션에서 상대방 스트림 구독
   useEffect(() => {
@@ -116,6 +140,45 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
       document.removeEventListener('keydown', handleKeyPress)
     }
   }, [currentPhotoIndex]) // currentPhotoIndex를 의존성에 추가
+
+  // 사진을 서버로 업로드하는 함수
+  const uploadPhotoToServer = async (photoDataUrl: string) => {
+    try {
+      // photobookId가 없으면 업로드 건너뛰기
+      if (!photobookId) {
+        console.warn('포토북 ID가 없어 업로드를 건너뜁니다.')
+        return
+      }
+      
+      setIsUploading(true)
+      setUploadError(null)
+      
+      // dataURL을 Blob으로 변환
+      const response = await fetch(photoDataUrl)
+      const blob = await response.blob()
+      
+      // sessionStorage에서 artistUuid 가져오기
+      const artistUuid = sessionStorage.getItem('currentArtistUuid') || ''
+      
+      if (!artistUuid) {
+        console.warn('artistUuid를 찾을 수 없습니다. 업로드를 건너뜁니다.')
+        return
+      }
+      
+      console.log('사진 업로드 시작:', { photobookId, artistUuid })
+      
+      // API 호출
+      await eventAPI.uploadPhotobookCapture(photobookId, artistUuid, blob)
+      
+      console.log('사진 업로드 성공')
+    } catch (error) {
+      console.error('사진 업로드 실패:', error)
+      setUploadError('사진 업로드에 실패했습니다.')
+    } finally {
+      setIsUploading(false)
+    }
+  }
+
   const handleTakePhoto = async () => {
     if (currentPhotoIndex > 5) {
       resetPhotoMode()
@@ -152,10 +215,16 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
       } else if (!isFanPage && fanVideo && stream) {
         ctx.drawImage(fanVideo, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
       } else {
-        const img = new Image()
-        img.src = juyeonImage
-        await new Promise((resolve) => { img.onload = resolve })
-        ctx.drawImage(img, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
+        // 연결되지 않은 경우 회색 배경
+        ctx.fillStyle = '#f0f0f0'
+        ctx.fillRect(0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
+        
+        // 텍스트 표시
+        ctx.fillStyle = '#666'
+        ctx.font = '16px Arial'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText('상대방을 기다리는 중...', PHOTO_CONFIG.FRAME_WIDTH / 2, PHOTO_CONFIG.FRAME_HEIGHT / 2)
       }
       
       // 오른쪽: 팬 캠 (좌우반전)
@@ -190,12 +259,9 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
       setCapturedPhotos(prev => [...prev, photoData])
       
       console.log(`사진 ${currentPhotoIndex}장 촬영 완료`)
-      console.log('촬영된 사진 보기:', photoData)
       
-      // 개발자 도구 콘솔에서 사진 보기 위한 전역 변수 설정
-      ;(window as any).lastPhoto = photoData
-      ;(window as any).allPhotos = [...capturedPhotos, photoData]
-      console.log('💡 콘솔에서 확인: window.lastPhoto (마지막 사진), window.allPhotos (전체 사진)')
+      // 서버에 사진 업로드 (비동기로 처리)
+      uploadPhotoToServer(photoData)
       
       // 카운터 증가
       setCurrentPhotoIndex(currentPhotoIndex + 1)
@@ -316,20 +382,23 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                 playsInline
               />
             ) : (
-              // 폴백: 정적 이미지
-              <img
-                src={juyeonImage}
-                alt="Artist Juyeon"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none'
-                }}
+              // 폴백: 연결 대기 상태 표시
+              <div
                 style={{
                   width: '100%',
                   height: '100%',
-                  objectFit: 'cover',
-                  opacity: 0.8,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#f0f0f0',
                 }}
-              />
+              >
+                <div style={{ fontSize: '24px', marginBottom: '8px' }}>👤</div>
+                <p style={{ margin: 0, fontSize: '14px', opacity: 0.8 }}>
+                  {session ? '상대방을 기다리는 중...' : '연결 대기 중...'}
+                </p>
+              </div>
             )}
             <div
               style={{
@@ -532,6 +601,45 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
             💡 Tip: 스페이스바를 눌러서 촬영할 수도 있어요!
           </div>
         </div>
+
+        {/* 업로드 상태 표시 */}
+        {isUploading && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              backgroundColor: 'rgba(0, 0, 0, 0.7)',
+              color: 'white',
+              padding: '10px 20px',
+              borderRadius: '8px',
+              fontSize: '14px',
+              zIndex: 10,
+            }}
+          >
+            사진 업로드 중...
+          </div>
+        )}
+        
+        {/* 업로드 오류 표시 */}
+        {uploadError && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '80px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              backgroundColor: 'rgba(255, 0, 0, 0.8)',
+              color: 'white',
+              padding: '8px 16px',
+              borderRadius: '4px',
+              fontSize: '12px',
+            }}
+          >
+            {uploadError}
+          </div>
+        )}
 
         {/* 개발용 임시 미리보기 (촬영된 사진이 있을 때만 표시) */}
         {capturedPhotos.length > 0 && (

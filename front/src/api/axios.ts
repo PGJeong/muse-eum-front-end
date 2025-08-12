@@ -3,9 +3,9 @@ import { authAPI } from './auth'
 
 // 🔄 환경별 API 설정 (수정된 부분)
 const isDevelopment = import.meta.env.DEV // Vite 환경변수 사용
-const API_BASE_URL = 'https://i13e204.p.ssafy.io'
+// const API_BASE_URL = 'https://i13e204.p.ssafy.io'
 // const API_BASE_URL = 'https://9b20df842ec9.ngrok-free.app'
-// const API_BASE_URL = 'https://museeum-test-server-20250810.loca.lt'
+const API_BASE_URL = 'https://museeum-test-server-20250810.loca.lt'
 // const API_BASE_URL =
 //   'https://gardening-emma-substances-rapids.trycloudflare.com'
 const API_VERSION = '/api/v1'

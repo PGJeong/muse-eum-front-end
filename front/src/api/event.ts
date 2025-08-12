@@ -346,4 +346,61 @@ export const eventAPI = {
     )
     return response.data
   },
+
+  /**
+   * 이벤트의 포토북 정보 조회
+   * eventId로 해당 이벤트의 포토북 정보를 가져옴
+   */
+  getPhotobookByEventId: async (
+    eventId: number,
+  ): Promise<{
+    httpStatus: string
+    isSuccess: boolean
+    message: string
+    code: number
+    result: {
+      photobookId: number
+      eventId: number
+      eventName?: string
+    }
+  }> => {
+    try {
+      const response = await apiClient.get(`/photobooks/events/${eventId}`)
+      return response.data
+    } catch (error) {
+      console.error('포토북 정보 조회 실패:', error)
+      throw error
+    }
+  },
+
+  /**
+   * 실시간 포토북 사진 업로드
+   * PhotoMode에서 촬영한 사진을 서버에 업로드
+   */
+  uploadPhotobookCapture: async (
+    photobookId: number,
+    artistUuid: string,
+    imageBlob: Blob,
+  ): Promise<ApiResponse> => {
+    try {
+      const formData = new FormData()
+      formData.append('photobookId', photobookId.toString())
+      formData.append('artistUuid', artistUuid)
+      formData.append('image', imageBlob, 'capture.jpg')
+
+      const response = await apiClient.post(
+        '/photobooks/captures/live',
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        },
+      )
+      return response.data
+    } catch (error) {
+      console.error('포토북 사진 업로드 실패:', error)
+      throw error
+    }
+  },
 }

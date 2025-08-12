@@ -41,46 +41,46 @@ export default defineConfig({
   // },
   // 여기까지 feature-archive 브랜치
 
-  // // ⭐ 새로 추가된 부분: CORS 문제 해결을 위한 개발 서버 프록시 설정
-  server: {
-    proxy: {
-      // 📌 프록시 규칙: '/api'로 시작하는 모든 요청을 프록시 처리
-      '/api': {
-        // 🎯 타겟 서버: 실제 백엔드 API 서버 주소
-        target: 'https://i13e204.p.ssafy.io',
-        // target: 'https://d318136ab22c.ngrok-free.app',
+  // // // ⭐ 새로 추가된 부분: CORS 문제 해결을 위한 개발 서버 프록시 설정
+  // server: {
+  //   proxy: {
+  //     // 📌 프록시 규칙: '/api'로 시작하는 모든 요청을 프록시 처리
+  //     '/api': {
+  //       // 🎯 타겟 서버: 실제 백엔드 API 서버 주소
+  //       target: 'https://i13e204.p.ssafy.io',
+  //       // target: 'https://d318136ab22c.ngrok-free.app',
 
-        // 🔄 changeOrigin: Origin 헤더를 타겟 서버로 변경 (CORS 우회)
-        // false: localhost:5173 → true: i13e204.p.ssafy.io
-        changeOrigin: true,
+  //       // 🔄 changeOrigin: Origin 헤더를 타겟 서버로 변경 (CORS 우회)
+  //       // false: localhost:5173 → true: i13e204.p.ssafy.io
+  //       changeOrigin: true,
 
-        // 🔒 secure: HTTPS 인증서 검증 활성화 (프로덕션 서버용)
-        secure: true,
+  //       // 🔒 secure: HTTPS 인증서 검증 활성화 (프로덕션 서버용)
+  //       secure: true,
 
-        // 📊 디버깅을 위한 프록시 이벤트 로그 설정
-        configure: (proxy, _options) => {
-          // ❌ 프록시 에러 발생 시 콘솔 로그
-          proxy.on('error', (err, _req, _res) => {
-            console.log('proxy error', err)
-          })
+  //       // 📊 디버깅을 위한 프록시 이벤트 로그 설정
+  //       configure: (proxy, _options) => {
+  //         // ❌ 프록시 에러 발생 시 콘솔 로그
+  //         proxy.on('error', (err, _req, _res) => {
+  //           console.log('proxy error', err)
+  //         })
 
-          // 🚀 클라이언트 → 서버 요청 시 로그
-          proxy.on('proxyReq', (_proxyReq, req, _res) => {
-            console.log('Sending Request to the Target:', req.method, req.url)
-          })
+  //         // 🚀 클라이언트 → 서버 요청 시 로그
+  //         proxy.on('proxyReq', (_proxyReq, req, _res) => {
+  //           console.log('Sending Request to the Target:', req.method, req.url)
+  //         })
 
-          // ✅ 서버 → 클라이언트 응답 시 로그
-          proxy.on('proxyRes', (proxyRes, req, _res) => {
-            console.log(
-              'Received Response from the Target:',
-              proxyRes.statusCode,
-              req.url,
-            )
-          })
-        },
-      },
-    },
-  },
+  //         // ✅ 서버 → 클라이언트 응답 시 로그
+  //         proxy.on('proxyRes', (proxyRes, req, _res) => {
+  //           console.log(
+  //             'Received Response from the Target:',
+  //             proxyRes.statusCode,
+  //             req.url,
+  //           )
+  //         })
+  //       },
+  //     },
+  //   },
+  // },
 
   /* 
   📝 프록시 작동 원리:
