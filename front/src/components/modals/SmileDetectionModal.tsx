@@ -10,6 +10,7 @@ interface SmileDetectionModalProps {
   photobookId: string
   members: Member[]
   eventTitle: string
+  artistUuid?: string
 }
 
 interface SelectedPhotos {
@@ -25,7 +26,8 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   onClose,
   photobookId,
   members,
-  eventTitle
+  eventTitle,
+  artistUuid
 }) => {
   const [currentMemberIndex, setCurrentMemberIndex] = useState(0)
   const [selectedPhotos, setSelectedPhotos] = useState<SelectedPhotos>({})
@@ -58,15 +60,16 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       setLoading(true)
       let response: SmileCandidatesResponse
 
-      if (import.meta.env.DEV) {
-        try {
-          response = await archiveAPI.getSmileCandidates(photobookId)
-        } catch (err) {
-          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-          response = getMockSmileCandidates(photobookId)
-        }
-      } else {
-        response = await archiveAPI.getSmileCandidates(photobookId)
+      // 실제 API 우선 시도 (props로 전달받은 artistUuid 사용)
+      try {
+        const uuid = artistUuid || '4310a6e2-45f5-4d8a-9ac4-aab6783d7d35' // 기본값으로 스웨거에서 제공한 값 사용
+        console.log('웃음탐지 후보 API 호출:', { photobookId, artistUuid: uuid })
+        response = await archiveAPI.getSmileCandidates(photobookId, uuid)
+        console.log('웃음탐지 후보 (실제 API):', response)
+      } catch (err) {
+        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+        console.log('에러 상세:', (err as any)?.response?.data || (err as any)?.message)
+        response = getMockSmileCandidates(photobookId)
       }
 
       if (response.isSuccess) {
@@ -285,18 +288,15 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         selectedImages: [mergedImageUrl] // 합성된 이미지 URL을 배열로 전송
       }
 
+      // 실제 API 우선 시도
       let response
-      if (import.meta.env.DEV) {
-        try {
-          response = await archiveAPI.saveSmileSelection(photobookId, requestData)
-          console.log('웃음탐지 선택 저장 (실제 API):', response)
-        } catch (err) {
-          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-          response = getMockSmileSelection(photobookId, [mergedImageUrl], currentMember.id)
-          console.log('웃음탐지 선택 저장 (목업):', response)
-        }
-      } else {
+      try {
         response = await archiveAPI.saveSmileSelection(photobookId, requestData)
+        console.log('웃음탐지 선택 저장 (실제 API):', response)
+      } catch (err) {
+        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+        response = getMockSmileSelection(photobookId, [mergedImageUrl], currentMember.id)
+        console.log('웃음탐지 선택 저장 (목업):', response)
       }
 
       if (response.isSuccess) {
@@ -337,16 +337,14 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   // 웃음탐지 완료 처리
   const completeSmileDetection = async () => {
     try {
+      // 실제 API 우선 시도
       let response
-      if (import.meta.env.DEV) {
-        try {
-          response = await archiveAPI.updateSmileStatus(photobookId)
-        } catch (err) {
-          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-          response = getMockSmileStatusUpdate(photobookId)
-        }
-      } else {
+      try {
         response = await archiveAPI.updateSmileStatus(photobookId)
+        console.log('웃음탐지 완료 처리 (실제 API):', response)
+      } catch (err) {
+        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+        response = getMockSmileStatusUpdate(photobookId)
       }
 
       if (response.isSuccess) {

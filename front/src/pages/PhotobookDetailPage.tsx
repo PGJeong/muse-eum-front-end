@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { archiveAPI } from '../api/archive'
 import type { Member, SmileCandidatesResponse } from '../types/photobook'
-import { getMockSmileStatus, getMockSmileCandidates, getMockPhotobookData } from '../mocks/photobookMockData'
+import { getMockSmileStatus, getMockSmileCandidates, getMockSmileFinal, getMockPhotobookData } from '../mocks/photobookMockData'
 import SmileDetectionModal from '../components/modals/SmileDetectionModal'
 import VideoEditModal from '../components/modals/VideoEditModal'
 
@@ -124,7 +124,10 @@ const PhotobookDetailPage: React.FC = () => {
         const isSmileCompleted = smileStatusResponse.result.length > 0
         
         if (isSmileCompleted) {
-          // 웃음탐지가 완료된 경우 - 첫 번째 멤버 섹션으로 스크롤
+          // 웃음탐지가 완료된 경우 - 최종 이미지 조회
+          console.log('웃음탐지 완료 - 최종 이미지 조회')
+          await loadSmileFinalImages(photobookId)
+          // 첫 번째 멤버 섹션으로 스크롤
           if (photobookData && photobookData.members.length > 0) {
             setActiveSection(`member-${photobookData.members[0].id}`)
           }
@@ -156,17 +159,18 @@ const PhotobookDetailPage: React.FC = () => {
       setIsLoadingCandidates(true)
       let candidatesResponse
 
-      if (import.meta.env.DEV) {
-        try {
-          candidatesResponse = await archiveAPI.getSmileCandidates(photobookId)
-          console.log('웃음탐지 후보 (실제 API):', candidatesResponse)
-        } catch (err) {
-          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-          candidatesResponse = getMockSmileCandidates(photobookId)
-          console.log('웃음탐지 후보 (목업):', candidatesResponse)
-        }
-      } else {
-        candidatesResponse = await archiveAPI.getSmileCandidates(photobookId)
+      // 실제 API 우선 시도 (스웨거에서 제공한 artistUuid 사용)
+      try {
+        // 스웨거에서 제공한 실제 artistUuid 사용
+        const artistUuid = '4310a6e2-45f5-4d8a-9ac4-aab6783d7d35'
+        console.log('웃음탐지 후보 API 호출:', { photobookId, artistUuid })
+        candidatesResponse = await archiveAPI.getSmileCandidates(photobookId, artistUuid)
+        console.log('웃음탐지 후보 (실제 API):', candidatesResponse)
+      } catch (err) {
+        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+        console.log('에러 상세:', err.response?.data || err.message)
+        candidatesResponse = getMockSmileCandidates(photobookId)
+        console.log('웃음탐지 후보 (목업):', candidatesResponse)
       }
 
       if (candidatesResponse.isSuccess) {
@@ -178,6 +182,55 @@ const PhotobookDetailPage: React.FC = () => {
       console.error('웃음탐지 후보 로드 중 에러:', err)
     } finally {
       setIsLoadingCandidates(false)
+    }
+  }
+
+  // 웃음탐지 최종 이미지 로드
+  const loadSmileFinalImages = async (photobookId: string) => {
+    try {
+      let finalResponse
+
+      // 실제 API 우선 시도
+      try {
+        finalResponse = await archiveAPI.getSmileFinal(photobookId)
+        console.log('웃음탐지 최종 이미지 (실제 API):', finalResponse)
+      } catch (err) {
+        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+        finalResponse = getMockSmileFinal(photobookId)
+        console.log('웃음탐지 최종 이미지 (목업):', finalResponse)
+      }
+
+      if (finalResponse.isSuccess) {
+        // 최종 이미지를 멤버별로 매핑하여 저장
+        const finalImages: { [memberId: string]: string } = {}
+        finalResponse.result.forEach((item: { artistUuid: string; finalImageUrl: string }) => {
+          finalImages[item.artistUuid] = item.finalImageUrl
+        })
+        
+        // photobookData의 멤버들에 최종 이미지 추가
+        if (photobookData) {
+          const updatedMembers = photobookData.members.map(member => ({
+            ...member,
+            smileDetectionPhotos: finalImages[member.id] ? [
+              {
+                id: `smile-${member.id}`,
+                url: finalImages[member.id],
+                memberId: member.id,
+                timestamp: new Date().toISOString()
+              }
+            ] : []
+          }))
+          
+          setPhotobookData({
+            ...photobookData,
+            members: updatedMembers
+          })
+        }
+      } else {
+        console.error('웃음탐지 최종 이미지 로드 실패:', finalResponse.message)
+      }
+    } catch (err) {
+      console.error('웃음탐지 최종 이미지 로드 중 에러:', err)
     }
   }
 
@@ -288,16 +341,17 @@ const PhotobookDetailPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
-                    {/* 웃음탐지 네컷사진 선택 모달 */}
-       {photobookData && (
-         <SmileDetectionModal
-           isOpen={showSmileDetectionModal}
-           onClose={() => setShowSmileDetectionModal(false)}
-           photobookId={id || ''}
-           members={photobookData.members}
-           eventTitle={photobookData.eventTitle}
-         />
-       )}
+                            {/* 웃음탐지 네컷사진 선택 모달 */}
+        {photobookData && (
+          <SmileDetectionModal
+            isOpen={showSmileDetectionModal}
+            onClose={() => setShowSmileDetectionModal(false)}
+            photobookId={id || ''}
+            members={photobookData.members}
+            eventTitle={photobookData.eventTitle}
+            artistUuid="4310a6e2-45f5-4d8a-9ac4-aab6783d7d35"
+          />
+        )}
 
       {/* 영상 편집 모달 */}
       <VideoEditModal
