@@ -28,7 +28,7 @@ const EventCreatePage = () => {
   // 매니저가 아닌 경우 접근 권한 없음 페이지 표시
   if (!canCreateEvent) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center pt-nav">
         <div className="bg-white p-8 rounded-lg shadow-md">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
             접근 권한 없음

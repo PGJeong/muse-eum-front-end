@@ -38,7 +38,7 @@ const ManagerEventsPage: React.FC = () => {
   // 권한이 없는 경우
   if (!isAuthenticated || user?.role !== 'MANAGER') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center pt-nav">
         <div className="bg-white p-8 rounded-lg shadow-md">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
             접근 권한 없음

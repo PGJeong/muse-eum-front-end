@@ -94,7 +94,7 @@ const ChatPage: React.FC = () => {
 
   if (status === 'connecting' || status === 'idle') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 pt-nav">
         <div className="max-w-7xl mx-auto">
           <div className="p-6">
             <LoadingSkeleton />
@@ -106,7 +106,7 @@ const ChatPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 pt-nav">
         <div className="max-w-7xl mx-auto">
           <div className="p-6">
             <ErrorState 
@@ -120,8 +120,13 @@ const ChatPage: React.FC = () => {
   }
 
   return (
+<<<<<<< HEAD
     <div className="bg-gray-50 overflow-hidden chat-container">
       <div className="max-w-7xl mx-auto p-2 sm:p-4" style={{ height: 'calc(100vh - var(--nav-h, 64px))' }}>
+=======
+    <div className="min-h-screen bg-gray-50 overflow-hidden chat-container pt-nav">
+      <div className="max-w-7xl mx-auto h-screen p-2 sm:p-4">
+>>>>>>> 50e1edb5cd63b7cfbb49c29ac8a3132337606a8f
         <div className="flex h-full bg-white rounded-lg shadow-lg overflow-hidden">
           {/* 왼쪽 패널 - 채팅 목록 */}
           <div className="w-full sm:w-1/3 flex flex-col bg-gray-50 min-h-0">

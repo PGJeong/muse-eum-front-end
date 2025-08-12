@@ -431,7 +431,7 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* Features Section */}
-        <section className="snap-start h-screen flex items-center bg-white/30 backdrop-blur-sm">
+        <section className="snap-start h-screen flex items-center bg-white/30 backdrop-blur-sm pt-nav">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <div className="text-center mb-16">
               <h2 className="text-4xl font-bold text-gray-900 mb-4 drop-shadow-md">
@@ -486,9 +486,9 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* Recent Events Section with Circular Gallery */}
-        <section className="snap-start h-screen bg-white/40 backdrop-blur-sm relative overflow-hidden">
+        <section className="snap-start h-screen bg-white/40 backdrop-blur-sm relative overflow-hidden pt-nav">
           {/* Header - Absolute positioned to not interfere with gallery */}
-          <div className="absolute top-8 left-0 right-0 z-20 text-center">
+          <div className="absolute top-20 left-0 right-0 z-20 text-center">
             <h2 className="text-4xl font-bold text-gray-900 mb-4 drop-shadow-md">
               전체 이벤트 목록
             </h2>
@@ -561,7 +561,7 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* CTA Section */}
-        <section className="snap-start h-screen flex items-center bg-gradient-to-r from-purple-600/60 to-pink-600/60 backdrop-blur-sm">
+        <section className="snap-start h-screen flex items-center bg-gradient-to-r from-purple-600/60 to-pink-600/60 backdrop-blur-sm pt-nav">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center w-full">
             <h2 className="text-4xl font-bold text-white mb-6 drop-shadow-lg">
               지금 바로 시작하세요

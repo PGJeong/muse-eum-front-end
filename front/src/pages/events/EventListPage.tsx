@@ -26,10 +26,9 @@ const EventListPage: React.FC = () => {
   }
 
   return (
-    <>
-      <div style={{ height: '11vh' }} />
+    <div className="pt-nav">
       <EventList apiCall={() => eventAPI.getEvents()} config={config} />
-    </>
+    </div>
   )
 }
 
