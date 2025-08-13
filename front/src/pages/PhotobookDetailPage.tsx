@@ -793,7 +793,7 @@ const PhotobookDetailPage: React.FC = () => {
                         member.realtimePhotos.length > 0 ? (
                           <div className="relative">
                             {/* 현재 사진 표시 */}
-                            <div className="mb-6">
+                            <div className="relative">
                               <img
                                 src={
                                   member.realtimePhotos[
@@ -801,66 +801,79 @@ const PhotobookDetailPage: React.FC = () => {
                                   ]?.url
                                 }
                                 alt="실시간 사진"
-                                className="w-full h-auto max-h-96 object-contain"
+                                className="w-full h-auto max-h-96 object-contain cursor-pointer hover:opacity-90 transition-opacity"
+                                onClick={() => {
+                                  const currentPhoto = member.realtimePhotos?.[photoIndices[member.id] || 0]
+                                  if (currentPhoto) {
+                                    handleImageZoom(currentPhoto.url, `실시간 기념사진 - ${member.name}`)
+                                  }
+                                }}
                               />
+                              
+                              {/* 좌우 이동 버튼 (이미지 중간 높이) */}
+                              {member.realtimePhotos.length > 1 && (
+                                <>
+                                  {/* 이전 버튼 */}
+                                  <button
+                                    onClick={() =>
+                                      navigatePhotos(member.id, 'prev')
+                                    }
+                                    disabled={
+                                      (photoIndices[member.id] || 0) === 0
+                                    }
+                                    className="absolute left-4 top-1/2 transform -translate-y-1/2 p-3 bg-purple-600 text-white rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-700 transition-colors z-10"
+                                  >
+                                    <svg
+                                      className="w-6 h-6"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M15 19l-7-7 7-7"
+                                      />
+                                    </svg>
+                                  </button>
+
+                                  {/* 다음 버튼 */}
+                                  <button
+                                    onClick={() =>
+                                      navigatePhotos(member.id, 'next')
+                                    }
+                                    disabled={
+                                      (photoIndices[member.id] || 0) ===
+                                      (member.realtimePhotos?.length || 1) - 1
+                                    }
+                                    className="absolute right-4 top-1/2 transform -translate-y-1/2 p-3 bg-purple-600 text-white rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-700 transition-colors z-10"
+                                  >
+                                    <svg
+                                      className="w-6 h-6"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M9 5l7 7-7 7"
+                                      />
+                                    </svg>
+                                  </button>
+                                </>
+                              )}
                             </div>
 
-                            {/* 실시간 사진 페이지네이션 */}
+                            {/* 페이지네이션 정보 */}
                             {member.realtimePhotos.length > 1 && (
-                              <div className="flex justify-between items-center">
-                                <button
-                                  onClick={() =>
-                                    navigatePhotos(member.id, 'prev')
-                                  }
-                                  disabled={
-                                    (photoIndices[member.id] || 0) === 0
-                                  }
-                                  className="p-3 bg-purple-600 text-white rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-700 transition-colors"
-                                >
-                                  <svg
-                                    className="w-6 h-6"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M15 19l-7-7 7-7"
-                                    />
-                                  </svg>
-                                </button>
-
+                              <div className="mt-4 text-center">
                                 <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
                                   {photoIndices[member.id] + 1 || 1} /{' '}
                                   {member.realtimePhotos.length}
                                 </span>
-
-                                <button
-                                  onClick={() =>
-                                    navigatePhotos(member.id, 'next')
-                                  }
-                                  disabled={
-                                    (photoIndices[member.id] || 0) ===
-                                    (member.realtimePhotos?.length || 1) - 1
-                                  }
-                                  className="p-3 bg-purple-600 text-white rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-700 transition-colors"
-                                >
-                                  <svg
-                                    className="w-6 h-6"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M9 5l7 7-7 7"
-                                    />
-                                  </svg>
-                                </button>
                               </div>
                             )}
                           </div>
