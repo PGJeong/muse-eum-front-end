@@ -244,8 +244,10 @@ const PhotobookDetailPage: React.FC = () => {
         console.log('매핑된 최종 이미지:', finalImages)
         
         // photobookData의 멤버들에 최종 이미지 추가
-        if (photobookData) {
-          const updatedMembers = photobookData.members.map(member => ({
+        setPhotobookData(prevData => {
+          if (!prevData) return prevData
+          
+          const updatedMembers = prevData.members.map(member => ({
             ...member,
             smileDetectionPhotos: finalImages[member.id] ? [
               {
@@ -262,11 +264,11 @@ const PhotobookDetailPage: React.FC = () => {
             smileDetectionPhotos: m.smileDetectionPhotos 
           })))
           
-          setPhotobookData({
-            ...photobookData,
+          return {
+            ...prevData,
             members: updatedMembers
-          })
-        }
+          }
+        })
       } else {
         console.error('웃음탐지 최종 이미지 로드 실패:', finalResponse.message)
       }
