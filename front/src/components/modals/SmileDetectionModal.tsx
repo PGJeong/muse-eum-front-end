@@ -147,7 +147,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
 
 
-  // Base64를 통한 이미지 합성 (CORS 우회)
+  // Base64를 통한 이미지 합성 (CORS 우회) - 프레임 설정 포함
   const createMergedPhotoWithBase64 = async (imageUrls: string[]): Promise<string> => {
     if (imageUrls.length !== 4) {
       console.error('4장의 이미지가 필요합니다.');
@@ -291,59 +291,80 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         throw new Error('모든 이미지 로드 실패');
       }
 
-             // 네컷사진 캔버스 크기 설정 (프레임 없이)
-       const firstImg = img1 || img2 || img3 || img4;
-       const baseWidth = firstImg ? firstImg.width : 800;
-       const baseHeight = firstImg ? firstImg.height : 600;
-       
-       // 전체 캔버스 크기 (프레임 없이, 4장 세로 배치)
-       const canvasWidth = baseWidth;
-       const canvasHeight = baseHeight * 4; // 4장 사진 세로 배치
-       
-       canvas.width = canvasWidth;
-       canvas.height = canvasHeight;
-       
-       console.log('네컷사진 캔버스 크기:', canvasWidth, 'x', canvasHeight);
+      // 네컷사진 캔버스 크기 설정 (미리보기와 동일한 구조)
+      const firstImg = img1 || img2 || img3 || img4;
+      const baseWidth = firstImg ? firstImg.width : 800;
+      const baseHeight = firstImg ? firstImg.height : 600;
+      
+      // 미리보기와 동일한 비율 계산
+      const framePadding = Math.round(baseWidth * 0.1); // 10% 좌우 패딩 (p-4와 유사)
+      const imageGap = Math.round(baseWidth * 0.01); // 1% 간격 (gap-1과 유사)
+      const bottomPadding = Math.round(baseWidth * 0.25); // 25% 하단 여백 (paddingBottom: 'calc(100% * 0.250)')
+      
+      // 전체 캔버스 크기 (미리보기와 동일한 구조)
+      const canvasWidth = baseWidth + (framePadding * 2);
+      const canvasHeight = (baseHeight * 4) + (imageGap * 3) + framePadding + bottomPadding;
+      
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      
+      console.log('미리보기와 동일한 네컷사진 캔버스 크기:', canvasWidth, 'x', canvasHeight);
 
-       // 배경을 투명하게 설정
-       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // 프레임 배경색 설정
+      ctx.fillStyle = frameColor === 'white' ? '#ffffff' : '#000000';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-       // 4장의 이미지를 세로로 배치
-       const imageAreaWidth = baseWidth;
-       const imageAreaHeight = baseHeight;
-       const images = [img1, img2, img3, img4];
-       
-       let loadedCount = 0;
-       images.forEach((img, index) => {
-         if (img) {
-           // 이미지 위치 계산 (세로 배치)
-           const x = 0; // 좌측 정렬
-           const y = index * imageAreaHeight; // 세로로 배치
-           
-           // 이미지 비율 유지하면서 크기 조정
-           const aspectRatio = img.width / img.height;
-           let drawWidth = imageAreaWidth;
-           let drawHeight = drawWidth / aspectRatio;
-           
-           // 높이가 할당된 공간을 초과하면 높이에 맞춰 조정
-           if (drawHeight > imageAreaHeight) {
-             drawHeight = imageAreaHeight;
-             drawWidth = drawHeight * aspectRatio;
-           }
-           
-           // 중앙 정렬
-           const centerX = x + (imageAreaWidth - drawWidth) / 2;
-           const centerY = y + (imageAreaHeight - drawHeight) / 2;
-           
-           ctx.drawImage(img, centerX, centerY, drawWidth, drawHeight);
-           loadedCount++;
-           console.log(`이미지 ${index + 1} 캔버스에 그리기 완료`);
-         } else {
-           console.warn(`이미지 ${index + 1} 없음, 투명 배경으로 처리`);
-         }
-       });
-       
-       console.log('프레임 없는 네컷사진 그리기 완료');
+      // 4장의 이미지를 세로로 배치 (미리보기와 동일한 구조)
+      const imageAreaWidth = baseWidth;
+      const imageAreaHeight = baseHeight;
+      const images = [img1, img2, img3, img4];
+      
+      let loadedCount = 0;
+      images.forEach((img, index) => {
+        if (img) {
+          // 이미지 위치 계산 (미리보기와 동일한 구조)
+          const x = framePadding; // 좌측 패딩
+          const y = framePadding + (index * (imageAreaHeight + imageGap)); // 세로로 배치 + 간격
+          
+          // 이미지 비율 유지하면서 크기 조정
+          const aspectRatio = img.width / img.height;
+          let drawWidth = imageAreaWidth;
+          let drawHeight = drawWidth / aspectRatio;
+          
+          // 높이가 할당된 공간을 초과하면 높이에 맞춰 조정
+          if (drawHeight > imageAreaHeight) {
+            drawHeight = imageAreaHeight;
+            drawWidth = drawHeight * aspectRatio;
+          }
+          
+          // 중앙 정렬
+          const centerX = x + (imageAreaWidth - drawWidth) / 2;
+          const centerY = y + (imageAreaHeight - drawHeight) / 2;
+          
+          ctx.drawImage(img, centerX, centerY, drawWidth, drawHeight);
+          loadedCount++;
+          console.log(`이미지 ${index + 1} 캔버스에 그리기 완료`);
+        } else {
+          console.warn(`이미지 ${index + 1} 없음, 투명 배경으로 처리`);
+        }
+      });
+      
+      // 행사일 표시 (미리보기와 동일한 위치: bottom-2 right-2)
+      if (showEventDate && eventDate) {
+        ctx.fillStyle = frameColor === 'white' ? '#000000' : '#ffffff';
+        ctx.font = `${Math.round(canvasWidth * 0.015)}px Arial`; // text-xs와 유사한 크기
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        
+        // 미리보기의 bottom-2 right-2와 동일한 위치
+        const dateX = canvasWidth - (framePadding * 0.5); // right-2와 유사
+        const dateY = canvasHeight - (framePadding * 0.5); // bottom-2와 유사
+        
+        ctx.fillText(eventDate, dateX, dateY);
+        console.log('행사일 표시 완료 (미리보기와 동일한 위치):', eventDate);
+      }
+      
+      console.log('프레임 포함 네컷사진 그리기 완료');
       
       console.log(`총 ${loadedCount}/4 이미지 합성 완료`);
 
@@ -852,7 +873,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                         className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
                       />
                       <label htmlFor="showEventDate" className="text-sm text-gray-700">
-                        프레임 하단에 행사일 표시
+                        날짜 추가
                       </label>
                     </div>
                     {showEventDate && eventDate && (
@@ -866,7 +887,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
               {/* 오른쪽: 미리보기 */}
               <div className="w-80 flex-shrink-0">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">선택된 사진</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">미리보기</h3>
                 
                 <div className="p-4 shadow-lg relative" style={{ paddingBottom: 'calc(100% * 0.250)', backgroundColor: frameColor }}>
                   <div 
