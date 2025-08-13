@@ -64,11 +64,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     if (isOpen) {
       // 임시로 현재 날짜 사용
       const today = new Date()
-      const formattedDate = today.toLocaleDateString('ko-KR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      })
+      const formattedDate = today.toISOString().split('T')[0] // yyyy-mm-dd 형식
       setEventDate(formattedDate)
     }
   }, [isOpen])
@@ -872,8 +868,10 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
               <div className="w-80 flex-shrink-0">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">선택된 사진</h3>
                 
-                <div className="bg-white p-4 shadow-lg" style={{ paddingBottom: 'calc(100% * 0.250)' }}>
-                  <div className="overflow-hidden">
+                <div className="p-4 shadow-lg relative" style={{ paddingBottom: 'calc(100% * 0.250)', backgroundColor: frameColor }}>
+                  <div 
+                    className="overflow-hidden"
+                  >
                     <div className="grid grid-cols-1 gap-1" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
                       {Array.from({ length: 4 }).map((_, index) => {
                         const photo = currentMemberSelected[index]
@@ -898,6 +896,20 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                       })}
                     </div>
                   </div>
+                  
+                  {/* 행사일 표시 (미리보기 프레임 우측 하단) */}
+                  {showEventDate && eventDate && (
+                    <div className="absolute bottom-2 right-2">
+                      <span 
+                        className="text-xs font-medium"
+                        style={{
+                          color: frameColor === 'white' ? '#000000' : '#ffffff'
+                        }}
+                      >
+                        {eventDate}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
