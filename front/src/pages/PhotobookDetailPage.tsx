@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { archiveAPI } from '../api/archive'
+import { eventAPI } from '../api/event'
 import type { Member } from '../types/photobook'
 
 import SmileDetectionModal from '../components/modals/SmileDetectionModal'
@@ -10,6 +11,7 @@ interface PhotobookData {
   id: string
   eventTitle: string
   eventDate: string
+  eventImageUrl?: string
   members: Member[]
   smileDetectionCompleted: boolean
 }
@@ -79,6 +81,23 @@ const PhotobookDetailPage: React.FC = () => {
           eventId: eventId,
           smileDetectionCompleted: false
         }
+        
+        // 이벤트 이미지 가져오기
+        let eventImageUrl: string | undefined;
+        if (eventId) {
+          try {
+            console.log('이벤트 상세 정보 API 호출:', { eventId });
+            const eventResponse = await eventAPI.getEvent(eventId);
+            console.log('이벤트 상세 정보 (실제 API):', eventResponse);
+            
+            if (eventResponse.isSuccess) {
+              eventImageUrl = eventResponse.result.imageUrl || undefined;
+              console.log('이벤트 이미지 URL:', eventImageUrl);
+            }
+          } catch (err) {
+            console.warn('이벤트 이미지 로드 실패:', err);
+          }
+        }
         console.log('포토북 상세 정보:', archiveData)
         
         // 행사 참여 아티스트 목록 조회
@@ -102,6 +121,7 @@ const PhotobookDetailPage: React.FC = () => {
               id: archiveData.id,
               eventTitle: archiveData.title,
               eventDate: archiveData.releaseDate || '2024-01-01',
+              eventImageUrl: eventImageUrl,
               members: members,
               smileDetectionCompleted: archiveData.smileDetectionCompleted || false
             }
@@ -133,6 +153,7 @@ const PhotobookDetailPage: React.FC = () => {
             id: archiveData.id,
             eventTitle: archiveData.title,
             eventDate: archiveData.releaseDate || '2024-01-01',
+            eventImageUrl: eventImageUrl,
             members: fallbackMembers,
             smileDetectionCompleted: archiveData.smileDetectionCompleted || false
           }
@@ -447,6 +468,7 @@ const PhotobookDetailPage: React.FC = () => {
             photobookId={id || ''}
             members={photobookData.members}
             eventTitle={photobookData.eventTitle}
+            eventImageUrl={photobookData.eventImageUrl}
           />
         )}
 

@@ -11,6 +11,7 @@ interface SmileDetectionModalProps {
   photobookId: string
   members: Member[]
   eventTitle: string
+  eventImageUrl?: string
 }
 
 interface SelectedPhotos {
@@ -26,7 +27,8 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   onClose,
   photobookId,
   members,
-  eventTitle
+  eventTitle,
+  eventImageUrl
 }) => {
   const [currentMemberIndex, setCurrentMemberIndex] = useState(0)
   const [selectedPhotos, setSelectedPhotos] = useState<SelectedPhotos>({})
@@ -51,6 +53,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   const [frameColor, setFrameColor] = useState<'white' | 'black'>('white')
   const [showEventDate, setShowEventDate] = useState(false)
   const [eventDate, setEventDate] = useState<string>('')
+  const [frameType, setFrameType] = useState<'solid' | 'blur'>('solid')
 
   const currentMember = members[currentMemberIndex]
   const currentMemberSelected = selectedPhotos[currentMember?.id] || []
@@ -298,10 +301,10 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       }
 
       // 네컷사진 캔버스 크기 설정 (미리보기와 동일한 구조)
-      const firstImg = img1 || img2 || img3 || img4;
-      const baseWidth = firstImg ? firstImg.width : 800;
-      const baseHeight = firstImg ? firstImg.height : 600;
-      
+       const firstImg = img1 || img2 || img3 || img4;
+       const baseWidth = firstImg ? firstImg.width : 800;
+       const baseHeight = firstImg ? firstImg.height : 600;
+       
       // 미리보기와 동일한 비율 계산
       const framePadding = Math.round(baseWidth * 0.1); // 10% 좌우 패딩 (p-4와 유사)
       const imageGap = Math.round(baseWidth * 0.01); // 1% 간격 (gap-1과 유사)
@@ -310,54 +313,190 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       // 전체 캔버스 크기 (미리보기와 동일한 구조)
       const canvasWidth = baseWidth + (framePadding * 2);
       const canvasHeight = (baseHeight * 4) + (imageGap * 3) + framePadding + bottomPadding;
-      
-      canvas.width = canvasWidth;
-      canvas.height = canvasHeight;
-      
+       
+       canvas.width = canvasWidth;
+       canvas.height = canvasHeight;
+       
       console.log('미리보기와 동일한 네컷사진 캔버스 크기:', canvasWidth, 'x', canvasHeight);
 
-      // 프레임 배경색 설정
-      ctx.fillStyle = frameColor === 'white' ? '#ffffff' : '#000000';
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      // 프레임 배경 설정
+      if (frameType === 'solid') {
+        // 단색 프레임
+        ctx.fillStyle = frameColor === 'white' ? '#ffffff' : '#000000';
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      } else if (frameType === 'blur' && (eventImageUrl || img1)) {
+        // 블러 프레임 - 이벤트 이미지 또는 첫 번째 이미지를 블러 처리하여 배경으로 사용
+        try {
+          // 블러 처리할 이미지 선택 (이벤트 이미지 우선, 없으면 첫 번째 사진)
+          const blurImageUrl = eventImageUrl || imageUrls[0];
+          
+          // 이벤트 이미지를 로드하여 블러 처리
+          const blurImage = new Image();
+          blurImage.crossOrigin = 'anonymous';
+          
+                      await new Promise<void>((resolve, reject) => {
+              const loadImageWithProxy = (url: string) => {
+                blurImage.onload = () => {
+                  try {
+                    // 블러 효과를 적용하기 전에 클리핑 영역 설정
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(0, 0, canvasWidth, canvasHeight); // 프레임 영역만 클리핑
+                    ctx.clip();
+                    
+                    // 프레임 전체를 사진으로 채우고 블러 처리 (비율 유지하면서 꽉 채우기)
+                    ctx.filter = 'blur(50px) brightness(0.9)';
+                    
+                    // 이미지 비율을 유지하면서 프레임을 꽉 채우기
+                    const imageAspectRatio = blurImage.width / blurImage.height;
+                    const canvasAspectRatio = canvasWidth / canvasHeight;
+                    
+                    let drawWidth, drawHeight, offsetX, offsetY;
+                    
+                    if (imageAspectRatio > canvasAspectRatio) {
+                      // 이미지가 더 넓은 경우 - 높이에 맞춰 확대하고 좌우 자르기
+                      drawHeight = canvasHeight;
+                      drawWidth = drawHeight * imageAspectRatio;
+                      offsetX = (canvasWidth - drawWidth) / 2;
+                      offsetY = 0;
+                    } else {
+                      // 이미지가 더 높은 경우 - 너비에 맞춰 확대하고 상하 자르기
+                      drawWidth = canvasWidth;
+                      drawHeight = drawWidth / imageAspectRatio;
+                      offsetX = 0;
+                      offsetY = (canvasHeight - drawHeight) / 2;
+                    }
+                    
+                    ctx.drawImage(blurImage, offsetX, offsetY, drawWidth, drawHeight);
+                    ctx.filter = 'none'; // 필터 초기화
+                    
+                    ctx.restore();
+                    resolve();
+                  } catch (error) {
+                    reject(error);
+                  }
+                };
+                
+                blurImage.onerror = () => {
+                  // CORS 에러시 개발환경에서만 프록시 시도
+                  if (import.meta.env.DEV) {
+                    console.log('이벤트 이미지 CORS 실패, 프록시 시도:', url);
+                    
+                    // 성공하는 프록시 서버만 사용
+                    const proxyServers = [
+                      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`, // 가장 안정적
+                      `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}` // 빠르고 안정적
+                    ];
+                    
+                    // 병렬로 모든 프록시 시도 (가장 빠른 응답 사용)
+                    console.log('병렬 프록시 시도 시작...');
+                    
+                    const proxyPromises = proxyServers.map((proxyUrl, index) => {
+                      return fetch(proxyUrl)
+                        .then(response => {
+                          if (!response.ok) {
+                            throw new Error(`프록시 ${index + 1} 응답 오류: ${response.status}`);
+                          }
+                          return response.blob();
+                        })
+                        .then(blob => {
+                          const reader = new FileReader();
+                          return new Promise<string>((resolve, reject) => {
+                            reader.onload = () => {
+                              console.log(`프록시 ${index + 1} 성공:`, url);
+                              resolve(reader.result as string);
+                            };
+                            reader.onerror = () => {
+                              reject(new Error(`프록시 ${index + 1} 변환 실패`));
+                            };
+                            reader.readAsDataURL(blob);
+                          });
+                        })
+                        .catch((error) => {
+                          console.log(`프록시 ${index + 1} 실패:`, error.message);
+                          throw error;
+                        });
+                    });
+                    
+                    // 가장 빠른 응답을 사용
+                    Promise.any(proxyPromises)
+                      .then(result => {
+                        blurImage.src = result;
+                      })
+                      .catch(() => {
+                        reject(new Error(`모든 프록시 실패, 이벤트 이미지 변환 불가: ${url}`));
+                      });
+                  } else {
+                    reject(new Error(`이벤트 이미지 로드 실패: ${url}`));
+                  }
+                };
+                
+                // CORS 우회를 위한 프록시 시도
+                if (url.includes('s3.ap-northeast-2.amazonaws.com')) {
+                  // S3 이미지인 경우 crossOrigin 설정
+                  blurImage.crossOrigin = 'anonymous';
+                }
+                blurImage.src = url;
+              };
+              
+              loadImageWithProxy(blurImageUrl);
+            });
+        } catch (error) {
+          console.warn('블러 프레임 생성 실패, 단색 프레임으로 대체:', error);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        }
+      } else {
+        // 기본값
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      }
 
       // 4장의 이미지를 세로로 배치 (미리보기와 동일한 구조)
-      const imageAreaWidth = baseWidth;
-      const imageAreaHeight = baseHeight;
-      const images = [img1, img2, img3, img4];
-      
-      let loadedCount = 0;
-      images.forEach((img, index) => {
-        if (img) {
+       const imageAreaWidth = baseWidth;
+       const imageAreaHeight = baseHeight;
+       const images = [img1, img2, img3, img4];
+       
+       let loadedCount = 0;
+       images.forEach((img, index) => {
+         if (img) {
           // 이미지 위치 계산 (미리보기와 동일한 구조)
           const x = framePadding; // 좌측 패딩
           const y = framePadding + (index * (imageAreaHeight + imageGap)); // 세로로 배치 + 간격
-          
-          // 이미지 비율 유지하면서 크기 조정
-          const aspectRatio = img.width / img.height;
-          let drawWidth = imageAreaWidth;
-          let drawHeight = drawWidth / aspectRatio;
-          
-          // 높이가 할당된 공간을 초과하면 높이에 맞춰 조정
-          if (drawHeight > imageAreaHeight) {
-            drawHeight = imageAreaHeight;
-            drawWidth = drawHeight * aspectRatio;
-          }
-          
-          // 중앙 정렬
-          const centerX = x + (imageAreaWidth - drawWidth) / 2;
-          const centerY = y + (imageAreaHeight - drawHeight) / 2;
-          
-          ctx.drawImage(img, centerX, centerY, drawWidth, drawHeight);
-          loadedCount++;
-          console.log(`이미지 ${index + 1} 캔버스에 그리기 완료`);
-        } else {
-          console.warn(`이미지 ${index + 1} 없음, 투명 배경으로 처리`);
-        }
-      });
-      
+           
+           // 이미지 비율 유지하면서 크기 조정
+           const aspectRatio = img.width / img.height;
+           let drawWidth = imageAreaWidth;
+           let drawHeight = drawWidth / aspectRatio;
+           
+           // 높이가 할당된 공간을 초과하면 높이에 맞춰 조정
+           if (drawHeight > imageAreaHeight) {
+             drawHeight = imageAreaHeight;
+             drawWidth = drawHeight * aspectRatio;
+           }
+           
+           // 중앙 정렬
+           const centerX = x + (imageAreaWidth - drawWidth) / 2;
+           const centerY = y + (imageAreaHeight - drawHeight) / 2;
+           
+           ctx.drawImage(img, centerX, centerY, drawWidth, drawHeight);
+           loadedCount++;
+           console.log(`이미지 ${index + 1} 캔버스에 그리기 완료`);
+         } else {
+           console.warn(`이미지 ${index + 1} 없음, 투명 배경으로 처리`);
+         }
+       });
+       
       // 행사일 표시 (미리보기와 동일한 위치: bottom-2 right-2)
       if (showEventDate && eventDate) {
-        ctx.fillStyle = frameColor === 'white' ? '#000000' : '#ffffff';
+        // 프레임 타입에 따른 텍스트 색상 설정
+        if (frameType === 'solid') {
+          ctx.fillStyle = frameColor === 'white' ? '#000000' : '#ffffff';
+        } else {
+          // 블러 프레임에서는 흰색 텍스트 사용
+          ctx.fillStyle = '#ffffff';
+        }
+        
         ctx.font = `${Math.round(canvasWidth * 0.015)}px Arial`; // text-xs와 유사한 크기
         ctx.textAlign = 'right';
         ctx.textBaseline = 'bottom';
@@ -520,6 +659,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     setFrameColor('white')
     setShowEventDate(false)
     setEventDate('')
+    setFrameType('solid')
     // 사진 확대 모달 상태 초기화
     setShowPhotoZoom(false)
     setZoomedImageUrl('')
@@ -555,6 +695,48 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     setShowPhotoZoom(false)
     setZoomedImageUrl('')
     setZoomedImageAlt('')
+  }
+
+  // 블러 처리된 프레임 생성
+  const createBlurredFrame = async (imageUrl: string): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const img = new Image()
+      img.crossOrigin = 'anonymous'
+      
+      img.onload = () => {
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+        
+        if (!ctx) {
+          reject(new Error('Canvas context를 가져올 수 없습니다.'))
+          return
+        }
+        
+        // 캔버스 크기 설정
+        canvas.width = img.width
+        canvas.height = img.height
+        
+        // 블러 효과를 위한 필터 적용
+        ctx.filter = 'blur(50px)'
+        ctx.drawImage(img, 0, 0)
+        
+        // 필터 초기화
+        ctx.filter = 'none'
+        
+        try {
+          const blurredImageUrl = canvas.toDataURL('image/jpeg', 0.8)
+          resolve(blurredImageUrl)
+        } catch (error) {
+          reject(error)
+        }
+      }
+      
+      img.onerror = () => {
+        reject(new Error('이미지 로드 실패'))
+      }
+      
+      img.src = imageUrl
+    })
   }
 
   if (!isOpen) return null
@@ -593,11 +775,11 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
          <div className="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[95vh] flex flex-col relative">
           {/* Header */}
-                     <div className="p-6 border-b border-gray-200 flex-shrink-0">
-             <h2 className="text-2xl font-bold text-gray-900 text-center">
+          <div className="p-6 border-b border-gray-200 flex-shrink-0">
+            <h2 className="text-2xl font-bold text-gray-900 text-center">
                {eventTitle} - 나와 {members[currentFinalPhotoIndex]?.name}의 웃음 모먼트
-             </h2>
-           </div>
+            </h2>
+          </div>
 
           {/* 네컷사진 표시 */}
           <div className="flex-1 p-4 flex items-center justify-center relative overflow-auto">
@@ -627,52 +809,33 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                <div className="flex flex-col items-center w-full h-full">
                                   {/* 합성된 이미지인지 개별 이미지들인지 확인 */}
                                      {typeof currentMemberPhoto === 'string' && currentMemberPhoto.startsWith('data:image') ? (
-                     // 합성된 이미지 표시 (그림자 효과 추가)
+                     // 합성된 이미지 표시 (카드 섹션 없이 그림자 효과만 적용)
                      <div className="max-w-[400px] w-full">
                        <div 
-                         className="bg-white p-3 rounded-lg shadow-2xl transform rotate-1 hover:rotate-0 transition-transform duration-300 cursor-pointer"
+                         className="cursor-pointer hover:scale-105 transition-transform duration-300"
                          onClick={() => handlePhotoZoom(currentMemberPhoto, `합성된 네컷사진 - ${members[currentFinalPhotoIndex]?.name}`)}
                        >
                          <img
                            src={currentMemberPhoto}
                            alt="합성된 네컷사진"
-                           className="w-full h-auto object-contain"
+                           className="w-full h-auto object-contain rounded-lg"
                            style={{ maxHeight: '600px' }}
                          />
                        </div>
                      </div>
                    ) : (
-                    // 개별 이미지들 표시 (선택 중 미리보기와 동일한 프레임, 크기 조정)
-                    <div className="bg-white border-2 border-gray-200 p-4 max-w-[450px] w-full" style={{ paddingBottom: 'calc(100% * 0.250)', maxHeight: '600px' }}>
-                     <div className="bg-gray-100 overflow-hidden h-full">
-                       <div className="grid grid-cols-1 gap-1 h-full" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
-                         {Array.from({ length: 4 }).map((_, index) => {
-                           const imageUrl = currentMemberPhoto[index];
-                           return (
-                             <div
-                               key={index}
-                               className="relative aspect-[8/3]"
-                             >
-                               {imageUrl ? (
-                                 <div 
-                                   className="w-full h-full cursor-pointer hover:opacity-90 transition-opacity"
-                                   onClick={() => handlePhotoZoom(imageUrl, `선택된 이미지 ${index + 1} - ${members[currentFinalPhotoIndex]?.name}`)}
-                                 >
-                                   <img
-                                     src={imageUrl}
-                                     alt={`선택된 이미지 ${index + 1}`}
-                                     className="w-full h-full object-cover"
-                                   />
-                                 </div>
-                               ) : (
-                                 <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                                   <span className="text-gray-400 text-sm">이미지 없음</span>
-                                 </div>
-                               )}
-                             </div>
-                           );
-                         })}
-                       </div>
+                    // 개별 이미지가 없는 경우 (모든 이미지가 합성된 이미지로 처리됨)
+                    <div className="max-w-[400px] w-full">
+                      <div 
+                        className="cursor-pointer hover:scale-105 transition-transform duration-300"
+                        onClick={() => handlePhotoZoom(currentMemberPhoto, `합성된 네컷사진 - ${members[currentFinalPhotoIndex]?.name}`)}
+                      >
+                        <img
+                          src={currentMemberPhoto}
+                          alt="합성된 네컷사진"
+                          className="w-full h-auto object-contain rounded-lg"
+                          style={{ maxHeight: '600px' }}
+                        />
                      </div>
                    </div>
                  )}
@@ -737,135 +900,135 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         {/* 메인 콘텐츠 */}
         <div className="flex-1 p-6 overflow-hidden">
           {currentStep === 'photo-selection' ? (
-            <div className="flex gap-6 h-full">
-              {/* 왼쪽: 사진 선택 영역 (페이지네이션) */}
-              <div className="flex-1 flex flex-col">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">사진 선택 ({currentMemberSelected.length}/4)</h3>
-                
-                {loading ? (
-                  <div className="flex-1 flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
-                      <p className="text-gray-600">사진을 불러오는 중...</p>
+          <div className="flex gap-6 h-full">
+            {/* 왼쪽: 사진 선택 영역 (페이지네이션) */}
+            <div className="flex-1 flex flex-col">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">사진 선택 ({currentMemberSelected.length}/4)</h3>
+              
+              {loading ? (
+                <div className="flex-1 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+                    <p className="text-gray-600">사진을 불러오는 중...</p>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* 사진 그리드 */}
+                  <div className="flex-1 bg-gray-50 rounded-lg p-4">
+                    <div className="grid grid-cols-2 gap-4 h-full">
+                      {getCurrentPagePhotos().map((imageUrl, index) => (
+                                                 <div
+                           key={index}
+                           className="relative aspect-[8/3] bg-white overflow-hidden cursor-pointer group"
+                           onClick={() => togglePhotoSelection(imageUrl)}
+                         >
+                          <img
+                            src={imageUrl}
+                            alt={`후보 사진 ${currentPage * photosPerPage + index + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          
+                          {/* 선택 표시 */}
+                          {currentMemberSelected.includes(imageUrl) && (
+                            <div className="absolute inset-0 bg-purple-600 bg-opacity-30 flex items-center justify-center">
+                              <div className="bg-purple-600 text-white rounded-full p-2">
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                </svg>
+                              </div>
+                            </div>
+                          )}
+                          
+                          {/* 확대 버튼 */}
+                          <button
+                            className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setExpandedImage(imageUrl)
+                            }}
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                            </svg>
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                ) : (
-                  <>
-                    {/* 사진 그리드 */}
-                    <div className="flex-1 bg-gray-50 rounded-lg p-4">
-                      <div className="grid grid-cols-2 gap-4 h-full">
-                        {getCurrentPagePhotos().map((imageUrl, index) => (
-                          <div
-                            key={index}
-                            className="relative aspect-[8/3] bg-white overflow-hidden cursor-pointer group"
-                            onClick={() => togglePhotoSelection(imageUrl)}
-                          >
-                            <img
-                              src={imageUrl}
-                              alt={`후보 사진 ${currentPage * photosPerPage + index + 1}`}
-                              className="w-full h-full object-cover"
-                            />
-                            
-                            {/* 선택 표시 */}
-                            {currentMemberSelected.includes(imageUrl) && (
-                              <div className="absolute inset-0 bg-purple-600 bg-opacity-30 flex items-center justify-center">
-                                <div className="bg-purple-600 text-white rounded-full p-2">
-                                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                  </svg>
-                                </div>
-                              </div>
-                            )}
-                            
-                            {/* 확대 버튼 */}
-                            <button
-                              className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setExpandedImage(imageUrl)
-                              }}
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
-                              </svg>
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
 
-                    {/* 페이지네이션 */}
-                    <div className="flex justify-center items-center mt-4 space-x-4">
-                      <button
-                        onClick={() => setCurrentPage(prev => Math.max(0, prev - 1))}
-                        disabled={currentPage === 0}
-                        className="p-2 bg-gray-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-300 transition-colors"
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                        </svg>
-                      </button>
-                      
-                      <span className="text-sm text-gray-600">
-                        {currentPage + 1} / {totalPages}
-                      </span>
-                      
-                      <button
-                        onClick={() => setCurrentPage(prev => Math.min(totalPages - 1, prev + 1))}
-                        disabled={currentPage === totalPages - 1}
-                        className="p-2 bg-gray-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-300 transition-colors"
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                        </svg>
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
+                  {/* 페이지네이션 */}
+                  <div className="flex justify-center items-center mt-4 space-x-4">
+                    <button
+                      onClick={() => setCurrentPage(prev => Math.max(0, prev - 1))}
+                      disabled={currentPage === 0}
+                      className="p-2 bg-gray-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-300 transition-colors"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                      </svg>
+                    </button>
+                    
+                    <span className="text-sm text-gray-600">
+                      {currentPage + 1} / {totalPages}
+                    </span>
+                    
+                    <button
+                      onClick={() => setCurrentPage(prev => Math.min(totalPages - 1, prev + 1))}
+                      disabled={currentPage === totalPages - 1}
+                      className="p-2 bg-gray-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-300 transition-colors"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
 
-              {/* 오른쪽: 미리보기 영역 */}
-              <div className="w-80 flex-shrink-0">
+            {/* 오른쪽: 미리보기 영역 */}
+            <div className="w-80 flex-shrink-0">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">선택된 사진</h3>
-                
-                <div className="bg-white p-4 shadow-lg" style={{ paddingBottom: 'calc(100% * 0.250)' }}>
+              
+                                                                                          <div className="bg-white p-4 shadow-lg" style={{ paddingBottom: 'calc(100% * 0.250)' }}>
                   <div className="overflow-hidden">
                     <div className="grid grid-cols-1 gap-1" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
-                      {Array.from({ length: 4 }).map((_, index) => {
-                        const photo = currentMemberSelected[index]
-                        return (
-                          <div
-                            key={photo ? `preview-${index}` : `empty-${index}`}
-                            className="relative aspect-[8/3] cursor-pointer"
-                            onClick={() => photo && togglePhotoSelection(photo)}
-                          >
-                            {photo ? (
-                              <>
-                                <img
-                                  src={photo}
-                                  alt={`선택된 사진 ${index + 1}`}
-                                  className="w-full h-full object-cover"
-                                />
-                                {/* 선택 취소 표시 */}
-                                <div className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 hover:opacity-100 transition-opacity">
-                                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                  </svg>
-                                </div>
-                              </>
-                            ) : (
-                              <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                                <span className="text-gray-400 text-sm">선택된 사진 없음</span>
+                    {Array.from({ length: 4 }).map((_, index) => {
+                      const photo = currentMemberSelected[index]
+                      return (
+                        <div
+                          key={photo ? `preview-${index}` : `empty-${index}`}
+                          className="relative aspect-[8/3] cursor-pointer"
+                          onClick={() => photo && togglePhotoSelection(photo)}
+                        >
+                          {photo ? (
+                            <>
+                              <img
+                                src={photo}
+                                alt={`선택된 사진 ${index + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                              {/* 선택 취소 표시 */}
+                              <div className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 hover:opacity-100 transition-opacity">
+                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
                               </div>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
+                            </>
+                          ) : (
+                            <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                              <span className="text-gray-400 text-sm">선택된 사진 없음</span>
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
               </div>
             </div>
+          </div>
           ) : (
             <div className="flex gap-6 h-full">
               {/* 왼쪽: 프레임 설정 */}
@@ -873,35 +1036,71 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">프레임 설정</h3>
                 
                 <div className="space-y-6">
-                  {/* 프레임 색상 선택 */}
+                  {/* 프레임 타입 선택 */}
                   <div>
-                    <h4 className="text-md font-medium text-gray-700 mb-3">프레임 색상</h4>
+                    <h4 className="text-md font-medium text-gray-700 mb-3">프레임 타입</h4>
                     <div className="flex gap-4">
                       <button
-                        onClick={() => setFrameColor('white')}
+                        onClick={() => setFrameType('solid')}
                         className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
-                          frameColor === 'white'
+                          frameType === 'solid'
                             ? 'border-purple-600 bg-purple-50'
                             : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
-                        <div className="bg-white border border-gray-300 w-full h-8 rounded mb-2"></div>
-                        <span className="text-sm font-medium">흰색</span>
+                        <div className="bg-gray-200 w-full h-8 rounded mb-2 flex items-center justify-center">
+                          <span className="text-xs text-gray-600">단색</span>
+                        </div>
+                        <span className="text-sm font-medium">단색 프레임</span>
                       </button>
                       
                       <button
-                        onClick={() => setFrameColor('black')}
+                        onClick={() => setFrameType('blur')}
                         className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
-                          frameColor === 'black'
+                          frameType === 'blur'
                             ? 'border-purple-600 bg-purple-50'
                             : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
-                        <div className="bg-gray-800 border border-gray-600 w-full h-8 rounded mb-2"></div>
-                        <span className="text-sm font-medium">검은색</span>
+                        <div className="bg-gradient-to-br from-blue-200 to-purple-200 w-full h-8 rounded mb-2 flex items-center justify-center">
+                          <span className="text-xs text-gray-600">블러</span>
+                        </div>
+                        <span className="text-sm font-medium">블러 프레임</span>
                       </button>
                     </div>
                   </div>
+
+                  {/* 프레임 색상 선택 (단색 프레임일 때만 표시) */}
+                  {frameType === 'solid' && (
+                    <div>
+                      <h4 className="text-md font-medium text-gray-700 mb-3">프레임 색상</h4>
+                      <div className="flex gap-4">
+                        <button
+                          onClick={() => setFrameColor('white')}
+                          className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
+                            frameColor === 'white'
+                              ? 'border-purple-600 bg-purple-50'
+                              : 'border-gray-200 hover:border-gray-300'
+                          }`}
+                        >
+                          <div className="bg-white border border-gray-300 w-full h-8 rounded mb-2"></div>
+                          <span className="text-sm font-medium">흰색</span>
+                        </button>
+                        
+                        <button
+                          onClick={() => setFrameColor('black')}
+                          className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
+                            frameColor === 'black'
+                              ? 'border-purple-600 bg-purple-50'
+                              : 'border-gray-200 hover:border-gray-300'
+                          }`}
+                        >
+                          <div className="bg-gray-800 border border-gray-600 w-full h-8 rounded mb-2"></div>
+                          <span className="text-sm font-medium">검은색</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                   {/* 행사일 인쇄 여부 */}
                   <div>
@@ -931,9 +1130,35 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
               <div className="w-80 flex-shrink-0">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">미리보기</h3>
                 
-                <div className="p-4 shadow-lg relative" style={{ paddingBottom: 'calc(100% * 0.250)', backgroundColor: frameColor }}>
+                <div className="p-4 shadow-lg relative" style={{ 
+                  paddingBottom: 'calc(100% * 0.250)', 
+                  backgroundColor: frameType === 'solid' ? frameColor : 'transparent'
+                }}>
+                  {/* 블러 프레임 배경 (이벤트 이미지 또는 첫 번째 사진 사용) */}
+                  {frameType === 'blur' && (eventImageUrl || currentMemberSelected[0]) && (
+                    <div 
+                      className="absolute inset-0"
+                      style={{
+                        overflow: 'hidden'
+                      }}
+                    >
+                      <div
+                        style={{
+                          backgroundImage: `url(${eventImageUrl || currentMemberSelected[0]})`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center',
+                          filter: 'blur(25px)',
+                          width: '100%',
+                          height: '100%',
+                          transform: 'scale(1.1)' // 블러 효과가 경계를 넘어가지 않도록 약간 확대
+                        }}
+                      />
+                    </div>
+                  )}
+                  
                   <div 
-                    className="overflow-hidden"
+                    className="overflow-hidden relative"
+                    style={{ zIndex: 1 }}
                   >
                     <div className="grid grid-cols-1 gap-1" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
                       {Array.from({ length: 4 }).map((_, index) => {
@@ -966,7 +1191,9 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                       <span 
                         className="text-xs font-medium"
                         style={{
-                          color: frameColor === 'white' ? '#000000' : '#ffffff'
+                          color: frameType === 'solid' 
+                            ? (frameColor === 'white' ? '#000000' : '#ffffff')
+                            : '#ffffff'
                         }}
                       >
                         {eventDate}
@@ -985,9 +1212,9 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
             <div className="text-sm text-gray-600">
               {currentStep === 'photo-selection' ? (
                 currentMemberSelected.length === 4 ? (
-                  <span className="text-green-600">✓ 4장 모두 선택되었습니다</span>
-                ) : (
-                  <span>4장을 선택해주세요 ({currentMemberSelected.length}/4)</span>
+                <span className="text-green-600">✓ 4장 모두 선택되었습니다</span>
+              ) : (
+                <span>4장을 선택해주세요 ({currentMemberSelected.length}/4)</span>
                 )
               ) : (
                 <span>프레임 설정을 완료해주세요</span>
@@ -997,12 +1224,12 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
             <div className="flex space-x-3">
               {currentStep === 'photo-selection' ? (
                 <>
-                  <button
-                    onClick={handleClose}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                  >
-                    취소
-                  </button>
+              <button
+                onClick={handleClose}
+                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                취소
+              </button>
                   <button
                     onClick={() => setCurrentStep('frame-selection')}
                     disabled={currentMemberSelected.length !== 4}
@@ -1019,22 +1246,22 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                   >
                     이전
                   </button>
-                  <button
-                    onClick={handleSave}
+              <button
+                onClick={handleSave}
                     disabled={isSaving}
-                    className="px-6 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  >
-                    {isSaving ? (
-                      <div className="flex items-center">
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                        저장 중...
-                      </div>
-                    ) : currentMemberIndex === members.length - 1 ? (
-                      '선택 완료'
-                    ) : (
-                      '저장 후 다음'
-                    )}
-                  </button>
+                className="px-6 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {isSaving ? (
+                  <div className="flex items-center">
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    저장 중...
+                  </div>
+                ) : currentMemberIndex === members.length - 1 ? (
+                  '선택 완료'
+                ) : (
+                  '저장 후 다음'
+                )}
+              </button>
                 </>
               )}
             </div>
