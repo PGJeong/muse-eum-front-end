@@ -16,6 +16,7 @@
     "@tanstack/react-query": "^5.83.0",
     "axios": "^1.11.0",
     "event-source-polyfill": "^1.0.31",
+    "face-api.js": "^0.22.2",
     "lucide-react": "^0.536.0",
     "ogl": "^1.0.11",
     "openvidu-browser": "^2.31.0",
