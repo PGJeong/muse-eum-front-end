@@ -13,6 +13,8 @@ export interface Member {
   realtimePhotos?: Photo[]
   videoUrl?: string
   videos?: Video[]
+  profileImageUrl?: string
+  order?: number
 }
 
 export interface Video {
@@ -219,4 +221,20 @@ export interface VideoResponse {
   message: string
   code: number
   result: VideoItem[]
+}
+
+// 아티스트 관련 타입들
+export interface EventArtist {
+  artistUuid: string
+  artistName: string
+  profileImageUrl: string
+  order: number
+}
+
+export interface EventArtistsResponse {
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result: EventArtist[]
 }

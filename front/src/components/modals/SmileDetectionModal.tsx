@@ -71,10 +71,10 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         console.log('웃음탐지 후보 API 호출:', { photobookId, artistUuid: currentMemberId })
         response = await archiveAPI.getSmileCandidates(photobookId, currentMemberId)
         console.log('웃음탐지 후보 (실제 API):', response)
-      } catch (err) {
-        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+        } catch (err) {
+          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
         console.log('에러 상세:', (err as any)?.response?.data || (err as any)?.message)
-        response = getMockSmileCandidates(photobookId)
+          response = getMockSmileCandidates(photobookId)
       }
 
       if (response.isSuccess) {
@@ -131,6 +131,8 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   // 프레임 이미지 경로 (public 폴더에 저장했다고 가정)
   const POLAROID_FRAME_PATH = '/images/polaroid_frame.png'; // 실제 파일명으로 수정
 
+
+
   // Base64를 통한 이미지 합성 (CORS 우회)
   const createMergedPhotoWithBase64 = async (imageUrls: string[]): Promise<string> => {
     if (imageUrls.length !== 4) {
@@ -151,7 +153,8 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     const imageToBase64 = (url: string): Promise<string> => {
       return new Promise((resolve, reject) => {
         const img = new Image();
-        img.crossOrigin = 'Anonymous';
+        // 반드시 src 설정 전에 crossOrigin 설정
+        img.crossOrigin = 'anonymous';
         
         img.onload = () => {
           const canvas = document.createElement('canvas');
@@ -174,19 +177,55 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         };
         
         img.onerror = () => {
-          // CORS 에러시 다른 방법 시도
-          fetch(url)
-            .then(response => response.blob())
-            .then(blob => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(reader.result as string);
-              reader.onerror = () => reject(new Error('이미지 변환 실패'));
-              reader.readAsDataURL(blob);
-            })
-            .catch(() => {
-              // 모든 방법 실패시 원본 URL 반환
-              resolve(url);
+          // CORS 에러시 개발환경에서만 프록시 시도
+          if (import.meta.env.DEV) {
+            console.log('Base64 변환 CORS 실패, 프록시 시도:', url);
+            
+            // 성공하는 프록시 서버만 사용
+            const proxyServers = [
+              `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`, // 가장 안정적
+              `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}` // 빠르고 안정적
+            ];
+            
+            // 병렬로 모든 프록시 시도 (가장 빠른 응답 사용)
+            console.log('병렬 프록시 시도 시작...');
+            
+            const proxyPromises = proxyServers.map((proxyUrl, index) => {
+              return fetch(proxyUrl)
+                .then(response => {
+                  if (!response.ok) {
+                    throw new Error(`프록시 ${index + 1} 응답 오류: ${response.status}`);
+                  }
+                  return response.blob();
+                })
+                .then(blob => {
+                  const reader = new FileReader();
+                  return new Promise<string>((resolve, reject) => {
+                    reader.onload = () => {
+                      console.log(`프록시 ${index + 1} 성공:`, url);
+                      resolve(reader.result as string);
+                    };
+                    reader.onerror = () => {
+                      reject(new Error(`프록시 ${index + 1} 변환 실패`));
+                    };
+                    reader.readAsDataURL(blob);
+                  });
+                })
+                .catch((error) => {
+                  console.log(`프록시 ${index + 1} 실패:`, error.message);
+                  throw error;
+                });
             });
+            
+            // 가장 빠른 응답을 사용
+            Promise.any(proxyPromises)
+              .then(result => resolve(result))
+              .catch(() => {
+                reject(new Error(`모든 프록시 실패, 이미지 변환 불가: ${url}`));
+              });
+          } else {
+            reject(new Error(`이미지 로드 실패: ${url}`));
+          }
         };
         
         img.src = url;
@@ -208,13 +247,20 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       
       const base64Images = await Promise.all(base64Promises);
       
-      // Base64 이미지들을 Canvas에 로드
+      // Base64 이미지들을 Canvas에 로드 (CORS 고려)
       const imagePromises = base64Images.map(async (base64, index) => {
         try {
           return await new Promise<HTMLImageElement>((resolve, reject) => {
             const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => reject(new Error(`이미지 ${index + 1} 로드 실패`));
+            // Base64 이미지는 crossOrigin 설정 불필요 (로컬 데이터)
+            img.onload = () => {
+              console.log(`Base64 이미지 ${index + 1} 로드 성공:`, img.width, 'x', img.height);
+              resolve(img);
+            };
+            img.onerror = () => {
+              console.error(`Base64 이미지 ${index + 1} 로드 실패:`, base64.substring(0, 50) + '...');
+              reject(new Error(`이미지 ${index + 1} 로드 실패`));
+            };
             img.src = base64;
           });
         } catch (error) {
@@ -247,12 +293,19 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       const imageHeight = canvasHeight / 4;
       const images = [img1, img2, img3, img4];
       
+      let loadedCount = 0;
       images.forEach((img, index) => {
         if (img) {
           const y = index * imageHeight;
           ctx.drawImage(img, 0, y, canvasWidth, imageHeight);
+          loadedCount++;
+          console.log(`이미지 ${index + 1} 캔버스에 그리기 완료`);
+        } else {
+          console.warn(`이미지 ${index + 1} 없음, 흰색 배경으로 처리`);
         }
       });
+      
+      console.log(`총 ${loadedCount}/4 이미지 합성 완료`);
 
       // Canvas를 data URL로 변환
       return canvas.toDataURL('image/jpeg', 0.8);
@@ -262,99 +315,13 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     }
   };
 
-  // CORS 문제를 우회하기 위한 프록시를 통한 이미지 합성
-  const createMergedPhotoWithProxy = async (imageUrls: string[]): Promise<string> => {
-    if (imageUrls.length !== 4) {
-      console.error('4장의 이미지가 필요합니다.');
-      return '';
-    }
 
-    // Canvas 생성
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
 
-    if (!ctx) {
-      console.error('Canvas context를 가져올 수 없습니다.');
-      return '';
-    }
 
-    // 이미지 로드 (CORS 우회 시도)
-    const loadImage = (src: string): Promise<HTMLImageElement> => {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        
-        // 먼저 crossOrigin 없이 시도
-        img.onload = () => resolve(img);
-        img.onerror = () => {
-          // 실패하면 crossOrigin 설정으로 재시도
-          const retryImg = new Image();
-          retryImg.crossOrigin = 'Anonymous';
-          retryImg.onload = () => resolve(retryImg);
-          retryImg.onerror = () => {
-            // 두 번째 시도도 실패하면 프록시 URL 시도
-            const proxyImg = new Image();
-            proxyImg.onload = () => resolve(proxyImg);
-            proxyImg.onerror = () => reject(new Error(`이미지 로드 실패: ${src}`));
-            // 프록시 URL 사용
-            const proxyUrl = `https://cors-anywhere.herokuapp.com/${src}`;
-            proxyImg.src = proxyUrl;
-          };
-          retryImg.src = src;
-        };
-        
-        img.src = src;
-      });
-    };
 
-    try {
-      // 4장의 사진을 로드
-      const imagePromises = imageUrls.map(async (url, index) => {
-        try {
-          return await loadImage(url);
-        } catch (error) {
-          console.warn(`이미지 ${index + 1} 로드 실패:`, url, error);
-          return null;
-        }
-      });
-      
-      const loadedImages = await Promise.all(imagePromises);
-      const [img1, img2, img3, img4] = loadedImages;
-      
-      // 모든 이미지가 로드 실패한 경우
-      if (!img1 && !img2 && !img3 && !img4) {
-        throw new Error('모든 이미지 로드 실패');
-      }
 
-      // 캔버스 크기 설정 (4장 세로 배치)
-      const firstImg = img1 || img2 || img3 || img4;
-      const canvasWidth = firstImg ? firstImg.width : 800;
-      const canvasHeight = firstImg ? firstImg.height * 4 : 1200;
 
-      canvas.width = canvasWidth;
-      canvas.height = canvasHeight;
 
-      // 배경을 흰색으로 채움
-      ctx.fillStyle = 'white';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // 4장의 이미지를 세로로 배치
-      const imageHeight = canvasHeight / 4;
-      const images = [img1, img2, img3, img4];
-      
-      images.forEach((img, index) => {
-        if (img) {
-          const y = index * imageHeight;
-          ctx.drawImage(img, 0, y, canvasWidth, imageHeight);
-        }
-      });
-
-      // Canvas를 data URL로 변환
-      return canvas.toDataURL('image/jpeg', 0.8);
-    } catch (error) {
-      console.error('이미지 합성 중 오류 발생:', error);
-      throw error;
-    }
-  };
 
   // 4장의 사진을 세로로 이어붙이고 폴라로이드 프레임을 추가하여 1장의 이미지로 생성
   const createMergedPhoto = async (imageUrls: string[]): Promise<string> => {
@@ -378,7 +345,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         const img = new Image();
         
         // CORS 설정 시도
-        img.crossOrigin = 'Anonymous';
+        img.crossOrigin = 'anonymous';
         
         img.onload = () => resolve(img);
         img.onerror = (error) => {
@@ -389,14 +356,17 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
             const retryImg = new Image();
             retryImg.onload = () => resolve(retryImg);
             retryImg.onerror = () => {
-              // 두 번째 시도도 실패하면 프록시 URL 시도
-              console.warn('두 번째 시도도 실패, 프록시 URL 시도');
-              const proxyImg = new Image();
-              proxyImg.onload = () => resolve(proxyImg);
-              proxyImg.onerror = () => reject(new Error(`이미지 로드 실패: ${src}`));
-              // 프록시 URL 사용 (개발 환경에서만)
-              const proxyUrl = `https://cors-anywhere.herokuapp.com/${src}`;
-              proxyImg.src = proxyUrl;
+              // 두 번째 시도도 실패하면 프록시 시도 (개발환경에서만, crossOrigin 유지)
+              if (import.meta.env.DEV) {
+                console.warn('두 번째 시도도 실패, 프록시 시도');
+                const proxyImg = new Image();
+                proxyImg.crossOrigin = 'anonymous';
+                proxyImg.onload = () => resolve(proxyImg);
+                proxyImg.onerror = () => reject(new Error(`프록시 이미지 로드 실패: ${src}`));
+                proxyImg.src = `https://cors-anywhere.herokuapp.com/${src}`;
+              } else {
+                reject(new Error(`이미지 로드 실패: ${src}`));
+              }
             };
             retryImg.src = src;
           } else {
@@ -449,8 +419,8 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         // 프레임이 없으면 4장의 사진을 세로로 이어붙인 크기 계산
         const firstImg = img1 || img2 || img3 || img4;
         if (firstImg) {
-          canvasWidth = firstImg.width;
-          canvasHeight = firstImg.height * 4; // 4장 세로 배치
+        canvasWidth = firstImg.width;
+        canvasHeight = firstImg.height * 4; // 4장 세로 배치
         } else {
           // 기본 크기 설정
           canvasWidth = 800;
@@ -547,25 +517,25 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     try {
       console.log('선택된 이미지들:', currentMemberSelected);
       
-      // 프론트엔드에서 이미지 합성 시도
-      console.log('프론트엔드에서 이미지 합성 시작...');
-      
-      let mergedImageUrl: string;
-      try {
-        // Base64를 통한 이미지 합성 시도
-        console.log('Base64를 통한 이미지 합성 시도...');
-        mergedImageUrl = await createMergedPhotoWithBase64(currentMemberSelected);
-        console.log('이미지 합성 성공:', mergedImageUrl ? '성공' : '실패');
-      } catch (error) {
-        console.warn('이미지 합성 실패, 개별 이미지로 대체:', error);
-        // 합성 실패시 개별 이미지들을 JSON으로 저장
-        const selectedImagesData = {
-          images: currentMemberSelected,
-          timestamp: new Date().toISOString(),
-          memberId: currentMember.id
-        };
-        mergedImageUrl = JSON.stringify(selectedImagesData);
-      }
+                      // 프론트엔드에서 이미지 합성 시도
+                console.log('프론트엔드에서 이미지 합성 시작...');
+                
+                let mergedImageUrl: string;
+                try {
+                  // Base64를 통한 이미지 합성 시도 (가장 안정적)
+                  console.log('Base64를 통한 이미지 합성 시도...');
+                  mergedImageUrl = await createMergedPhotoWithBase64(currentMemberSelected);
+                  console.log('Base64 이미지 합성 성공:', mergedImageUrl ? '성공' : '실패');
+                } catch (base64Error) {
+                  console.warn('Base64 이미지 합성 실패, 개별 이미지로 대체:', base64Error);
+                  // 합성 실패시 개별 이미지들을 JSON으로 저장
+                  const selectedImagesData = {
+                    images: currentMemberSelected,
+                    timestamp: new Date().toISOString(),
+                    memberId: currentMember.id
+                  };
+                  mergedImageUrl = JSON.stringify(selectedImagesData);
+                }
 
       // 로컬에 저장
       saveMergedPhoto(photobookId, currentMember.id, mergedImageUrl)
@@ -578,13 +548,13 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
       // 실제 API 우선 시도
       let response
-      try {
-        response = await archiveAPI.saveSmileSelection(photobookId, requestData)
-        console.log('웃음탐지 선택 저장 (실제 API):', response)
-      } catch (err) {
-        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-        response = getMockSmileSelection(photobookId, [mergedImageUrl], currentMember.id)
-        console.log('웃음탐지 선택 저장 (목업):', response)
+        try {
+          response = await archiveAPI.saveSmileSelection(photobookId, requestData)
+          console.log('웃음탐지 선택 저장 (실제 API):', response)
+        } catch (err) {
+          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+          response = getMockSmileSelection(photobookId, [mergedImageUrl], currentMember.id)
+          console.log('웃음탐지 선택 저장 (목업):', response)
       }
 
       if (response.isSuccess) {
@@ -630,12 +600,12 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       
       // 실제 API 우선 시도
       let response
-      try {
-        response = await archiveAPI.updateSmileStatus(photobookId)
+        try {
+          response = await archiveAPI.updateSmileStatus(photobookId)
         console.log('웃음탐지 완료 처리 (실제 API):', response)
-      } catch (err) {
-        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-        response = getMockSmileStatusUpdate(photobookId)
+        } catch (err) {
+          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+          response = getMockSmileStatusUpdate(photobookId)
       }
 
       if (response.isSuccess) {
@@ -925,8 +895,8 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
             <div className="w-80 flex-shrink-0">
               
                                              <div className="bg-white border-2 border-gray-200 p-4" style={{ paddingBottom: 'calc(100% * 0.250)' }}>
-                  <div className="bg-gray-100 overflow-hidden">
-                   <div className="grid grid-cols-1 gap-1" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
+                 <div className="bg-gray-100 overflow-hidden">
+                  <div className="grid grid-cols-1 gap-1" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
                     {Array.from({ length: 4 }).map((_, index) => {
                       const photo = currentMemberSelected[index]
                       return (

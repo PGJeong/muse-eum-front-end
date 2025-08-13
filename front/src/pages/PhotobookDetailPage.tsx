@@ -43,41 +43,112 @@ const PhotobookDetailPage: React.FC = () => {
         setLoading(true)
         setError(null)
         
-        // 포토북 상세 정보 API가 404 에러로 실패하므로 임시 데이터 사용
-        console.log('포토북 상세 정보 API가 존재하지 않음, 임시 데이터 사용')
+        // 포토북 목록에서 해당 포토북의 eventId 찾기
+        let eventId: string | null = null
+        try {
+          console.log('포토북 목록에서 eventId 찾기 시도')
+          const photobooksResponse = await archiveAPI.getPaginatedPhotobooks()
+          console.log('포토북 목록 (실제 API):', photobooksResponse)
+
+          if (photobooksResponse.isSuccess) {
+            const targetPhotobook = photobooksResponse.result.content.find(
+              photobook => photobook.photobookId.toString() === id
+            )
+            
+            if (targetPhotobook) {
+              eventId = targetPhotobook.eventId.toString()
+              console.log('포토북에서 찾은 eventId:', eventId)
+            } else {
+              console.log('해당 포토북을 목록에서 찾을 수 없음, 임시 eventId 사용')
+              eventId = '49' // 임시 eventId
+            }
+          } else {
+            console.log('포토북 목록 조회 실패, 임시 eventId 사용')
+            eventId = '49' // 임시 eventId
+          }
+        } catch (err) {
+          console.error('포토북 목록 조회 중 에러:', err)
+          eventId = '49' // 임시 eventId
+        }
+
+        // 포토북 상세 정보 구성
         const archiveData = {
           id: id,
           title: `포토북 ${id}`,
           releaseDate: '2024-01-01',
-          members: ['4310a6e2-45f5-4d8a-9ac4-aab6783d7d35', 'f1255923-bfc2-4463-85d3-08190b15af10'],
+          eventId: eventId,
           smileDetectionCompleted: false
         }
-        console.log('포토북 상세 정보 (임시 데이터):', archiveData)
+        console.log('포토북 상세 정보:', archiveData)
         
-        // API 응답을 PhotobookData 형태로 변환
-        const photobookData: PhotobookData = {
-          id: archiveData.id,
-          eventTitle: archiveData.title,
-          eventDate: archiveData.releaseDate || '2024-01-01',
-          members: archiveData.members ? (archiveData.members as unknown as string[]).map((memberId: string) => ({
-            id: memberId,
-            name: memberId,
-            photos: []
-          })) : [],
-          smileDetectionCompleted: archiveData.smileDetectionCompleted || false
+        // 행사 참여 아티스트 목록 조회
+        try {
+          console.log('행사 참여 아티스트 API 호출:', { eventId: archiveData.eventId })
+          const artistsResponse = await archiveAPI.getEventArtists(archiveData.eventId!)
+          console.log('행사 참여 아티스트 (실제 API):', artistsResponse)
+
+          if (artistsResponse.isSuccess) {
+            // 아티스트 목록을 멤버 형태로 변환
+            const members = artistsResponse.result.map(artist => ({
+              id: artist.artistUuid,
+              name: artist.artistName,
+              photos: [],
+              profileImageUrl: artist.profileImageUrl,
+              order: artist.order
+            }))
+
+            // API 응답을 PhotobookData 형태로 변환
+            const photobookData: PhotobookData = {
+              id: archiveData.id,
+              eventTitle: archiveData.title,
+              eventDate: archiveData.releaseDate || '2024-01-01',
+              members: members,
+              smileDetectionCompleted: archiveData.smileDetectionCompleted || false
+            }
+
+            setPhotobookData(photobookData)
+
+            // 초기 탭 상태 설정
+            const initialTabs: { [memberId: string]: string } = {}
+            photobookData.members.forEach(member => {
+              initialTabs[member.id] = 'smile'
+            })
+            setActiveTabs(initialTabs)
+
+            // 웃음탐지 상태 확인
+            await checkSmileDetectionStatus(id)
+          } else {
+            console.error('아티스트 목록 조회 실패:', artistsResponse.message)
+            setError('아티스트 정보를 불러오는데 실패했습니다.')
+          }
+        } catch (err) {
+          console.error('아티스트 목록 조회 중 에러:', err)
+          // 아티스트 API 실패 시 임시 멤버 데이터 사용
+          const fallbackMembers = [
+            { id: '4310a6e2-45f5-4d8a-9ac4-aab6783d7d35', name: '정유진', photos: [] },
+            { id: 'f1255923-bfc2-4463-85d3-08190b15af10', name: '이태희', photos: [] }
+          ]
+          
+          const photobookData: PhotobookData = {
+            id: archiveData.id,
+            eventTitle: archiveData.title,
+            eventDate: archiveData.releaseDate || '2024-01-01',
+            members: fallbackMembers,
+            smileDetectionCompleted: archiveData.smileDetectionCompleted || false
+          }
+
+          setPhotobookData(photobookData)
+
+          // 초기 탭 상태 설정
+          const initialTabs: { [memberId: string]: string } = {}
+          photobookData.members.forEach(member => {
+            initialTabs[member.id] = 'smile'
+          })
+          setActiveTabs(initialTabs)
+
+          // 웃음탐지 상태 확인
+          await checkSmileDetectionStatus(id)
         }
-
-        setPhotobookData(photobookData)
-
-        // 초기 탭 상태 설정
-        const initialTabs: { [memberId: string]: string } = {}
-        photobookData.members.forEach(member => {
-          initialTabs[member.id] = 'smile'
-        })
-        setActiveTabs(initialTabs)
-
-        // 웃음탐지 상태 확인
-        await checkSmileDetectionStatus(id)
       } catch (err) {
         console.error('아카이브 상세 로딩 에러:', err)
         setError('아카이브 정보를 불러오는데 실패했습니다.')
@@ -527,21 +598,36 @@ const PhotobookDetailPage: React.FC = () => {
               <h2 className="text-xl font-semibold text-gray-900 mb-4">
                 멤버별 콘텐츠
               </h2>
-              <div className="flex flex-col gap-2">
-                {photobookData.members?.map((member) => (
-                  <button
-                    key={member.id}
-                    onClick={() => scrollToSection(`member-${member.id}`)}
-                    className={`text-left p-3 rounded-lg transition-all duration-200 ${
-                      activeSection === `member-${member.id}`
-                        ? 'bg-purple-600 text-white shadow-lg'
-                        : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
-                    }`}
-                  >
-                    <div className="font-medium">{member.name}</div>
-                  </button>
-                ))}
-              </div>
+                             <div className="flex flex-col gap-2">
+                 {photobookData.members?.map((member) => (
+                   <button
+                     key={member.id}
+                     onClick={() => scrollToSection(`member-${member.id}`)}
+                     className={`text-left p-3 rounded-lg transition-all duration-200 ${
+                       activeSection === `member-${member.id}`
+                         ? 'bg-purple-600 text-white shadow-lg'
+                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                     }`}
+                   >
+                     <div className="flex items-center gap-3">
+                       {member.profileImageUrl ? (
+                         <img
+                           src={member.profileImageUrl}
+                           alt={member.name}
+                           className="w-8 h-8 rounded-full object-cover"
+                         />
+                       ) : (
+                         <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                           <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                           </svg>
+                         </div>
+                       )}
+                       <div className="font-medium">{member.name}</div>
+                     </div>
+                   </button>
+                 ))}
+               </div>
             </div>
           </div>
 

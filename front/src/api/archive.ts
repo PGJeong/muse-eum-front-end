@@ -12,7 +12,8 @@ import type {
   SmileSelectionResponse,
   SmileStatusUpdateResponse,
   LivePhotosResponse,
-  VideoResponse
+  VideoResponse,
+  EventArtistsResponse
 } from '@/types/photobook'
 
 export const archiveAPI = {
@@ -118,6 +119,14 @@ export const archiveAPI = {
       params.append('artistUuid', artistUuid)
     }
     const response = await apiClient.get(`/photobooks/${photobookId}/video?${params.toString()}`)
+    return response.data
+  },
+
+  /**
+   * 행사 참여 아티스트 목록 조회
+   */
+  getEventArtists: async (eventId: string): Promise<EventArtistsResponse> => {
+    const response = await apiClient.get(`/events/${eventId}/artists`)
     return response.data
   },
 } 
