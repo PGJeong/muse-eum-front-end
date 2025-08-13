@@ -24,7 +24,7 @@ console.log('🔧 환경 설정:', {
 // axios 인스턴스 생성 (기본 설정 포함)
 export const apiClient = axios.create({
   baseURL: FULL_API_URL, // 절대 경로로 명시
-  timeout: 10000,
+  timeout: 30000,
   withCredentials: true, // 쿠키 자동 전송을 위해 true로 설정
   headers: {
     'Content-Type': 'application/json',

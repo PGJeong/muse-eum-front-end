@@ -397,4 +397,35 @@ export const eventAPI = {
       throw error
     }
   },
+
+  /**
+   * 웃음 탐지 포토북 사진 업로드
+   * 웃음이 감지되었을 때 자동으로 촬영된 사진을 서버에 업로드
+   */
+  uploadSmileCapture: async (
+    photobookId: number,
+    artistUuid: string,
+    imageBlob: Blob,
+  ): Promise<ApiResponse> => {
+    try {
+      const formData = new FormData()
+      formData.append('photobookId', photobookId.toString())
+      formData.append('artistUuid', artistUuid)
+      formData.append('image', imageBlob, 'smile-capture.jpg')
+
+      const response = await apiClient.post(
+        '/photobooks/captures/smile',
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        },
+      )
+      return response.data
+    } catch (error) {
+      console.error('웃음 탐지 사진 업로드 실패:', error)
+      throw error
+    }
+  },
 }
