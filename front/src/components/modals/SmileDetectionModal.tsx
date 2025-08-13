@@ -588,13 +588,31 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
       // 실제 API 우선 시도
       let response
-        try {
+      try {
+        // 프레임 선택 단계에서는 합성된 이미지를 저장
+        if (currentStep === 'frame-selection') {
+          response = await archiveAPI.saveSmileImage(photobookId, currentMember.id, mergedImageUrl)
+          console.log('웃음탐지 이미지 저장 (실제 API):', response)
+        } else {
           response = await archiveAPI.saveSmileSelection(photobookId, requestData)
           console.log('웃음탐지 선택 저장 (실제 API):', response)
-        } catch (err) {
-          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+        }
+      } catch (err) {
+        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+        if (currentStep === 'frame-selection') {
+          // 프레임 선택 단계에서는 목업 응답 생성
+          response = {
+            httpStatus: "OK",
+            isSuccess: true,
+            message: "요청에 성공하였습니다.",
+            code: 200,
+            result: null
+          }
+          console.log('웃음탐지 이미지 저장 (목업):', response)
+        } else {
           response = getMockSmileSelection(photobookId, [mergedImageUrl], currentMember.id)
           console.log('웃음탐지 선택 저장 (목업):', response)
+        }
       }
 
       if (response.isSuccess) {
@@ -641,12 +659,12 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       
       // 실제 API 우선 시도
       let response
-        try {
-          response = await archiveAPI.updateSmileStatus(photobookId)
+      try {
+        response = await archiveAPI.updateSmileStatus(photobookId)
         console.log('웃음탐지 완료 처리 (실제 API):', response)
-        } catch (err) {
-          console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
-          response = getMockSmileStatusUpdate(photobookId)
+      } catch (err) {
+        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+        response = getMockSmileStatusUpdate(photobookId)
       }
 
       if (response.isSuccess) {
@@ -657,6 +675,40 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
       }
     } catch (err) {
       console.error('웃음탐지 완료 처리 실패:', err)
+    }
+  }
+
+  // 최종 완료 버튼 클릭 처리
+  const handleFinalComplete = async () => {
+    try {
+      console.log('최종 완료 처리 시작...');
+      
+      // 실제 API 우선 시도
+      let response
+      try {
+        response = await archiveAPI.updateSmileStatus(photobookId)
+        console.log('웃음탐지 상태 변경 (실제 API):', response)
+      } catch (err) {
+        console.log('백엔드 연결 실패, 목업 데이터 사용:', err)
+        response = {
+          httpStatus: "OK",
+          isSuccess: true,
+          message: "요청에 성공하였습니다.",
+          code: 200,
+          result: true
+        }
+        console.log('웃음탐지 상태 변경 (목업):', response)
+      }
+
+      if (response.isSuccess) {
+        console.log('웃음탐지 상태 변경 완료');
+        onClose()
+      } else {
+        alert(`상태 변경 실패: ${response.message}`)
+      }
+    } catch (err) {
+      console.error('최종 완료 처리 실패:', err)
+      alert('상태 변경 중 오류가 발생했습니다.')
     }
   }
 
@@ -866,7 +918,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                  {members[currentFinalPhotoIndex]?.name}의 선택된 이미지들 ({currentFinalPhotoIndex + 1} / {finalPhotoUrls.length})
                </p>
                <button
-                 onClick={onClose}
+                 onClick={handleFinalComplete}
                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold"
                >
                  완료

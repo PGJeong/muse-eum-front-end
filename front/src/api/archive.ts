@@ -99,6 +99,28 @@ export const archiveAPI = {
   },
 
   /**
+   * 웃음탐지 이미지 저장
+   */
+  saveSmileImage: async (photobookId: string, artistUuid: string, imageData: string): Promise<any> => {
+    // FormData를 사용하여 multipart/form-data로 전송
+    const formData = new FormData()
+    formData.append('photobookId', photobookId)
+    formData.append('artistUuid', artistUuid)
+    
+    // base64 데이터를 Blob으로 변환하여 파일로 전송
+    const base64Response = await fetch(imageData)
+    const blob = await base64Response.blob()
+    formData.append('image', blob, 'smile-image.jpg')
+    
+    const response = await apiClient.post(`/photobooks/smile`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+    return response.data
+  },
+
+  /**
    * 실시간 기념사진 조회 (멤버별)
    */
   getLivePhotos: async (photobookId: string, artistUuid?: string): Promise<LivePhotosResponse> => {

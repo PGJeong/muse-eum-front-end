@@ -189,8 +189,10 @@ const PhotobookDetailPage: React.FC = () => {
       console.log('웃음탐지 상태 (실제 API):', smileStatusResponse)
       
       if (smileStatusResponse.isSuccess) {
-        // 새로운 API 응답 형식: result가 배열이므로 길이로 완료 여부 판단
-        const isSmileCompleted = smileStatusResponse.result.length > 0
+        // 실제 API 응답에 맞게 처리: result가 boolean 또는 배열일 수 있음
+        const isSmileCompleted = Array.isArray(smileStatusResponse.result) 
+          ? smileStatusResponse.result.length > 0 
+          : smileStatusResponse.result === true
         
         if (isSmileCompleted) {
           // 웃음탐지가 완료된 경우 - 최종 이미지 조회
