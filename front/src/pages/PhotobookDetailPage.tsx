@@ -35,8 +35,8 @@ const PhotobookDetailPage: React.FC = () => {
   }>({})
   const [currentVideoUrl, setCurrentVideoUrl] = useState<string>('')
   const [showImageZoomModal, setShowImageZoomModal] = useState(false)
-  const [zoomedImageUrl, setZoomedImageUrl] = useState<string>('')
-  const [zoomedImageAlt, setZoomedImageAlt] = useState<string>('')
+  const [zoomedImages, setZoomedImages] = useState<Array<{ url: string; alt: string }>>([])
+  const [zoomedImageIndex, setZoomedImageIndex] = useState<number>(0)
   
 
 
@@ -413,17 +413,26 @@ const PhotobookDetailPage: React.FC = () => {
   }
 
   // 이미지 확대 모달 열기
-  const handleImageZoom = (imageUrl: string, imageAlt: string) => {
-    setZoomedImageUrl(imageUrl)
-    setZoomedImageAlt(imageAlt)
+  const handleImageZoom = (images: Array<{ url: string; alt: string }>, initialIndex: number = 0) => {
+    setZoomedImages(images)
+    setZoomedImageIndex(initialIndex)
     setShowImageZoomModal(true)
   }
 
   // 이미지 확대 모달 닫기
   const handleImageZoomClose = () => {
     setShowImageZoomModal(false)
-    setZoomedImageUrl('')
-    setZoomedImageAlt('')
+    setZoomedImages([])
+    setZoomedImageIndex(0)
+  }
+
+  // 이미지 확대 모달에서 네비게이션
+  const handleImageZoomNavigate = (direction: 'prev' | 'next') => {
+    if (direction === 'prev') {
+      setZoomedImageIndex(prev => Math.max(0, prev - 1))
+    } else {
+      setZoomedImageIndex(prev => Math.min(zoomedImages.length - 1, prev + 1))
+    }
   }
 
   const navigatePhotos = (memberId: string, direction: 'prev' | 'next') => {
@@ -755,7 +764,7 @@ const PhotobookDetailPage: React.FC = () => {
                                   alt="웃음탐지 네컷사진"
                                   className="w-full h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
                                   style={{ maxHeight: 'calc(100vh - 400px)' }}
-                                  onClick={() => handleImageZoom(photo.url, `웃음탐지 네컷사진 - ${member.name}`)}
+                                  onClick={() => handleImageZoom([{ url: photo.url, alt: `웃음탐지 네컷사진 - ${member.name}` }])}
                                 />
                               </div>
                             ))}
@@ -803,9 +812,12 @@ const PhotobookDetailPage: React.FC = () => {
                                 alt="실시간 사진"
                                 className="w-full h-auto max-h-96 object-contain cursor-pointer hover:opacity-90 transition-opacity"
                                 onClick={() => {
-                                  const currentPhoto = member.realtimePhotos?.[photoIndices[member.id] || 0]
-                                  if (currentPhoto) {
-                                    handleImageZoom(currentPhoto.url, `실시간 기념사진 - ${member.name}`)
+                                  if (member.realtimePhotos && member.realtimePhotos.length > 0) {
+                                    const images = member.realtimePhotos.map(photo => ({
+                                      url: photo.url,
+                                      alt: `실시간 기념사진 - ${member.name}`
+                                    }))
+                                    handleImageZoom(images, photoIndices[member.id] || 0)
                                   }
                                 }}
                               />
@@ -959,8 +971,9 @@ const PhotobookDetailPage: React.FC = () => {
       <ImageZoomModal
         isOpen={showImageZoomModal}
         onClose={handleImageZoomClose}
-        imageUrl={zoomedImageUrl}
-        imageAlt={zoomedImageAlt}
+        images={zoomedImages}
+        currentIndex={zoomedImageIndex}
+        onNavigate={handleImageZoomNavigate}
       />
     </div>
   )
