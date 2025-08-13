@@ -23,6 +23,7 @@ export interface Video {
   memberId: string
   duration: number
   timestamp: string
+  thumbnailUrl?: string
 }
 
 export interface Photobook {
@@ -206,6 +207,7 @@ export interface VideoItem {
   fileUrl: string
   duration: number
   artistUuid: string
+  thumbnailUrl?: string
 }
 
 export interface VideoResponse {

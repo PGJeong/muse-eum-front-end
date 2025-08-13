@@ -289,14 +289,15 @@ const PhotobookDetailPage: React.FC = () => {
       console.log('전체 영상 (실제 API):', videoResponse)
 
       if (videoResponse.isSuccess && photobookData) {
-        // 영상을 멤버별로 매핑하여 저장
-        const videos = videoResponse.result.map(item => ({
-          id: `video-${item.videoRecordingId}`,
-          url: item.fileUrl,
-          memberId: item.artistUuid,
-          duration: item.duration,
-          timestamp: new Date().toISOString()
-        }))
+                 // 영상을 멤버별로 매핑하여 저장
+         const videos = videoResponse.result.map(item => ({
+           id: `video-${item.videoRecordingId}`,
+           url: item.fileUrl,
+           memberId: item.artistUuid,
+           duration: item.duration,
+           timestamp: new Date().toISOString(),
+           thumbnailUrl: item.thumbnailUrl || undefined
+         }))
 
         const updatedMembers = photobookData.members.map(member => {
           if (member.id === memberId) {
@@ -856,15 +857,23 @@ const PhotobookDetailPage: React.FC = () => {
                            <div>
                              {member.videos.map((video, index) => (
                                <div key={video.id} className="mb-6">
-                                 <div className="aspect-video rounded-lg overflow-hidden shadow-md mb-4">
+                                 <div className="aspect-video rounded-lg overflow-hidden shadow-md mb-4 relative">
                                    <video
                                      src={video.url}
                                      controls
                                      className="w-full h-full object-cover"
-                                     poster="https://picsum.photos/800/450?random=video"
+                                     poster={video.thumbnailUrl || undefined}
                                    >
                                      브라우저가 비디오를 지원하지 않습니다.
                                    </video>
+                                   {/* 재생 버튼 오버레이 */}
+                                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                     <div className="bg-black bg-opacity-30 rounded-full p-3">
+                                       <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                         <path d="M8 5v14l11-7z"/>
+                                       </svg>
+                                     </div>
+                                   </div>
                                  </div>
                                  <div className="flex justify-between items-center mb-4">
                                    <div className="text-sm text-gray-600">
