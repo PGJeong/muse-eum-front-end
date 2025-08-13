@@ -15,12 +15,18 @@ export interface EventScriptsResult {
   eventName: string
   scripts: Array<{
     artistUuid: string
-    content: string | null
+    content: string
   }>
 }
 
+// 아티스트별 대본 조회 응답 타입
+export interface ArtistScriptResult {
+  artistUuid: string
+  content: string
+}
+
 export const scriptAPI = {
-  // 대본 목록 조회: events/{eventId}/scripts
+  // 전체 대본 목록 조회: events/{eventId}/scripts
   async getEventScripts(eventId: number) {
     const { data } = await apiClient.get<BaseApiResponse<EventScriptsResult>>(
       `/events/${eventId}/scripts`,
@@ -28,17 +34,9 @@ export const scriptAPI = {
     return data
   },
 
-  // 아티스트별 대본 존재 여부: events/{eventId}/scripts/artists/{artistUuid}/exist
-  async checkArtistScriptExist(eventId: number, artistUuid: string) {
-    const { data } = await apiClient.get<BaseApiResponse<boolean>>(
-      `/events/${eventId}/scripts/artists/${artistUuid}/exist`,
-    )
-    return data
-  },
-
-  // 대본 생성: events/{eventId}/scripts/artists/{artistUuid}
-  async createArtistScript(eventId: number, artistUuid: string) {
-    const { data } = await apiClient.post<BaseApiResponse<null>>(
+  // 아티스트별 대본 조회: events/{eventId}/scripts/artists/{artistUuid}
+  async getArtistScript(eventId: number, artistUuid: string) {
+    const { data } = await apiClient.get<BaseApiResponse<ArtistScriptResult>>(
       `/events/${eventId}/scripts/artists/${artistUuid}`,
     )
     return data
@@ -49,6 +47,23 @@ export const scriptAPI = {
     const { data } = await apiClient.put<BaseApiResponse<null>>(
       `/events/${eventId}/scripts`,
       params,
+    )
+    return data
+  },
+
+  // 아티스트 대본 존재 여부 확인: events/{eventId}/scripts/artists/{artistUuid}/exist
+  async checkArtistScriptExist(eventId: number, artistUuid: string) {
+    const { data } = await apiClient.get<BaseApiResponse<{ exists: boolean }>>(
+      `/events/${eventId}/scripts/artists/${artistUuid}/exist`,
+    )
+    return data
+  },
+
+  // 아티스트 대본 생성: events/{eventId}/scripts/artists/{artistUuid}
+  async createArtistScript(eventId: number, artistUuid: string) {
+    const { data } = await apiClient.post<BaseApiResponse<ArtistScriptResult>>(
+      `/events/${eventId}/scripts/artists/${artistUuid}`,
+      { artistUuid, content: '' }
     )
     return data
   },

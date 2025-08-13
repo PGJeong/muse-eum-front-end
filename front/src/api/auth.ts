@@ -41,7 +41,8 @@ const AUTH_ENDPOINTS = {
   ARTIST_LIST: '/auth/artist-manage/artist-list',
   ARTIST_SIGNUP: '/auth/artist-manage/signup',
   ARTIST_UPDATE: '/auth/artist-manage/update',
-  ARTIST_DELETE: '/auth/artist-manage/delete'
+  ARTIST_DELETE: '/auth/artist-manage/delete',
+  GET_NAME_BY_UUID: '/auth/get-name'
 }
 
 // 인증 API 서비스
@@ -730,4 +731,40 @@ export const artistAPI = {
       throw error
     }
   }
-} 
+}
+
+/**
+ * UUID로 사용자 이름 조회 API
+ */
+export const getNameByUuid = async (uuid: string): Promise<string> => {
+  try {
+    const response = await apiClient.get<{ isSuccess: boolean; result: string }>(
+      AUTH_ENDPOINTS.GET_NAME_BY_UUID,
+      { params: { uuid } }
+    )
+    
+    console.log('UUID로 이름 조회 응답:', response.data)
+    
+    if (!response.data || !response.data.isSuccess) {
+      throw new Error('사용자 이름을 찾을 수 없습니다.')
+    }
+    
+    return response.data.result
+  } catch (error) {
+    console.error('UUID로 이름 조회 에러:', error)
+    
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 404) {
+        throw new Error('사용자를 찾을 수 없습니다.')
+      } else if (error.response?.status === 400) {
+        throw new Error('올바르지 않은 UUID 형식입니다.')
+      } else if (error.response?.status === 500) {
+        throw new Error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
+      } else {
+        throw new Error(error.response?.data?.message || '사용자 이름 조회에 실패했습니다.')
+      }
+    }
+    
+    throw error
+  }
+}

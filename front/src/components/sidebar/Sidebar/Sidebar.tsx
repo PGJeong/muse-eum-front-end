@@ -1,16 +1,25 @@
 import React from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import ScriptSection from '../ScriptSection'
 import ChatSection from '../ChatSection.tsx'
 import FanInfoSection from '../FanInfoSection.tsx'
+import { useVideoRoomStore } from '../../../store/useVideoRoomStore'
+import { useArtistVideoRoomStore } from '../../../store/useArtistVideoRoomStore'
 
 const Sidebar: React.FC = () => {
   const location = useLocation()
-  const isArtistRoom = location.pathname === '/artist-video-room'
+  const { eventId } = useParams<{ eventId: string }>()
+  
+  // 영상통화에서 현재 아티스트 UUID 가져오기
+  const { chatPeerUuid: fanVideoPeer } = useVideoRoomStore()
+  const { chatPeerUuid: artistVideoPeer } = useArtistVideoRoomStore()
+  
+  // 현재 아티스트 UUID 결정 (팬 영상통화에서는 chatPeerUuid가 아티스트 UUID)
+  const currentArtistUuid = fanVideoPeer || artistVideoPeer || 
+                           sessionStorage.getItem('currentArtistUuid') || undefined
 
-  // 임시 테스트용 하드코딩 값 (나중에 실제 데이터로 교체 필요)
-  const eventId = 11
-  const artists = '태희의 팬사인회'
+  // 아티스트 영상통화방인지 확인
+  const isArtistRoom = location.pathname.startsWith('/artist-video-room')
 
   return (
     <div
@@ -25,7 +34,10 @@ const Sidebar: React.FC = () => {
       {isArtistRoom ? (
         <FanInfoSection />
       ) : (
-        <ScriptSection eventId={eventId} artists={artists} />
+        <ScriptSection 
+          eventId={eventId ? parseInt(eventId) : undefined} 
+          currentArtistUuid={currentArtistUuid}
+        />
       )}
       <ChatSection />
     </div>

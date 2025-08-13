@@ -1,169 +1,213 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useScript } from '../../../hooks/useScript'
 
-// 1단계: 타입 정의 - API 응답 구조에 맞는 TypeScript 인터페이스 정의
-interface ScriptItem {
-  content: string // 대본 내용
-  artistName: string // 아티스트명 (태희, 유진, 가을)
-  artistUuid: string // 아티스트 고유 ID
-}
+import { eventAPI } from '../../../api/event'
+import { getNameByUuid } from '../../../api/auth'
 
-interface ApiResponse {
-  httpStatus: string // API 상태 ("OK")
-  isSuccess: boolean // 성공 여부
-  message: string // 응답 메시지
-  code: number // 응답 코드 (200)
-  result: {
-    eventName: string // 이벤트명
-    scripts: ScriptItem[] // 대본 배열
-  }
+// 아티스트 정보 타입
+interface ArtistInfo {
+  artistUuid: string
+  artistName: string
+  profileImageUrl?: string
+  order: number
 }
 
 // 컴포넌트 Props 타입 정의
 interface ScriptSectionProps {
-  eventId?: number // 이벤트 ID (optional로 변경)
-  artists?: string // 아티스트명 (optional로 변경)
-  authToken?: string // 인증 토큰 추가
+  eventId?: number
+  currentArtistUuid?: string
 }
 
 const ScriptSection: React.FC<ScriptSectionProps> = ({
   eventId,
-  artists,
-  authToken,
+  currentArtistUuid,
 }) => {
-  // 토큰 가져오는 헬퍼 함수 - useCallback으로 메모이제이션
-  const getAuthToken = useCallback((): string | null => {
-    // 방법 1: props로 전달받은 토큰 사용
-    if (authToken) {
-      return authToken
-    }
+  const location = useLocation()
 
-    // 방법 2: localStorage에서 토큰 가져오기 (일반적인 방법)
-    const storedToken =
-      localStorage.getItem('accessToken') || localStorage.getItem('authToken')
-    if (storedToken) {
-      return storedToken
-    }
+  
+  // 현재 페이지가 영상통화인지 대기실인지 확인
+  const isVideoRoom = location.pathname.startsWith('/video-room') || 
+                     location.pathname.startsWith('/artist-video-room')
+  const isWaitingRoom = location.pathname.startsWith('/waiting-room')
+  
+  // 대본 훅 사용 - 대기실에서는 currentArtistUuid를 전달하지 않음
+  const {
+    scripts,
+    currentScript,
+    loading,
+    error,
+    updateScript,
+    isEditing,
+    setIsEditing,
+  } = useScript(eventId, isVideoRoom ? currentArtistUuid : undefined)
 
-    // 방법 3: sessionStorage에서 토큰 가져오기
-    const sessionToken =
-      sessionStorage.getItem('accessToken') ||
-      sessionStorage.getItem('authToken')
-    if (sessionToken) {
-      return sessionToken
+  // 디버깅을 위한 로그
+  useEffect(() => {
+    console.log('ScriptSection - 대본 상태 업데이트:', {
+      eventId,
+      currentArtistUuid,
+      isVideoRoom,
+      isWaitingRoom,
+      scriptsCount: scripts?.length,
+      currentScript: currentScript?.artistUuid,
+      loading,
+      error
+    })
+    
+    // 유효하지 않은 UUID 경고 및 정리
+    if (currentArtistUuid) {
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+      if (!uuidRegex.test(currentArtistUuid)) {
+        console.warn('ScriptSection - 유효하지 않은 artistUuid 발견:', currentArtistUuid)
+        // 🆕 유효하지 않은 UUID 제거
+        sessionStorage.removeItem('currentArtistUuid')
+        console.warn('ScriptSection - 세션 스토리지에서 유효하지 않은 UUID 제거됨')
+      }
     }
+  }, [eventId, currentArtistUuid, isVideoRoom, isWaitingRoom, scripts, currentScript, loading, error])
 
-    return null
-  }, [authToken]) // authToken이 변경될 때만 함수 재생성
-  const [scriptData, setScriptData] = useState<ApiResponse['result'] | null>(
-    null,
-  )
-  const [loading, setLoading] = useState<boolean>(true)
-  const [error, setError] = useState<string | null>(null)
+  // 아티스트 정보 상태
+  const [artists, setArtists] = useState<ArtistInfo[]>([])
+  const [artistsLoading, setArtistsLoading] = useState(false)
 
-  // 3단계: API 호출 로직 구현 - useCallback으로 메모이제이션하여 불필요한 재생성 방지
-  const fetchScriptData = useCallback(async () => {
-    // Props 유효성 검사 - undefined 체크
-    if (!eventId || !artists) {
-      console.warn('eventId 또는 artists가 정의되지 않음:', {
-        eventId,
-        artists,
-      })
-      setError('필수 파라미터가 누락되었습니다.')
-      setLoading(false)
-      return
-    }
+  // 아티스트 이름 캐싱
+  const [artistNameCache, setArtistNameCache] = useState<Record<string, string>>({})
+  const [loadingNames, setLoadingNames] = useState<Set<string>>(new Set())
+
+  // 수정 중인 대본 내용
+  const [editingContent, setEditingContent] = useState('')
+  const [editingArtistUuid, setEditingArtistUuid] = useState<string | null>(null)
+
+  // 영상통화에서 선택된 아티스트 탭
+  const [selectedArtistUuid, setSelectedArtistUuid] = useState<string | null>(null)
+
+  // 대기실에서 아티스트 정보 로드
+  const loadArtists = async () => {
+    if (!eventId || !isWaitingRoom) return
 
     try {
-      setLoading(true)
-      setError(null)
-
-      // 인증 토큰 가져오기
-      const token = getAuthToken()
-      if (!token) {
-        throw new Error('인증 토큰이 없습니다. 다시 로그인해주세요.')
-      }
-
-      // URL 인코딩 처리 (한글 파라미터 대응)
-      const encodedArtists = encodeURIComponent(artists)
-      const apiUrl = `/api/v1/events/${eventId}/scripts?artists=${encodedArtists}`
-
-      console.log('API 호출 URL:', apiUrl) // 디버그용 로그
-      console.log('사용 토큰 (앞 20자):', token.substring(0, 20) + '...') // 토큰 확인용 로그
-
-      const response = await fetch(apiUrl, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json, text/plain, */*',
-          Authorization: `Bearer ${token}`, // Bearer 토큰 추가
-          'Cache-Control': 'no-cache',
-          Pragma: 'no-cache',
-        },
-        // 쿠키도 함께 전송 (refreshToken을 위해)
-        credentials: 'include',
-      })
-
-      // HTTP 에러 체크
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('인증이 필요합니다. 로그인 후 다시 시도해주세요.')
-        }
-        throw new Error(`HTTP Error: ${response.status}`)
-      }
-
-      const data: ApiResponse = await response.json()
-
-      // API 응답 성공 여부 체크
-      if (!data.isSuccess) {
-        throw new Error(data.message || 'API 호출 실패')
-      }
-
-      setScriptData(data.result)
+      setArtistsLoading(true)
+      const response = await eventAPI.getEventArtists(String(eventId))
+      const sorted = [...(response.result || [])].sort((a, b) => a.order - b.order)
+      setArtists(sorted)
     } catch (err) {
-      console.error('대본 데이터 로딩 실패:', err)
-      setError(
-        err instanceof Error ? err.message : '알 수 없는 오류가 발생했습니다.',
-      )
+      console.error('아티스트 정보 로드 실패:', err)
     } finally {
-      setLoading(false)
+      setArtistsLoading(false)
     }
-  }, [eventId, artists, getAuthToken]) // getAuthToken 함수도 의존성에 추가
+  }
 
-  // 컴포넌트 마운트 시 API 호출
+  // UUID로 아티스트 이름 조회하는 함수
+  const fetchArtistNameByUuid = async (uuid: string) => {
+    if (artistNameCache[uuid] || loadingNames.has(uuid)) return;
+    
+    console.log('아티스트 이름 조회 시작:', uuid);
+    setLoadingNames(prev => new Set(prev).add(uuid));
+    try {
+      const name = await getNameByUuid(uuid);
+      console.log('아티스트 이름 조회 성공:', uuid, '->', name);
+      setArtistNameCache(prev => ({ ...prev, [uuid]: name }));
+    } catch (error) {
+      console.error('아티스트 이름 조회 실패:', error);
+      // 에러 시 기본 이름 사용
+      setArtistNameCache(prev => ({ ...prev, [uuid]: `아티스트 ${uuid.substring(0, 8)}` }));
+    } finally {
+      setLoadingNames(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(uuid);
+        return newSet;
+      });
+    }
+  };
+
+  // 아티스트 이름 가져오기
+  const getArtistName = (artistUuid: string): string => {
+    // 먼저 artists 배열에서 찾기 (대기실에서 로드된 정보)
+    const artist = artists.find(a => a.artistUuid === artistUuid)
+    if (artist?.artistName) {
+      return artist.artistName;
+    }
+    
+    // 캐시에서 찾기
+    if (artistNameCache[artistUuid]) {
+      return artistNameCache[artistUuid];
+    }
+    
+    // 이름이 캐시에 없으면 조회
+    if (!loadingNames.has(artistUuid)) {
+      fetchArtistNameByUuid(artistUuid);
+    }
+    
+    // 기본값 반환
+    return `아티스트 ${artistUuid.substring(0, 8)}`;
+  }
+
+  // 수정 모드 시작
+  const startEditing = (script: { artistUuid: string; content: string }) => {
+    setEditingContent(script.content)
+    setEditingArtistUuid(script.artistUuid)
+    setIsEditing(true)
+  }
+
+  // 수정 취소
+  const cancelEditing = () => {
+    setEditingContent('')
+    setEditingArtistUuid(null)
+    setIsEditing(false)
+  }
+
+  // 수정 저장
+  const saveEditing = async () => {
+    if (editingArtistUuid && eventId) {
+      await updateScript(editingArtistUuid, editingContent)
+      cancelEditing()
+    }
+  }
+
+  // 대기실에서 아티스트 정보 로드
   useEffect(() => {
-    // Props가 유효할 때만 API 호출
-    if (eventId && artists) {
-      fetchScriptData()
-    } else {
-      // Props가 없으면 로딩 상태 해제하고 대기
-      setLoading(false)
-      setError(null)
-      setScriptData(null)
+    if (isWaitingRoom && eventId) {
+      loadArtists()
     }
+  }, [eventId, isWaitingRoom])
 
-    // cleanup 함수 (메모리 누수 방지)
-    return () => {
-      setScriptData(null)
-      setError(null)
+  // 영상통화에서 현재 아티스트 UUID 설정
+  useEffect(() => {
+    if (isVideoRoom && currentArtistUuid) {
+      console.log('ScriptSection - 아티스트 UUID 변경:', currentArtistUuid)
+      setSelectedArtistUuid(currentArtistUuid)
+      
+      // 아티스트 UUID가 변경되면 해당 아티스트의 이름도 조회
+      if (!artistNameCache[currentArtistUuid] && !loadingNames.has(currentArtistUuid)) {
+        fetchArtistNameByUuid(currentArtistUuid)
+      }
     }
-  }, [fetchScriptData, eventId, artists]) // fetchScriptData, eventId, artists 모두 감시
+  }, [isVideoRoom, currentArtistUuid, artistNameCache, loadingNames])
 
-  // Props 대기 상태 렌더링
-  const renderWaitingForPropsState = () => (
-    <div
-      style={{
-        flex: 1,
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        fontSize: '14px',
-        color: '#666',
-      }}
-    >
-      이벤트 정보를 기다리는 중...
-    </div>
-  )
-  // 4단계: UI 업데이트 - 로딩 상태 렌더링
+  // 아티스트 탭이 로드될 때 현재 아티스트 탭 자동 선택
+  useEffect(() => {
+    if (isVideoRoom && scripts && scripts.length > 0 && currentArtistUuid) {
+      const hasCurrentArtistScript = scripts.some(script => script.artistUuid === currentArtistUuid)
+      if (hasCurrentArtistScript && selectedArtistUuid !== currentArtistUuid) {
+        console.log('ScriptSection - 현재 아티스트 탭 자동 선택:', currentArtistUuid)
+        setSelectedArtistUuid(currentArtistUuid)
+      }
+    }
+  }, [isVideoRoom, scripts, currentArtistUuid, selectedArtistUuid])
+
+  // 대본이 로드될 때 아티스트 이름 조회
+  useEffect(() => {
+    if (scripts && scripts.length > 0) {
+      scripts.forEach(script => {
+        if (script.artistUuid && !artistNameCache[script.artistUuid] && !loadingNames.has(script.artistUuid)) {
+          fetchArtistNameByUuid(script.artistUuid);
+        }
+      });
+    }
+  }, [scripts, artistNameCache, loadingNames]);
+
+  // 로딩 상태 렌더링
   const renderLoadingState = () => (
     <div
       style={{
@@ -201,20 +245,6 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
       >
         오류: {error}
       </div>
-      <button
-        onClick={fetchScriptData}
-        style={{
-          padding: '8px 16px',
-          backgroundColor: '#1976d2',
-          color: 'white',
-          border: 'none',
-          borderRadius: '4px',
-          cursor: 'pointer',
-          fontSize: '12px',
-        }}
-      >
-        다시 시도
-      </button>
     </div>
   )
 
@@ -234,9 +264,9 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
     </div>
   )
 
-  // 대본 데이터 렌더링
-  const renderScriptContent = () => {
-    if (!scriptData?.scripts || scriptData.scripts.length === 0) {
+  // 대기실에서 모든 아티스트 대본 렌더링
+  const renderWaitingRoomScripts = () => {
+    if (!scripts || scripts.length === 0) {
       return renderEmptyState()
     }
 
@@ -250,26 +280,16 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
           lineHeight: '1.5',
         }}
       >
-        {/* 이벤트명 표시 (선택사항)
-        {scriptData.eventName && (
-          <div
-            style={{
-              marginBottom: '16px',
-              padding: '8px',
-              backgroundColor: '#f5f5f5',
-              borderRadius: '4px',
-              fontSize: '12px',
-              color: '#666',
-            }}
-          >
-            이벤트: {scriptData.eventName}
-          </div>
-        )} */}
-        {/* 동적으로 아티스트별 대본 렌더링 */}
-        {scriptData.scripts.map((script, index) => (
+        {scripts.map((script, index) => (
           <div
             key={script.artistUuid || index}
-            style={{ marginBottom: '16px' }}
+            style={{ 
+              marginBottom: '16px',
+              padding: '12px',
+              border: '1px solid #ddd',
+              borderRadius: '4px',
+              backgroundColor: '#f9f9f9'
+            }}
           >
             <div
               style={{
@@ -278,15 +298,228 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
                 marginBottom: '8px',
                 borderBottom: '1px solid #ddd',
                 paddingBottom: '4px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
               }}
             >
-              {script.artistName}
+              <span>{loadingNames.has(script.artistUuid) ? '로딩 중...' : getArtistName(script.artistUuid)}</span>
+              {!isEditing && (
+                <button
+                  onClick={() => startEditing(script)}
+                  style={{
+                    padding: '4px 8px',
+                    backgroundColor: '#1976d2',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '12px',
+                  }}
+                >
+                  수정
+                </button>
+              )}
             </div>
-            <div style={{ color: '#666' }}>
-              {script.content || '대본 내용이 없습니다.'}
-            </div>
+            
+            {isEditing && editingArtistUuid === script.artistUuid ? (
+              <div>
+                <textarea
+                  value={editingContent}
+                  onChange={(e) => setEditingContent(e.target.value)}
+                  style={{
+                    width: '100%',
+                    minHeight: '100px',
+                    padding: '8px',
+                    border: '1px solid #ccc',
+                    borderRadius: '4px',
+                    fontSize: '14px',
+                    resize: 'vertical'
+                  }}
+                />
+                <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
+                  <button
+                    onClick={saveEditing}
+                    style={{
+                      padding: '4px 8px',
+                      backgroundColor: '#4caf50',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                      fontSize: '12px',
+                    }}
+                  >
+                    저장
+                  </button>
+                  <button
+                    onClick={cancelEditing}
+                    style={{
+                      padding: '4px 8px',
+                      backgroundColor: '#f44336',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                      fontSize: '12px',
+                    }}
+                  >
+                    취소
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div style={{ color: '#666' }}>
+                {script.content || '대본 내용이 없습니다.'}
+              </div>
+            )}
           </div>
         ))}
+      </div>
+    )
+  }
+
+  // 영상통화에서 아티스트 탭 렌더링
+  const renderArtistTabs = () => {
+    if (!scripts || scripts.length === 0) {
+      return renderEmptyState()
+    }
+
+    return (
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {/* 아티스트 탭 */}
+        <div
+          style={{
+            display: 'flex',
+            borderBottom: '1px solid #ddd',
+            backgroundColor: '#f5f5f5',
+            overflowX: 'auto',
+            minHeight: '40px',
+          }}
+        >
+          {scripts.map((script) => (
+            <button
+              key={script.artistUuid}
+              onClick={() => setSelectedArtistUuid(script.artistUuid)}
+              style={{
+                padding: '8px 16px',
+                border: 'none',
+                backgroundColor: selectedArtistUuid === script.artistUuid ? '#1976d2' : 'transparent',
+                color: selectedArtistUuid === script.artistUuid ? 'white' : '#333',
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: selectedArtistUuid === script.artistUuid ? 'bold' : 'normal',
+                whiteSpace: 'nowrap',
+                minWidth: '80px',
+                borderRight: '1px solid #ddd',
+                transition: 'all 0.2s ease',
+              }}
+            >
+              {loadingNames.has(script.artistUuid) ? '로딩 중...' : getArtistName(script.artistUuid)}
+            </button>
+          ))}
+        </div>
+
+        {/* 선택된 아티스트의 대본 내용 */}
+        <div
+          style={{
+            flex: 1,
+            padding: '16px',
+            overflowY: 'auto',
+            fontSize: '14px',
+            lineHeight: '1.6',
+            backgroundColor: 'white',
+          }}
+        >
+          {selectedArtistUuid && (
+            <div>
+              <div
+                style={{
+                  fontWeight: 'bold',
+                  color: '#333',
+                  marginBottom: '12px',
+                  fontSize: '16px',
+                  borderBottom: '2px solid #1976d2',
+                  paddingBottom: '8px',
+                }}
+              >
+                {loadingNames.has(selectedArtistUuid) ? '로딩 중...' : getArtistName(selectedArtistUuid)} 대본
+              </div>
+              <div
+                style={{
+                  color: '#444',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                  overflowWrap: 'break-word',
+                  padding: '12px',
+                  backgroundColor: '#fafafa',
+                  borderRadius: '6px',
+                  border: '1px solid #e0e0e0',
+                  minHeight: '100px',
+                }}
+              >
+                {scripts.find(s => s.artistUuid === selectedArtistUuid)?.content || '대본 내용이 없습니다.'}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  // 영상통화에서 현재 아티스트 대본 렌더링 (기존 방식 - 단일 아티스트)
+  const renderVideoRoomScript = () => {
+    if (!currentScript) {
+      return renderEmptyState()
+    }
+
+    return (
+      <div
+        style={{
+          flex: 1,
+          padding: '16px',
+          overflowY: 'auto',
+          fontSize: '14px',
+          lineHeight: '1.6',
+        }}
+      >
+        <div
+          style={{
+            padding: '16px',
+            border: '1px solid #ddd',
+            borderRadius: '8px',
+            backgroundColor: '#fafafa',
+            boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+          }}
+        >
+          <div
+            style={{
+              fontWeight: 'bold',
+              color: '#333',
+              marginBottom: '12px',
+              fontSize: '16px',
+              borderBottom: '2px solid #1976d2',
+              paddingBottom: '8px',
+            }}
+          >
+            {loadingNames.has(currentScript.artistUuid) ? '로딩 중...' : getArtistName(currentScript.artistUuid)} 대본
+          </div>
+          <div
+            style={{
+              color: '#444',
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              overflowWrap: 'break-word',
+              padding: '12px',
+              backgroundColor: 'white',
+              borderRadius: '6px',
+              border: '1px solid #e0e0e0',
+              minHeight: '100px',
+            }}
+          >
+            {currentScript.content || '대본 내용이 없습니다.'}
+          </div>
+        </div>
       </div>
     )
   }
@@ -312,14 +545,15 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
           textAlign: 'center',
         }}
       >
-        대본
+        {isVideoRoom ? '대본' : '대본 관리'}
       </div>
 
       {/* 조건부 렌더링: 상태에 따라 적절한 UI 표시 */}
-      {!eventId || !artists ? renderWaitingForPropsState() : null}
-      {eventId && artists && loading && renderLoadingState()}
-      {eventId && artists && error && !loading && renderErrorState()}
-      {eventId && artists && !loading && !error && renderScriptContent()}
+      {(loading || artistsLoading) && renderLoadingState()}
+      {error && !loading && renderErrorState()}
+      {!loading && !error && isWaitingRoom && renderWaitingRoomScripts()}
+      {!loading && !error && isVideoRoom && scripts && scripts.length > 1 && renderArtistTabs()}
+      {!loading && !error && isVideoRoom && (!scripts || scripts.length <= 1) && renderVideoRoomScript()}
     </div>
   )
 }
