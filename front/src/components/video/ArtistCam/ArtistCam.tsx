@@ -10,9 +10,10 @@ interface ArtistCamProps {
   camOn?: boolean
   stream?: MediaStream | null
   pageType?: string // 🆕 페이지 타입 추가
+  onVideoRef?: (ref: HTMLVideoElement | null) => void // 비디오 ref 콜백
 }
 
-const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream }) => {
+const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, onVideoRef }) => {
   const videoRef = useRef<HTMLVideoElement>(null)
   const location = useLocation()
 
@@ -102,6 +103,11 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream }) => {
     try {
       otherParticipantSubscriber.addVideoElement(videoElement)
       console.log('ArtistCam - subscriber를 비디오 엘리먼트에 연결됨')
+      
+      // 비디오 ref 콜백 호출
+      if (onVideoRef) {
+        onVideoRef(videoElement)
+      }
     } catch (error) {
       console.error('ArtistCam - subscriber 비디오 엘리먼트 연결 실패:', error)
     }
@@ -112,11 +118,16 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream }) => {
           // addVideoElement로 연결했으므로 정리 시에는 별도 처리 불필요
           console.log('ArtistCam - subscriber 연결 정리')
         }
+        
+        // 비디오 ref 해제 콜백
+        if (onVideoRef) {
+          onVideoRef(null)
+        }
       } catch (error) {
         console.error('ArtistCam - subscriber 정리 실패:', error)
       }
     }
-  }, [otherParticipantSubscriber])
+  }, [otherParticipantSubscriber, onVideoRef])
 
   // 대기실에서는 기본 이미지 표시
   if (!isInteractive) {

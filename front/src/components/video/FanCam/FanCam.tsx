@@ -7,12 +7,14 @@ interface FanCamProps {
   camOn?: boolean
   stream?: MediaStream | null
   pageType?: 'waiting-room' | 'artist-video-room' | 'fan-video-room'
+  onVideoRef?: (ref: HTMLVideoElement | null) => void // 비디오 ref 콜백
 }
 
 const FanCam: React.FC<FanCamProps> = ({
   camOn,
   stream,
   pageType = 'waiting-room',
+  onVideoRef,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null)
 
@@ -47,6 +49,11 @@ const FanCam: React.FC<FanCamProps> = ({
         console.log(
           `${pageType} 팬 OpenVidu 퍼블리셔를 비디오 엘리먼트에 연결됨`,
         )
+        
+        // 비디오 ref 콜백 호출
+        if (onVideoRef) {
+          onVideoRef(videoElement)
+        }
       } catch (error) {
         console.error(
           `${pageType} 팬 OpenVidu 비디오 엘리먼트 연결 실패:`,
@@ -75,8 +82,13 @@ const FanCam: React.FC<FanCamProps> = ({
       if (videoElement) {
         videoElement.srcObject = null
       }
+      
+      // 비디오 ref 해제 콜백
+      if (onVideoRef) {
+        onVideoRef(null)
+      }
     }
-  }, [camOn, stream, publisher, isInteractive, pageType])
+  }, [camOn, stream, publisher, isInteractive, pageType, onVideoRef])
 
   // 아티스트 영상통화방에서 인터랙티브하지 않은 경우 (팬 영상 보기 전용)
   if (pageType === 'artist-video-room' && !isInteractive) {

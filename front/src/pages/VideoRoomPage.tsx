@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import Header from '../components/common/Header'
 import VideoSection from '../components/video/VideoSection'
@@ -6,11 +6,17 @@ import Sidebar from '../components/sidebar/Sidebar'
 import ControlBar from '../components/common/ControlBar'
 import PhotoModeModal from '../components/modals/PhotoModeModal'
 import ReportModal from '../components/modals/ReportModal'
+import CapturePreviewModal from '../components/modals/CapturePreviewModal'
 import { useVideoRoomStore } from '../store/useVideoRoomStore'
+import { useSmileDetection } from '../hooks/useSmileDetection'
+// API_BASE_URL은 현재 주석 처리된 상태이므로 import 제거
 
 const VideoRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
   const hasConnected = useRef(false) // 🆕 연결 여부 추적
+  const [smileDetectionEnabled, setSmileDetectionEnabled] = useState(false) // 웃음 감지 활성화 상태
+  const [capturedImages, setCapturedImages] = useState<string[]>([]) // 캡처된 이미지 목록
+  const [previewModalOpen, setPreviewModalOpen] = useState(false) // 미리보기 모달 상태
 
   // 🆕 URL 파라미터에서 토큰 가져오기
   const searchParams = new URLSearchParams(window.location.search)
@@ -38,6 +44,54 @@ const VideoRoomPage: React.FC = () => {
     connectToVideoRoom,
     // disconnectFromVideoRoom,
   } = useVideoRoomStore()
+
+  // 웃음 감지 Hook 사용
+  const {
+    isDetecting,
+    isModelLoaded,
+    captureCount,
+    lastCaptureTime,
+    registerArtistVideo,
+    registerFanVideo,
+    captureManually,
+  } = useSmileDetection({
+    enabled: smileDetectionEnabled && !!stream,
+    onCaptureSuccess: async (blob) => {
+      // 서버로 사진 전송 (테스트를 위해 주석 처리)
+      // try {
+      //   const formData = new FormData()
+      //   const timestamp = Date.now()
+      //   formData.append('photo', blob, `smile_capture_${timestamp}.jpg`)
+      //   formData.append('eventId', eventId || '')
+      //   formData.append('timestamp', timestamp.toString())
+
+      //   const response = await fetch('/api/photos/capture', {
+      //     method: 'POST',
+      //     body: formData,
+      //   })
+
+      //   if (response.ok) {
+      //     console.log('사진이 성공적으로 저장되었습니다.')
+      //   } else {
+      //     console.error('사진 저장 실패:', response.statusText)
+      //   }
+      // } catch (error) {
+      //   console.error('사진 전송 오류:', error)
+      // }
+      
+      // 테스트용: 미리보기를 위해 blob을 base64로 변환하여 저장
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        const base64String = reader.result as string
+        setCapturedImages(prev => [...prev, base64String])
+        setPreviewModalOpen(true) // 자동으로 미리보기 모달 열기
+      }
+      reader.readAsDataURL(blob)
+    },
+    onCaptureError: (error) => {
+      console.error('사진 캡처 오류:', error)
+    },
+  })
 
   // 🆕 연결 로직 (한 번만 실행)
   useEffect(() => {
@@ -251,6 +305,48 @@ const VideoRoomPage: React.FC = () => {
                 SSE 토큰 사용
               </div>
             )}
+            {/* 웃음 감지 상태 표시 */}
+            <div
+              style={{
+                border: '1px solid #666',
+                padding: '4px 10px',
+                backgroundColor: smileDetectionEnabled ? '#fff3e0' : '#f5f5f5',
+                marginBottom: '3px',
+                fontSize: '12px',
+                whiteSpace: 'nowrap',
+                color: smileDetectionEnabled ? '#e65100' : '#666',
+                cursor: 'pointer',
+              }}
+              onClick={() => setSmileDetectionEnabled(!smileDetectionEnabled)}
+              title="클릭하여 웃음 감지 토글"
+            >
+              {smileDetectionEnabled && isDetecting
+                ? `웃음 감지 중 (캡처: ${captureCount})`
+                : smileDetectionEnabled && !isModelLoaded
+                ? '모델 로딩 중...'
+                : smileDetectionEnabled
+                ? '웃음 감지 준비'
+                : '웃음 감지 OFF'}
+            </div>
+            {/* 미리보기 버튼 (캡처된 이미지가 있을 때만) */}
+            {capturedImages.length > 0 && (
+              <div
+                style={{
+                  border: '1px solid #666',
+                  padding: '4px 10px',
+                  backgroundColor: '#e3f2fd',
+                  marginBottom: '3px',
+                  fontSize: '12px',
+                  whiteSpace: 'nowrap',
+                  color: '#1565c0',
+                  cursor: 'pointer',
+                }}
+                onClick={() => setPreviewModalOpen(true)}
+                title="클릭하여 캡처된 사진 보기"
+              >
+                📷 캡처된 사진 ({capturedImages.length})
+              </div>
+            )}
           </>
         }
       />
@@ -269,6 +365,8 @@ const VideoRoomPage: React.FC = () => {
           camOn={camOn}
           stream={stream}
           translationOn={translationOn}
+          onArtistVideoRef={registerArtistVideo}
+          onFanVideoRef={registerFanVideo}
         />
         {sidebarOpen && <Sidebar />}
       </div>
@@ -302,6 +400,14 @@ const VideoRoomPage: React.FC = () => {
         isOpen={reportModalOpen}
         onClose={handleReportModalClose}
         onSubmit={handleReportSubmit}
+      />
+
+      {/* 캡처 미리보기 모달 (테스트용) */}
+      <CapturePreviewModal
+        isOpen={previewModalOpen}
+        images={capturedImages}
+        onClose={() => setPreviewModalOpen(false)}
+        onClear={() => setCapturedImages([])}
       />
     </div>
   )
