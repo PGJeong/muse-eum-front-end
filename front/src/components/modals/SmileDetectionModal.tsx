@@ -567,11 +567,11 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
          <div className="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[95vh] flex flex-col relative">
           {/* Header */}
-          <div className="p-6 border-b border-gray-200 flex-shrink-0">
-            <h2 className="text-2xl font-bold text-gray-900 text-center">
-              {eventTitle} - 나와 아티스트의 웃음 모먼트
-            </h2>
-          </div>
+                     <div className="p-6 border-b border-gray-200 flex-shrink-0">
+             <h2 className="text-2xl font-bold text-gray-900 text-center">
+               {eventTitle} - 나와 {members[currentFinalPhotoIndex]?.name}의 웃음 모먼트
+             </h2>
+           </div>
 
           {/* 네컷사진 표시 */}
           <div className="flex-1 p-4 flex items-center justify-center relative overflow-auto">
