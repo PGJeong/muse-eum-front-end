@@ -721,25 +721,19 @@ const PhotobookDetailPage: React.FC = () => {
                         {member.smileDetectionPhotos &&
                         member.smileDetectionPhotos.length > 0 ? (
                           <div>
-                            <div className="bg-white p-6 shadow-lg">
-                              <div className="bg-white p-4 shadow-inner">
-                                <div className="bg-gray-100 overflow-hidden">
-                                  {member.smileDetectionPhotos.map((photo) => (
-                                    <div key={photo.id} className="relative">
-                                      <img
-                                        src={photo.url}
-                                        alt="웃음탐지 네컷사진"
-                                        className="w-full h-auto object-contain"
-                                      />
-                                    </div>
-                                  ))}
-                                </div>
+                            {member.smileDetectionPhotos.map((photo) => (
+                              <div key={photo.id} className="relative">
+                                <img
+                                  src={photo.url}
+                                  alt="웃음탐지 네컷사진"
+                                  className="w-full h-auto object-contain"
+                                />
                               </div>
-                              <div className="mt-4 text-center">
-                                <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
-                                  웃음탐지로 선택된 네컷사진
-                                </span>
-                              </div>
+                            ))}
+                            <div className="mt-4 text-center">
+                              <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
+                                웃음탐지로 선택된 네컷사진
+                              </span>
                             </div>
                           </div>
                         ) : (
