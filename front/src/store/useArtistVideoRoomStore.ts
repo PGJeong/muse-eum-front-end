@@ -159,8 +159,8 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
 
       // 3-2. 접속 중인 팬의 UUID를 채팅 상대에 설정 (가능한 경우)
       try {
-        const currentConnections = session?.connection?.connections
-        if (currentConnections && currentConnections.size > 0) {
+        const currentConnections = session?.connection
+        if (currentConnections) {
           // OpenVidu에서 팬 UUID가 connection.data 등에 포함되는 경우 해당 값을 파싱해야 함
           // 여기서는 백엔드에서 STOMP 메시지의 senderUuid/receiverUuid로도 상호 인식되므로,
           // 우선 undefined에 대비하여 null로 초기화

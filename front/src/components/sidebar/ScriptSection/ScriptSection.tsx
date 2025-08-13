@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useScript } from '../../../hooks/useScript'
-import { useAuthStore } from '../../../store/useAuthStore'
+
 import { eventAPI } from '../../../api/event'
 import { getNameByUuid } from '../../../api/auth'
 
@@ -24,7 +24,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
   currentArtistUuid,
 }) => {
   const location = useLocation()
-  const { user } = useAuthStore()
+
   
   // 현재 페이지가 영상통화인지 대기실인지 확인
   const isVideoRoom = location.pathname.startsWith('/video-room') || 
@@ -397,7 +397,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
             minHeight: '40px',
           }}
         >
-          {scripts.map((script, index) => (
+          {scripts.map((script) => (
             <button
               key={script.artistUuid}
               onClick={() => setSelectedArtistUuid(script.artistUuid)}

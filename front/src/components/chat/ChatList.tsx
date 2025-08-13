@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { ChatRoom } from '../../types/index';
 import { getNameByUuid } from '../../api/auth';
 

@@ -50,6 +50,23 @@ export const scriptAPI = {
     )
     return data
   },
+
+  // 아티스트 대본 존재 여부 확인: events/{eventId}/scripts/artists/{artistUuid}/exist
+  async checkArtistScriptExist(eventId: number, artistUuid: string) {
+    const { data } = await apiClient.get<BaseApiResponse<{ exists: boolean }>>(
+      `/events/${eventId}/scripts/artists/${artistUuid}/exist`,
+    )
+    return data
+  },
+
+  // 아티스트 대본 생성: events/{eventId}/scripts/artists/{artistUuid}
+  async createArtistScript(eventId: number, artistUuid: string) {
+    const { data } = await apiClient.post<BaseApiResponse<ArtistScriptResult>>(
+      `/events/${eventId}/scripts/artists/${artistUuid}`,
+      { artistUuid, content: '' }
+    )
+    return data
+  },
 }
 
 export type { BaseApiResponse }
