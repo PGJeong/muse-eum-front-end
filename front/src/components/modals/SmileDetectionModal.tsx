@@ -277,83 +277,59 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         throw new Error('모든 이미지 로드 실패');
       }
 
-      // 네컷사진 프레임 디자인을 위한 캔버스 크기 설정
-      const firstImg = img1 || img2 || img3 || img4;
-      const baseWidth = firstImg ? firstImg.width : 800;
-      const baseHeight = firstImg ? firstImg.height : 600;
-      
-      // 프레임 두께 설정
-      const frameThickness = Math.max(20, baseWidth * 0.05); // 최소 20px, 너비의 3%
-      const bottomFrameHeight = baseHeight * 0.6; // 하단 프레임: 사진 높이의 50%
-      
-      // 전체 캔버스 크기 (프레임 포함)
-      const canvasWidth = baseWidth + (frameThickness * 2); // 좌우 프레임
-      const canvasHeight = (baseHeight * 4) + frameThickness + bottomFrameHeight; // 4장 사진 + 상단 프레임 + 하단 프레임
-      
-      canvas.width = canvasWidth;
-      canvas.height = canvasHeight;
-      
-      console.log('네컷사진 프레임 캔버스 크기:', canvasWidth, 'x', canvasHeight);
+             // 네컷사진 캔버스 크기 설정 (프레임 없이)
+       const firstImg = img1 || img2 || img3 || img4;
+       const baseWidth = firstImg ? firstImg.width : 800;
+       const baseHeight = firstImg ? firstImg.height : 600;
+       
+       // 전체 캔버스 크기 (프레임 없이, 4장 세로 배치)
+       const canvasWidth = baseWidth;
+       const canvasHeight = baseHeight * 4; // 4장 사진 세로 배치
+       
+       canvas.width = canvasWidth;
+       canvas.height = canvasHeight;
+       
+       console.log('네컷사진 캔버스 크기:', canvasWidth, 'x', canvasHeight);
 
-      // 배경을 흰색으로 채움
-      ctx.fillStyle = 'white';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+       // 배경을 투명하게 설정
+       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // 프레임 그리기 (회색 테두리)
-      ctx.fillStyle = '#ffffff'; // 흰색
-      ctx.fillRect(0, 0, canvasWidth, frameThickness); // 상단 프레임
-      ctx.fillRect(0, 0, frameThickness, canvasHeight); // 좌측 프레임
-      ctx.fillRect(canvasWidth - frameThickness, 0, frameThickness, canvasHeight); // 우측 프레임
-      ctx.fillRect(0, canvasHeight - bottomFrameHeight, canvasWidth, bottomFrameHeight); // 하단 프레임
-      
-      console.log('프레임 그리기 완료');
-
-      // 4장의 이미지를 프레임 안에 세로로 배치
-      const imageAreaWidth = baseWidth;
-      const imageAreaHeight = baseHeight;
-      const images = [img1, img2, img3, img4];
-      
-      let loadedCount = 0;
-      images.forEach((img, index) => {
-        if (img) {
-          // 이미지 위치 계산 (프레임 내부)
-          const x = frameThickness; // 좌측 프레임 너비만큼 오프셋
-          const y = frameThickness + (index * imageAreaHeight); // 상단 프레임 + 이전 이미지들 높이
-          
-          // 이미지 비율 유지하면서 크기 조정
-          const aspectRatio = img.width / img.height;
-          let drawWidth = imageAreaWidth;
-          let drawHeight = drawWidth / aspectRatio;
-          
-          // 높이가 할당된 공간을 초과하면 높이에 맞춰 조정
-          if (drawHeight > imageAreaHeight) {
-            drawHeight = imageAreaHeight;
-            drawWidth = drawHeight * aspectRatio;
-          }
-          
-          // 중앙 정렬
-          const centerX = x + (imageAreaWidth - drawWidth) / 2;
-          const centerY = y + (imageAreaHeight - drawHeight) / 2;
-          
-          ctx.drawImage(img, centerX, centerY, drawWidth, drawHeight);
-          loadedCount++;
-          console.log(`이미지 ${index + 1} 프레임 내부에 그리기 완료`);
-        } else {
-          console.warn(`이미지 ${index + 1} 없음, 흰색 배경으로 처리`);
-        }
-      });
-      
-      // 사진과 사진 사이 구분선 그리기
-      ctx.strokeStyle = '#ffffff'; // 하얀색
-      ctx.lineWidth = 20;
-      for (let i = 1; i < 4; i++) {
-        const lineY = frameThickness + (i * imageAreaHeight);
-        ctx.beginPath();
-        ctx.moveTo(frameThickness, lineY);
-        ctx.lineTo(canvasWidth - frameThickness, lineY);
-        ctx.stroke();
-      }
-      console.log('구분선 그리기 완료');
+       // 4장의 이미지를 세로로 배치
+       const imageAreaWidth = baseWidth;
+       const imageAreaHeight = baseHeight;
+       const images = [img1, img2, img3, img4];
+       
+       let loadedCount = 0;
+       images.forEach((img, index) => {
+         if (img) {
+           // 이미지 위치 계산 (세로 배치)
+           const x = 0; // 좌측 정렬
+           const y = index * imageAreaHeight; // 세로로 배치
+           
+           // 이미지 비율 유지하면서 크기 조정
+           const aspectRatio = img.width / img.height;
+           let drawWidth = imageAreaWidth;
+           let drawHeight = drawWidth / aspectRatio;
+           
+           // 높이가 할당된 공간을 초과하면 높이에 맞춰 조정
+           if (drawHeight > imageAreaHeight) {
+             drawHeight = imageAreaHeight;
+             drawWidth = drawHeight * aspectRatio;
+           }
+           
+           // 중앙 정렬
+           const centerX = x + (imageAreaWidth - drawWidth) / 2;
+           const centerY = y + (imageAreaHeight - drawHeight) / 2;
+           
+           ctx.drawImage(img, centerX, centerY, drawWidth, drawHeight);
+           loadedCount++;
+           console.log(`이미지 ${index + 1} 캔버스에 그리기 완료`);
+         } else {
+           console.warn(`이미지 ${index + 1} 없음, 투명 배경으로 처리`);
+         }
+       });
+       
+       console.log('프레임 없는 네컷사진 그리기 완료');
       
       console.log(`총 ${loadedCount}/4 이미지 합성 완료`);
 
@@ -727,9 +703,9 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     const currentMemberPhoto = finalPhotoUrls[currentFinalPhotoIndex];
     console.log('currentMemberPhoto:', currentMemberPhoto);
 
-    return (
-      <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-        <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[95vh] flex flex-col relative">
+         return (
+       <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+         <div className="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[95vh] flex flex-col relative">
           {/* Header */}
           <div className="p-6 border-b border-gray-200 flex-shrink-0">
             <h2 className="text-2xl font-bold text-gray-900 text-center">
@@ -761,69 +737,71 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
               </svg>
             </button>
 
-            {currentMemberPhoto ? (
-              <div className="flex flex-col items-center w-full h-full">
-                {/* 합성된 이미지인지 개별 이미지들인지 확인 */}
-                {typeof currentMemberPhoto === 'string' && currentMemberPhoto.startsWith('data:image') ? (
-                  // 합성된 이미지 표시
-                  <div className="bg-white p-3 shadow-lg max-w-[280px] w-full rounded-lg">
-                    <img
-                      src={currentMemberPhoto}
-                      alt="합성된 네컷사진"
-                      className="w-full h-auto object-contain"
-                      style={{ maxHeight: '400px' }}
-                    />
-                  </div>
-                ) : (
-                  // 개별 이미지들 표시 (선택 중 미리보기와 동일한 프레임, 크기 조정)
-                  <div className="bg-white border-2 border-gray-200 p-4 max-w-[320px] w-full" style={{ paddingBottom: 'calc(100% * 0.250)', maxHeight: '500px' }}>
-                    <div className="bg-gray-100 overflow-hidden h-full">
-                      <div className="grid grid-cols-1 gap-1 h-full" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
-                        {Array.from({ length: 4 }).map((_, index) => {
-                          const imageUrl = currentMemberPhoto[index];
-                          return (
-                            <div
-                              key={index}
-                              className="relative aspect-[8/3]"
-                            >
-                              {imageUrl ? (
-                                <img
-                                  src={imageUrl}
-                                  alt={`선택된 이미지 ${index + 1}`}
-                                  className="w-full h-full object-cover"
-                                />
-                              ) : (
-                                <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                                  <span className="text-gray-400 text-sm">이미지 없음</span>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                )}
-                <p className="mt-3 text-base font-semibold text-gray-700 text-center">
-                  {members[currentFinalPhotoIndex]?.name}의 선택된 이미지들 ({currentFinalPhotoIndex + 1} / {finalPhotoUrls.length})
-                </p>
-              </div>
-            ) : (
+                         {currentMemberPhoto ? (
+               <div className="flex flex-col items-center w-full h-full">
+                                  {/* 합성된 이미지인지 개별 이미지들인지 확인 */}
+                                     {typeof currentMemberPhoto === 'string' && currentMemberPhoto.startsWith('data:image') ? (
+                     // 합성된 이미지 표시 (그림자 효과 추가)
+                     <div className="max-w-[400px] w-full">
+                       <div className="bg-white p-3 rounded-lg shadow-2xl transform rotate-1 hover:rotate-0 transition-transform duration-300">
+                         <img
+                           src={currentMemberPhoto}
+                           alt="합성된 네컷사진"
+                           className="w-full h-auto object-contain"
+                           style={{ maxHeight: '600px' }}
+                         />
+                       </div>
+                     </div>
+                   ) : (
+                    // 개별 이미지들 표시 (선택 중 미리보기와 동일한 프레임, 크기 조정)
+                    <div className="bg-white border-2 border-gray-200 p-4 max-w-[450px] w-full" style={{ paddingBottom: 'calc(100% * 0.250)', maxHeight: '600px' }}>
+                     <div className="bg-gray-100 overflow-hidden h-full">
+                       <div className="grid grid-cols-1 gap-1 h-full" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
+                         {Array.from({ length: 4 }).map((_, index) => {
+                           const imageUrl = currentMemberPhoto[index];
+                           return (
+                             <div
+                               key={index}
+                               className="relative aspect-[8/3]"
+                             >
+                               {imageUrl ? (
+                                 <img
+                                   src={imageUrl}
+                                   alt={`선택된 이미지 ${index + 1}`}
+                                   className="w-full h-full object-cover"
+                                 />
+                               ) : (
+                                 <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                                   <span className="text-gray-400 text-sm">이미지 없음</span>
+                                 </div>
+                               )}
+                             </div>
+                           );
+                         })}
+                       </div>
+                     </div>
+                   </div>
+                 )}
+               </div>
+             ) : (
               <p className="text-gray-500">선택된 이미지를 불러오는 중...</p>
             )}
           </div>
 
-          {/* 완료 버튼 (사진 영역 밖에 위치) */}
-          <div className="p-4 border-t border-gray-200 flex-shrink-0">
-            <div className="flex justify-end">
-              <button
-                onClick={onClose}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold"
-              >
-                완료
-              </button>
-            </div>
-          </div>
+                     {/* 완료 버튼 (사진 영역 밖에 위치) */}
+           <div className="p-4 border-t border-gray-200 flex-shrink-0">
+             <div className="flex justify-between items-center">
+               <p className="text-base font-semibold text-gray-700">
+                 {members[currentFinalPhotoIndex]?.name}의 선택된 이미지들 ({currentFinalPhotoIndex + 1} / {finalPhotoUrls.length})
+               </p>
+               <button
+                 onClick={onClose}
+                 className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold"
+               >
+                 완료
+               </button>
+             </div>
+           </div>
         </div>
       </div>
     );
@@ -831,7 +809,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[90vh] flex flex-col">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[95vh] flex flex-col relative">
         {/* 헤더 */}
         <div className="p-6 border-b border-gray-200 flex-shrink-0">
           <div className="flex justify-between items-center">
@@ -944,9 +922,9 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
             {/* 오른쪽: 미리보기 영역 */}
             <div className="w-80 flex-shrink-0">
               
-                                             <div className="bg-white border-2 border-gray-200 p-4" style={{ paddingBottom: 'calc(100% * 0.250)' }}>
-                 <div className="bg-gray-100 overflow-hidden">
-                  <div className="grid grid-cols-1 gap-1" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
+                                                                                          <div className="bg-white p-4 shadow-lg" style={{ paddingBottom: 'calc(100% * 0.250)' }}>
+                  <div className="overflow-hidden">
+                   <div className="grid grid-cols-1 gap-0" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
                     {Array.from({ length: 4 }).map((_, index) => {
                       const photo = currentMemberSelected[index]
                       return (
