@@ -43,6 +43,7 @@ class SSEManager {
           'Cache-Control': 'no-cache',
         },
         withCredentials: true,
+        heartbeatTimeout: 120000, // 120초로 설정 (기본값 45초 -> 120초)
       })
 
       // 🆕 연결 성공 처리

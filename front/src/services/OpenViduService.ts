@@ -177,14 +177,21 @@ export class OpenViduService {
 
     // 새로운 스트림이 생성될 때 (다른 참가자가 들어올 때)
     this.session.on('streamCreated', (event: StreamEvent) => {
-      console.log('새로운 스트림 생성됨:', event.stream)
-      // 필요시 구독 로직 추가
-      // const subscriber = this.session!.subscribe(event.stream, targetElement)
+      console.log('OpenViduService - 새로운 스트림 생성됨:', event.stream)
+      console.log('OpenViduService - 스트림 정보:', {
+        connectionId: event.stream.connection.connectionId,
+        hasAudio: event.stream.hasAudio,
+        hasVideo: event.stream.hasVideo,
+        streamId: event.stream.streamId
+      })
+      
+      // 자동으로 원격 스트림 구독 (컴포넌트에서 처리하도록 변경)
+      // 컴포넌트가 직접 subscribe를 호출하도록 함
     })
 
     // 스트림이 삭제될 때 (다른 참가자가 나갈 때)
     this.session.on('streamDestroyed', (event: StreamEvent) => {
-      console.log('스트림 삭제됨:', event.stream)
+      console.log('OpenViduService - 스트림 삭제됨:', event.stream)
     })
 
     // 새로운 연결이 생성될 때
