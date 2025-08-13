@@ -77,17 +77,11 @@ const PhotobookDetailPage: React.FC = () => {
           eventId = '49' // 임시 eventId
         }
 
-        // 포토북 상세 정보 구성
-        const archiveData = {
-          id: id,
-          title: `포토북 ${id}`,
-          releaseDate: '2024-01-01',
-          eventId: eventId,
-          smileDetectionCompleted: false
-        }
-        
-        // 이벤트 이미지 가져오기
+        // 이벤트 상세 정보 가져오기
         let eventImageUrl: string | undefined;
+        let eventStartDate: string = '2024-01-01'; // 기본값
+        let eventTitle: string = `포토북 ${id}`; // 기본값
+        
         if (eventId) {
           try {
             console.log('이벤트 상세 정보 API 호출:', { eventId });
@@ -96,11 +90,24 @@ const PhotobookDetailPage: React.FC = () => {
             
             if (eventResponse.isSuccess) {
               eventImageUrl = eventResponse.result.imageUrl || undefined;
+              eventStartDate = eventResponse.result.startAt || '2024-01-01';
+              eventTitle = eventResponse.result.name || `포토북 ${id}`;
               console.log('이벤트 이미지 URL:', eventImageUrl);
+              console.log('이벤트 시작일:', eventStartDate);
+              console.log('이벤트 제목:', eventTitle);
             }
           } catch (err) {
-            console.warn('이벤트 이미지 로드 실패:', err);
+            console.warn('이벤트 상세 정보 로드 실패:', err);
           }
+        }
+        
+        // 포토북 상세 정보 구성
+        const archiveData = {
+          id: id,
+          title: eventTitle,
+          releaseDate: eventStartDate,
+          eventId: eventId,
+          smileDetectionCompleted: false
         }
         console.log('포토북 상세 정보:', archiveData)
         
@@ -645,7 +652,7 @@ const PhotobookDetailPage: React.FC = () => {
           <h1 className="text-4xl font-bold text-gray-900 mb-2">
             {photobookData.eventTitle}
           </h1>
-          <p className="text-gray-600 mb-2">특별한 순간들을 담은 포토북</p>
+          {/* <p className="text-gray-600 mb-2">너와 나, 그 역사적인 아카이브</p> */}
           <p className="text-sm text-gray-500">{photobookData.eventDate}</p>
         </div>
 
