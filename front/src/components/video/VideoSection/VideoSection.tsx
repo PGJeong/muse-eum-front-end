@@ -54,19 +54,19 @@ const VideoSection: React.FC<VideoSectionProps> = ({
         {isArtistVideoRoom ? (
           // 아티스트 영상통화방: 아티스트가 제어권을 가짐
           <>
-            <ArtistCam camOn={camOn} stream={stream} onVideoRef={onArtistVideoRef} />
+            <ArtistCam camOn={camOn} stream={stream} pageType="artist-video-room" onVideoRef={onArtistVideoRef} />
             <FanCam pageType="artist-video-room" onVideoRef={onFanVideoRef} />
           </>
         ) : isFanVideoRoom ? (
-          // 🆕 팬 영상통화방: 팬이 제어권을 가짐
+          // 🆕 팬 영상통화방: 팬이 제어권을 가짐, 아티스트는 원격 스트림
           <>
-            <ArtistCam pageType="fan-video-room" camOn={true} stream={null} onVideoRef={onArtistVideoRef} />
+            <ArtistCam pageType="fan-video-room" onVideoRef={onArtistVideoRef} />
             <FanCam camOn={camOn} stream={stream} pageType="fan-video-room" onVideoRef={onFanVideoRef} />
           </>
         ) : (
-          // 대기실: 팬이 제어권을 가짐
+          // 대기실: 팬이 제어권을 가짐, 아티스트는 미리보기 이미지
           <>
-            <ArtistCam onVideoRef={onArtistVideoRef} />
+            <ArtistCam pageType="waiting-room" onVideoRef={onArtistVideoRef} />
             <FanCam camOn={camOn} stream={stream} pageType="waiting-room" onVideoRef={onFanVideoRef} />
           </>
         )}

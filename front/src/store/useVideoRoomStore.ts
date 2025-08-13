@@ -129,7 +129,6 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setIsMyTurn,
       setRoomStatus,
       setFanList,
-      disconnectFromVideoRoom,
       connectToVideoRoom,
     } = get()
     const { user } = useAuthStore.getState()
@@ -170,7 +169,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
           console.log('현재 영상통화 종료 후 새 아티스트로 전환 시작')
 
           // 현재 세션 종료
-          disconnectFromVideoRoom()
+          get().disconnectFromVideoRoom()
 
           // 잠시 후 새 세션 시작
           setTimeout(() => {
@@ -215,7 +214,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
           // 잠시 대기 후 세션 정리 (signal이 전송될 시간 확보)
           setTimeout(() => {
             // 현재 영상통화 세션 정리
-            disconnectFromVideoRoom()
+            get().disconnectFromVideoRoom()
 
             // 아카이브 페이지로 이동
             console.log('아카이브 페이지로 이동')
@@ -395,7 +394,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
           console.log('아티스트 - 종료 signal 수신:', event)
           
           // 세션 정리
-          disconnectFromVideoRoom()
+          get().disconnectFromVideoRoom()
           
           // 홈페이지로 이동
           console.log('홈페이지로 이동')

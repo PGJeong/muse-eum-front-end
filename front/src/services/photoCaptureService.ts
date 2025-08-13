@@ -1,37 +1,7 @@
 export class PhotoCaptureService {
-  private canvas: HTMLCanvasElement | null = null;
-  private ctx: CanvasRenderingContext2D | null = null;
-
   constructor() {
-    this.initCanvas();
   }
 
-  private initCanvas(): void {
-    this.canvas = document.createElement('canvas');
-    this.ctx = this.canvas.getContext('2d');
-  }
-
-  // 비디오 요소를 캡처하여 이미지 데이터 반환
-  private captureVideoFrame(
-    videoElement: HTMLVideoElement,
-    width: number,
-    height: number
-  ): ImageData | null {
-    if (!this.canvas || !this.ctx) {
-      console.error('Canvas not initialized');
-      return null;
-    }
-
-    // 캔버스 크기 설정
-    this.canvas.width = width;
-    this.canvas.height = height;
-
-    // 비디오 프레임을 캔버스에 그리기
-    this.ctx.drawImage(videoElement, 0, 0, width, height);
-
-    // 이미지 데이터 반환
-    return this.ctx.getImageData(0, 0, width, height);
-  }
 
   // 두 비디오를 캡처하고 좌우로 합성
   async captureAndCombine(
@@ -158,8 +128,7 @@ export class PhotoCaptureService {
 
   // 리소스 정리
   dispose(): void {
-    this.canvas = null;
-    this.ctx = null;
+    // No resources to clean up
   }
 }
 

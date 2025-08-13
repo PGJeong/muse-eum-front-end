@@ -5,9 +5,9 @@ export class SmileDetectionService {
   private isDetecting = false;
   private detectionInterval: NodeJS.Timeout | null = null;
   private lastCaptureTime = 0;
-  private readonly CAPTURE_COOLDOWN = 3000; // 3초 쿨다운
-  private readonly SMILE_THRESHOLD = 0.7; // 웃음 감지 임계값
-  private readonly DETECTION_INTERVAL = 1000; // 1초마다 감지
+  private CAPTURE_COOLDOWN = 3000; // 3초 쿨다운
+  private SMILE_THRESHOLD = 0.7; // 웃음 감지 임계값
+  private DETECTION_INTERVAL = 1000; // 1초마다 감지
 
   constructor() {}
 

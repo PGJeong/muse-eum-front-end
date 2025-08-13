@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { smileDetectionService } from '../services/smileDetectionService';
 import { photoCaptureService } from '../services/photoCaptureService';
-import { useVideoRoomStore } from '../store/useVideoRoomStore';
 
 interface UseSmileDetectionOptions {
   enabled?: boolean;
@@ -19,8 +18,6 @@ export const useSmileDetection = (options: UseSmileDetectionOptions = {}) => {
   
   const artistVideoRef = useRef<HTMLVideoElement | null>(null);
   const fanVideoRef = useRef<HTMLVideoElement | null>(null);
-  
-  const { stream } = useVideoRoomStore();
 
   // 모델 로드
   useEffect(() => {

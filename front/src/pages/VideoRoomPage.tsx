@@ -50,10 +50,8 @@ const VideoRoomPage: React.FC = () => {
     isDetecting,
     isModelLoaded,
     captureCount,
-    lastCaptureTime,
     registerArtistVideo,
     registerFanVideo,
-    captureManually,
   } = useSmileDetection({
     enabled: smileDetectionEnabled && !!stream,
     onCaptureSuccess: async (blob) => {

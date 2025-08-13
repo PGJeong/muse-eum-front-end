@@ -356,11 +356,7 @@ export const eventAPI = {
     isSuccess: boolean
     message: string
     code: number
-    result: {
-      photobookId: number
-      eventId: number
-      eventName?: string
-    }
+    result: number
   }> => {
     try {
       const response = await apiClient.get(`/photobooks/events/${eventId}`)

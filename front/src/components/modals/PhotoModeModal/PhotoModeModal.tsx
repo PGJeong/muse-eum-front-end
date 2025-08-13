@@ -60,8 +60,8 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
       try {
         const response = await eventAPI.getPhotobookByEventId(parseInt(eventId, 10))
         if (response.isSuccess && response.result) {
-          setPhotobookId(response.result.photobookId)
-          console.log('포토북 ID 조회 성공:', response.result.photobookId)
+          setPhotobookId(response.result)
+          console.log('포토북 ID 조회 성공:', response.result)
         }
       } catch (error) {
         console.error('포토북 정보 조회 실패:', error)
