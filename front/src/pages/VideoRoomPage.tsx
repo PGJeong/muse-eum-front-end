@@ -9,7 +9,7 @@ import ReportModal from '../components/modals/ReportModal'
 import CapturePreviewModal from '../components/modals/CapturePreviewModal'
 import { useVideoRoomStore } from '../store/useVideoRoomStore'
 import { useSmileDetection } from '../hooks/useSmileDetection'
-// API_BASE_URL은 현재 주석 처리된 상태이므로 import 제거
+import { eventAPI } from '../api/event'
 
 const VideoRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
@@ -17,6 +17,7 @@ const VideoRoomPage: React.FC = () => {
   const [smileDetectionEnabled, setSmileDetectionEnabled] = useState(false) // 웃음 감지 활성화 상태
   const [capturedImages, setCapturedImages] = useState<string[]>([]) // 캡처된 이미지 목록
   const [previewModalOpen, setPreviewModalOpen] = useState(false) // 미리보기 모달 상태
+  const [photobookId, setPhotobookId] = useState<number | null>(null) // 포토북 ID 상태
 
   // 🆕 URL 파라미터에서 토큰 가져오기
   const searchParams = new URLSearchParams(window.location.search)
@@ -55,27 +56,21 @@ const VideoRoomPage: React.FC = () => {
   } = useSmileDetection({
     enabled: smileDetectionEnabled && !!stream,
     onCaptureSuccess: async (blob) => {
-      // 서버로 사진 전송 (테스트를 위해 주석 처리)
-      // try {
-      //   const formData = new FormData()
-      //   const timestamp = Date.now()
-      //   formData.append('photo', blob, `smile_capture_${timestamp}.jpg`)
-      //   formData.append('eventId', eventId || '')
-      //   formData.append('timestamp', timestamp.toString())
-
-      //   const response = await fetch('/api/photos/capture', {
-      //     method: 'POST',
-      //     body: formData,
-      //   })
-
-      //   if (response.ok) {
-      //     console.log('사진이 성공적으로 저장되었습니다.')
-      //   } else {
-      //     console.error('사진 저장 실패:', response.statusText)
-      //   }
-      // } catch (error) {
-      //   console.error('사진 전송 오류:', error)
-      // }
+      // 포토북 ID와 artistUuid 확인
+      const artistUuid = sessionStorage.getItem('currentArtistUuid')
+      
+      if (photobookId && artistUuid) {
+        // 서버로 웃음 탐지 사진 전송
+        try {
+          console.log('웃음 탐지 사진 업로드 시작:', { photobookId, artistUuid })
+          await eventAPI.uploadSmileCapture(photobookId, artistUuid, blob)
+          console.log('웃음 탐지 사진 업로드 성공')
+        } catch (error) {
+          console.error('웃음 탐지 사진 업로드 실패:', error)
+        }
+      } else {
+        console.warn('포토북 ID 또는 artistUuid가 없어 업로드를 건너뜁니다.', { photobookId, artistUuid })
+      }
       
       // 테스트용: 미리보기를 위해 blob을 base64로 변환하여 저장
       const reader = new FileReader()
@@ -90,6 +85,25 @@ const VideoRoomPage: React.FC = () => {
       console.error('사진 캡처 오류:', error)
     },
   })
+
+  // 포토북 정보 조회
+  useEffect(() => {
+    const fetchPhotobookInfo = async () => {
+      if (!eventId) return
+      
+      try {
+        const response = await eventAPI.getPhotobookByEventId(parseInt(eventId, 10))
+        if (response.isSuccess && response.result) {
+          setPhotobookId(response.result)
+          console.log('포토북 ID 조회 성공:', response.result)
+        }
+      } catch (error) {
+        console.error('포토북 정보 조회 실패:', error)
+      }
+    }
+    
+    fetchPhotobookInfo()
+  }, [eventId])
 
   // 🆕 연결 로직 (한 번만 실행)
   useEffect(() => {
