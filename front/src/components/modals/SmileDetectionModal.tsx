@@ -53,7 +53,11 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   const [frameColor, setFrameColor] = useState<'white' | 'black'>('white')
   const [showEventDate, setShowEventDate] = useState(false)
   const [eventDate, setEventDate] = useState<string>('')
-  const [frameType, setFrameType] = useState<'solid' | 'blur'>('solid')
+  const [frameType, setFrameType] = useState<'solid' | 'special'>('solid')
+  const [specialFrameType, setSpecialFrameType] = useState<'blur' | 'gradient'>('blur')
+  const [gradientColor1, setGradientColor1] = useState<string>('#3B82F6') // 파란색
+  const [gradientColor2, setGradientColor2] = useState<string>('#8B5CF6') // 보라색
+  const [specialFrameDateColor, setSpecialFrameDateColor] = useState<'white' | 'black'>('white')
 
   const currentMember = members[currentMemberIndex]
   const currentMemberSelected = selectedPhotos[currentMember?.id] || []
@@ -324,7 +328,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         // 단색 프레임
         ctx.fillStyle = frameColor === 'white' ? '#ffffff' : '#000000';
         ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-      } else if (frameType === 'blur' && (eventImageUrl || img1)) {
+      } else if (frameType === 'special' && specialFrameType === 'blur' && (eventImageUrl || img1)) {
         // 블러 프레임 - 이벤트 이미지 또는 첫 번째 이미지를 블러 처리하여 배경으로 사용
         try {
           // 블러 처리할 이미지 선택 (이벤트 이미지 우선, 없으면 첫 번째 사진)
@@ -446,6 +450,13 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvasWidth, canvasHeight);
         }
+      } else if (frameType === 'special' && specialFrameType === 'gradient') {
+        // 그라데이션 프레임
+        const gradient = ctx.createLinearGradient(0, 0, canvasWidth, canvasHeight);
+        gradient.addColorStop(0, gradientColor1);
+        gradient.addColorStop(1, gradientColor2);
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
       } else {
         // 기본값
         ctx.fillStyle = '#ffffff';
@@ -492,9 +503,12 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         // 프레임 타입에 따른 텍스트 색상 설정
         if (frameType === 'solid') {
           ctx.fillStyle = frameColor === 'white' ? '#000000' : '#ffffff';
+        } else if (frameType === 'special') {
+          // 스페셜 프레임에서는 사용자가 선택한 색상 사용
+          ctx.fillStyle = specialFrameDateColor === 'white' ? '#ffffff' : '#000000';
         } else {
-          // 블러 프레임에서는 흰색 텍스트 사용
-          ctx.fillStyle = '#ffffff';
+          // 기본값
+          ctx.fillStyle = '#000000';
         }
         
         ctx.font = `${Math.round(canvasWidth * 0.015)}px Arial`; // text-xs와 유사한 크기
@@ -1033,7 +1047,6 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
             <div className="flex gap-6 h-full">
               {/* 왼쪽: 프레임 설정 */}
               <div className="flex-1 flex flex-col">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">프레임 설정</h3>
                 
                 <div className="space-y-6">
                   {/* 프레임 타입 선택 */}
@@ -1055,20 +1068,88 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                       </button>
                       
                       <button
-                        onClick={() => setFrameType('blur')}
+                        onClick={() => setFrameType('special')}
                         className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
-                          frameType === 'blur'
+                          frameType === 'special'
                             ? 'border-purple-600 bg-purple-50'
                             : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
                         <div className="bg-gradient-to-br from-blue-200 to-purple-200 w-full h-8 rounded mb-2 flex items-center justify-center">
-                          <span className="text-xs text-gray-600">블러</span>
+                          <span className="text-xs text-gray-600">스페셜</span>
                         </div>
-                        <span className="text-sm font-medium">블러 프레임</span>
+                        <span className="text-sm font-medium">스페셜 프레임</span>
                       </button>
                     </div>
                   </div>
+
+                  {/* 스페셜 프레임 타입 선택 */}
+                  {frameType === 'special' && (
+                    <div>
+                      <h4 className="text-md font-medium text-gray-700 mb-3">스페셜 프레임 종류</h4>
+                      <div className="flex gap-4">
+                        <button
+                          onClick={() => setSpecialFrameType('blur')}
+                          className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
+                            specialFrameType === 'blur'
+                              ? 'border-purple-600 bg-purple-50'
+                              : 'border-gray-200 hover:border-gray-300'
+                          }`}
+                        >
+                          <div className="bg-gradient-to-br from-blue-200 to-purple-200 w-full h-8 rounded mb-2 flex items-center justify-center">
+                            <span className="text-xs text-gray-600">블러</span>
+                          </div>
+                          <span className="text-sm font-medium">블러 프레임</span>
+                        </button>
+                        
+                        <button
+                          onClick={() => setSpecialFrameType('gradient')}
+                          className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
+                            specialFrameType === 'gradient'
+                              ? 'border-purple-600 bg-purple-50'
+                              : 'border-gray-200 hover:border-gray-300'
+                          }`}
+                        >
+                          <div 
+                            className="w-full h-8 rounded mb-2 flex items-center justify-center"
+                            style={{
+                              background: `linear-gradient(135deg, ${gradientColor1}, ${gradientColor2})`
+                            }}
+                          >
+                            <span className="text-xs text-white">그라데이션</span>
+                          </div>
+                          <span className="text-sm font-medium">그라데이션 프레임</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 그라데이션 색상 선택 */}
+                  {frameType === 'special' && specialFrameType === 'gradient' && (
+                    <div>
+                      <h4 className="text-md font-medium text-gray-700 mb-3">그라데이션 색상</h4>
+                      <div className="flex gap-4">
+                        <div className="flex-1">
+                          <label className="block text-sm text-gray-600 mb-2">첫 번째 색상</label>
+                          <input
+                            type="color"
+                            value={gradientColor1}
+                            onChange={(e) => setGradientColor1(e.target.value)}
+                            className="w-full h-10 border border-gray-300 rounded-lg cursor-pointer"
+                          />
+                        </div>
+                        <div className="flex-1">
+                          <label className="block text-sm text-gray-600 mb-2">두 번째 색상</label>
+                          <input
+                            type="color"
+                            value={gradientColor2}
+                            onChange={(e) => setGradientColor2(e.target.value)}
+                            className="w-full h-10 border border-gray-300 rounded-lg cursor-pointer"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* 프레임 색상 선택 (단색 프레임일 때만 표시) */}
                   {frameType === 'solid' && (
@@ -1104,7 +1185,6 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
                   {/* 행사일 인쇄 여부 */}
                   <div>
-                    <h4 className="text-md font-medium text-gray-700 mb-3">날짜 표시</h4>
                     <div className="flex items-center space-x-3">
                       <input
                         type="checkbox"
@@ -1117,10 +1197,36 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                         날짜 추가
                       </label>
                     </div>
-                    {showEventDate && eventDate && (
-                      <p className="text-sm text-gray-500 mt-2">
-                        표시될 날짜: {eventDate}
-                      </p>
+                    
+                    {/* 스페셜 프레임에서 날짜 색상 선택 */}
+                    {showEventDate && frameType === 'special' && (
+                      <div className="mt-4">
+                        <div className="flex gap-3">
+                          <button
+                            onClick={() => setSpecialFrameDateColor('white')}
+                            className={`flex-1 p-3 border-2 rounded-lg transition-colors ${
+                              specialFrameDateColor === 'white'
+                                ? 'border-purple-600 bg-purple-50'
+                                : 'border-gray-200 hover:border-gray-300'
+                            }`}
+                          >
+                            <div className="bg-white border border-gray-300 w-full h-6 rounded mb-1"></div>
+                            <span className="text-xs font-medium">흰색</span>
+                          </button>
+                          
+                          <button
+                            onClick={() => setSpecialFrameDateColor('black')}
+                            className={`flex-1 p-3 border-2 rounded-lg transition-colors ${
+                              specialFrameDateColor === 'black'
+                                ? 'border-purple-600 bg-purple-50'
+                                : 'border-gray-200 hover:border-gray-300'
+                            }`}
+                          >
+                            <div className="bg-gray-800 border border-gray-600 w-full h-6 rounded mb-1"></div>
+                            <span className="text-xs font-medium">검은색</span>
+                          </button>
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1135,7 +1241,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                   backgroundColor: frameType === 'solid' ? frameColor : 'transparent'
                 }}>
                   {/* 블러 프레임 배경 (이벤트 이미지 또는 첫 번째 사진 사용) */}
-                  {frameType === 'blur' && (eventImageUrl || currentMemberSelected[0]) && (
+                  {frameType === 'special' && specialFrameType === 'blur' && (eventImageUrl || currentMemberSelected[0]) && (
                     <div 
                       className="absolute inset-0"
                       style={{
@@ -1154,6 +1260,16 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                         }}
                       />
                     </div>
+                  )}
+
+                  {/* 그라데이션 프레임 배경 */}
+                  {frameType === 'special' && specialFrameType === 'gradient' && (
+                    <div 
+                      className="absolute inset-0"
+                      style={{
+                        background: `linear-gradient(135deg, ${gradientColor1}, ${gradientColor2})`
+                      }}
+                    />
                   )}
                   
                   <div 
@@ -1193,7 +1309,9 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                         style={{
                           color: frameType === 'solid' 
                             ? (frameColor === 'white' ? '#000000' : '#ffffff')
-                            : '#ffffff'
+                            : frameType === 'special'
+                            ? (specialFrameDateColor === 'white' ? '#ffffff' : '#000000')
+                            : '#000000'
                         }}
                       >
                         {eventDate}
