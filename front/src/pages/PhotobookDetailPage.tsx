@@ -6,6 +6,7 @@ import type { Member } from '../types/photobook'
 
 import SmileDetectionModal from '../components/modals/SmileDetectionModal'
 import VideoEditModal from '../components/modals/VideoEditModal'
+import ImageZoomModal from '../components/modals/ImageZoomModal'
 
 interface PhotobookData {
   id: string
@@ -33,6 +34,9 @@ const PhotobookDetailPage: React.FC = () => {
     [memberId: string]: number
   }>({})
   const [currentVideoUrl, setCurrentVideoUrl] = useState<string>('')
+  const [showImageZoomModal, setShowImageZoomModal] = useState(false)
+  const [zoomedImageUrl, setZoomedImageUrl] = useState<string>('')
+  const [zoomedImageAlt, setZoomedImageAlt] = useState<string>('')
   
 
 
@@ -401,6 +405,20 @@ const PhotobookDetailPage: React.FC = () => {
     }
   }
 
+  // 이미지 확대 모달 열기
+  const handleImageZoom = (imageUrl: string, imageAlt: string) => {
+    setZoomedImageUrl(imageUrl)
+    setZoomedImageAlt(imageAlt)
+    setShowImageZoomModal(true)
+  }
+
+  // 이미지 확대 모달 닫기
+  const handleImageZoomClose = () => {
+    setShowImageZoomModal(false)
+    setZoomedImageUrl('')
+    setZoomedImageAlt('')
+  }
+
   const navigatePhotos = (memberId: string, direction: 'prev' | 'next') => {
     const member = photobookData?.members.find((m) => m.id === memberId)
     if (!member?.realtimePhotos) return
@@ -728,7 +746,8 @@ const PhotobookDetailPage: React.FC = () => {
                                 <img
                                   src={photo.url}
                                   alt="웃음탐지 네컷사진"
-                                  className="w-full h-auto object-contain"
+                                  className="w-auto h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
+                                  onClick={() => handleImageZoom(photo.url, `웃음탐지 네컷사진 - ${member.name}`)}
                                 />
                               </div>
                             ))}
@@ -917,7 +936,13 @@ const PhotobookDetailPage: React.FC = () => {
         </div>
       </div>
 
-      
+      {/* 이미지 확대 모달 */}
+      <ImageZoomModal
+        isOpen={showImageZoomModal}
+        onClose={handleImageZoomClose}
+        imageUrl={zoomedImageUrl}
+        imageAlt={zoomedImageAlt}
+      />
     </div>
   )
 }
