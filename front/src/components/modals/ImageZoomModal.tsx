@@ -26,7 +26,7 @@ const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
       {/* 모달 컨테이너 */}
       <div className="relative z-10">
         {/* 이미지 */}
-        <div className="bg-white rounded-lg overflow-hidden shadow-2xl relative group">
+        <div className="bg-white overflow-hidden shadow-2xl relative group">
           <img
             src={imageUrl}
             alt={imageAlt}

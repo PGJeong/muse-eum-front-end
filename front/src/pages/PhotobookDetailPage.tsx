@@ -114,7 +114,7 @@ const PhotobookDetailPage: React.FC = () => {
         // 행사 참여 아티스트 목록 조회
         try {
           console.log('행사 참여 아티스트 API 호출:', { eventId: archiveData.eventId })
-          const artistsResponse = await archiveAPI.getEventArtists(archiveData.eventId!)
+          const artistsResponse = await eventAPI.getEventArtists(archiveData.eventId!)
           console.log('행사 참여 아티스트 (실제 API):', artistsResponse)
 
           if (artistsResponse.isSuccess) {
@@ -753,7 +753,8 @@ const PhotobookDetailPage: React.FC = () => {
                                 <img
                                   src={photo.url}
                                   alt="웃음탐지 네컷사진"
-                                  className="w-auto h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
+                                  className="w-full h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
+                                  style={{ maxHeight: 'calc(100vh - 400px)' }}
                                   onClick={() => handleImageZoom(photo.url, `웃음탐지 네컷사진 - ${member.name}`)}
                                 />
                               </div>
@@ -793,17 +794,15 @@ const PhotobookDetailPage: React.FC = () => {
                           <div className="relative">
                             {/* 현재 사진 표시 */}
                             <div className="mb-6">
-                              <div className="bg-white p-6 shadow-lg rounded-lg relative">
-                                <img
-                                  src={
-                                    member.realtimePhotos[
-                                      photoIndices[member.id] || 0
-                                    ]?.url
-                                  }
-                                  alt="실시간 사진"
-                                  className="w-full h-auto max-h-96 object-contain"
-                                />
-                              </div>
+                              <img
+                                src={
+                                  member.realtimePhotos[
+                                    photoIndices[member.id] || 0
+                                  ]?.url
+                                }
+                                alt="실시간 사진"
+                                className="w-full h-auto max-h-96 object-contain"
+                              />
                             </div>
 
                             {/* 실시간 사진 페이지네이션 */}
