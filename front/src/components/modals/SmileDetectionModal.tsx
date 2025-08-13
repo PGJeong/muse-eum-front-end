@@ -277,33 +277,83 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
         throw new Error('모든 이미지 로드 실패');
       }
 
-      // 캔버스 크기 설정 (4장 세로 배치)
+      // 네컷사진 프레임 디자인을 위한 캔버스 크기 설정
       const firstImg = img1 || img2 || img3 || img4;
-      const canvasWidth = firstImg ? firstImg.width : 800;
-      const canvasHeight = firstImg ? firstImg.height * 4 : 1200;
-
+      const baseWidth = firstImg ? firstImg.width : 800;
+      const baseHeight = firstImg ? firstImg.height : 600;
+      
+      // 프레임 두께 설정
+      const frameThickness = Math.max(20, baseWidth * 0.05); // 최소 20px, 너비의 3%
+      const bottomFrameHeight = baseHeight * 0.6; // 하단 프레임: 사진 높이의 50%
+      
+      // 전체 캔버스 크기 (프레임 포함)
+      const canvasWidth = baseWidth + (frameThickness * 2); // 좌우 프레임
+      const canvasHeight = (baseHeight * 4) + frameThickness + bottomFrameHeight; // 4장 사진 + 상단 프레임 + 하단 프레임
+      
       canvas.width = canvasWidth;
       canvas.height = canvasHeight;
+      
+      console.log('네컷사진 프레임 캔버스 크기:', canvasWidth, 'x', canvasHeight);
 
       // 배경을 흰색으로 채움
       ctx.fillStyle = 'white';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 4장의 이미지를 세로로 배치
-      const imageHeight = canvasHeight / 4;
+      // 프레임 그리기 (회색 테두리)
+      ctx.fillStyle = '#ffffff'; // 흰색
+      ctx.fillRect(0, 0, canvasWidth, frameThickness); // 상단 프레임
+      ctx.fillRect(0, 0, frameThickness, canvasHeight); // 좌측 프레임
+      ctx.fillRect(canvasWidth - frameThickness, 0, frameThickness, canvasHeight); // 우측 프레임
+      ctx.fillRect(0, canvasHeight - bottomFrameHeight, canvasWidth, bottomFrameHeight); // 하단 프레임
+      
+      console.log('프레임 그리기 완료');
+
+      // 4장의 이미지를 프레임 안에 세로로 배치
+      const imageAreaWidth = baseWidth;
+      const imageAreaHeight = baseHeight;
       const images = [img1, img2, img3, img4];
       
       let loadedCount = 0;
       images.forEach((img, index) => {
         if (img) {
-          const y = index * imageHeight;
-          ctx.drawImage(img, 0, y, canvasWidth, imageHeight);
+          // 이미지 위치 계산 (프레임 내부)
+          const x = frameThickness; // 좌측 프레임 너비만큼 오프셋
+          const y = frameThickness + (index * imageAreaHeight); // 상단 프레임 + 이전 이미지들 높이
+          
+          // 이미지 비율 유지하면서 크기 조정
+          const aspectRatio = img.width / img.height;
+          let drawWidth = imageAreaWidth;
+          let drawHeight = drawWidth / aspectRatio;
+          
+          // 높이가 할당된 공간을 초과하면 높이에 맞춰 조정
+          if (drawHeight > imageAreaHeight) {
+            drawHeight = imageAreaHeight;
+            drawWidth = drawHeight * aspectRatio;
+          }
+          
+          // 중앙 정렬
+          const centerX = x + (imageAreaWidth - drawWidth) / 2;
+          const centerY = y + (imageAreaHeight - drawHeight) / 2;
+          
+          ctx.drawImage(img, centerX, centerY, drawWidth, drawHeight);
           loadedCount++;
-          console.log(`이미지 ${index + 1} 캔버스에 그리기 완료`);
+          console.log(`이미지 ${index + 1} 프레임 내부에 그리기 완료`);
         } else {
           console.warn(`이미지 ${index + 1} 없음, 흰색 배경으로 처리`);
         }
       });
+      
+      // 사진과 사진 사이 구분선 그리기
+      ctx.strokeStyle = '#ffffff'; // 하얀색
+      ctx.lineWidth = 20;
+      for (let i = 1; i < 4; i++) {
+        const lineY = frameThickness + (i * imageAreaHeight);
+        ctx.beginPath();
+        ctx.moveTo(frameThickness, lineY);
+        ctx.lineTo(canvasWidth - frameThickness, lineY);
+        ctx.stroke();
+      }
+      console.log('구분선 그리기 완료');
       
       console.log(`총 ${loadedCount}/4 이미지 합성 완료`);
 
