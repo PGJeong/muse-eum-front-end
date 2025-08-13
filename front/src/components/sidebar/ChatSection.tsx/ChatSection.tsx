@@ -34,7 +34,7 @@ const ChatSection: React.FC = () => {
       upsertChatByPeerUuid(peerUuid)
       setSelectedChatId(peerUuid)
     }
-  }, [peerUuid, upsertChatByPeerUuid, setSelectedChatId])
+  }, [peerUuid])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

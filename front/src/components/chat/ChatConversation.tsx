@@ -166,6 +166,13 @@ const ChatConversation = React.memo<ChatConversationProps>(({ selectedChat, send
                   msg.isFromManager ? 'justify-end' : 'justify-start'
                 }`}>
                    <span className="text-xs text-gray-500">{formatTime(msg.timestamp)}</span>
+                   {/* 읽음 상태 표시 */}
+                   {!msg.isFromManager && !msg.isRead && (
+                     <div className="w-2 h-2 bg-blue-500 rounded-full ml-1" title="읽지 않음"></div>
+                   )}
+                   {!msg.isFromManager && msg.isRead && (
+                     <div className="w-2 h-2 bg-gray-400 rounded-full ml-1" title="읽음"></div>
+                   )}
                 </div>
               </div>
             </div>

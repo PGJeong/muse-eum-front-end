@@ -5,6 +5,7 @@ export interface ChatMessage {
   content: string;
   timestamp: string;
   isFromManager: boolean;
+  isRead?: boolean; // 읽음 상태 (선택적 필드)
 }
 
 export interface ChatParticipant {
