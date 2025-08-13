@@ -12,6 +12,7 @@ interface SmileDetectionModalProps {
   members: Member[]
   eventTitle: string
   eventImageUrl?: string
+  onSmileDetectionComplete?: () => void
 }
 
 interface SelectedPhotos {
@@ -28,7 +29,8 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   photobookId,
   members,
   eventTitle,
-  eventImageUrl
+  eventImageUrl,
+  onSmileDetectionComplete
 }) => {
   const [currentMemberIndex, setCurrentMemberIndex] = useState(0)
   const [selectedPhotos, setSelectedPhotos] = useState<SelectedPhotos>({})
@@ -702,6 +704,10 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
       if (response.isSuccess) {
         console.log('웃음탐지 상태 변경 완료');
+        // 웃음탐지 완료 콜백 호출
+        if (onSmileDetectionComplete) {
+          onSmileDetectionComplete()
+        }
         onClose()
       } else {
         alert(`상태 변경 실패: ${response.message}`)
@@ -1148,8 +1154,20 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                               : 'border-gray-200 hover:border-gray-300'
                           }`}
                         >
-                          <div className="bg-gradient-to-br from-blue-200 to-purple-200 w-full h-8 rounded mb-2 flex items-center justify-center">
-                            <span className="text-xs text-gray-600">블러</span>
+                          <div className="w-full h-8 rounded mb-2 overflow-hidden relative">
+                            {(eventImageUrl || currentMemberSelected[0]) ? (
+                              <img
+                                src={eventImageUrl || currentMemberSelected[0]}
+                                alt="블러 프레임 예시"
+                                className="w-full h-full object-cover"
+                                style={{ filter: 'blur(8px)' }}
+                                crossOrigin="anonymous"
+                              />
+                            ) : (
+                              <div className="bg-gradient-to-br from-blue-200 to-purple-200 w-full h-full flex items-center justify-center">
+                                <span className="text-xs text-gray-600">블러</span>
+                              </div>
+                            )}
                           </div>
                           <span className="text-sm font-medium">블러 프레임</span>
                         </button>

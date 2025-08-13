@@ -521,6 +521,12 @@ const PhotobookDetailPage: React.FC = () => {
             members={photobookData.members}
             eventTitle={photobookData.eventTitle}
             eventImageUrl={photobookData.eventImageUrl}
+            onSmileDetectionComplete={() => {
+              console.log('웃음탐지 완료 - 이미지 다시 로드')
+              if (id) {
+                loadSmileFinalImages(id)
+              }
+            }}
           />
         )}
 
