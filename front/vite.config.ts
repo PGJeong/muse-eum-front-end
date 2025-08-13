@@ -8,6 +8,10 @@ export default defineConfig({
   css: {
     postcss: './postcss.config.js',
   },
+  define: {
+    // 일부 브라우저 번들에서 사용되는 Node 글로벌을 브라우저 글로벌로 매핑
+    global: 'globalThis',
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -79,26 +83,45 @@ export default defineConfig({
           })
         },
       },
+      // 📌 SockJS/STOMP 채팅 엔드포인트 프록시 (개발 환경)
+      // Dev에서는 동일 출처로 접속하기 위해 Vite가 8443 포트의 백엔드를 중계
+      '/ws-chat': {
+        target: 'http://i13e204.p.ssafy.io:8443',
+        changeOrigin: true,
+        ws: true,
+        secure: false,
+        configure: (proxy, _options) => {
+          proxy.on('error', (err, _req, _res) => {
+            console.log('ws proxy error', err)
+          })
+          proxy.on('proxyReq', (_proxyReq, req, _res) => {
+            console.log('WS Sending Request:', req.method, req.url)
+          })
+          proxy.on('proxyRes', (proxyRes, req, _res) => {
+            console.log('WS Received Response:', proxyRes.statusCode, req.url)
+          })
+        },
+      },
     },
   },
 
-  /* 
-  📝 프록시 작동 원리:
+//   /* 
+//   📝 프록시 작동 원리:
   
-  🔴 기존 (CORS 에러):
-  localhost:5173 → https://i13e204.p.ssafy.io/api/v1/events
-  (브라우저가 Cross-Origin 요청으로 판단하여 차단)
+//   🔴 기존 (CORS 에러):
+//   localhost:5173 → https://i13e204.p.ssafy.io/api/v1/events
+//   (브라우저가 Cross-Origin 요청으로 판단하여 차단)
   
-  🟢 프록시 적용 후:
-  localhost:5173/api/v1/events → Vite 개발서버가 중계 → https://i13e204.p.ssafy.io/api/v1/events
-  (브라우저는 같은 Origin으로 인식, Vite 서버가 대신 외부 API 호출)
+//   🟢 프록시 적용 후:
+//   localhost:5173/api/v1/events → Vite 개발서버가 중계 → https://i13e204.p.ssafy.io/api/v1/events
+//   (브라우저는 같은 Origin으로 인식, Vite 서버가 대신 외부 API 호출)
   
-  ⚡ 장점:
-  - 개발 환경에서 CORS 문제 완전 해결
-  - 실제 백엔드 API와 동일한 엔드포인트 사용 가능
-  - 프로덕션 배포 시에는 프록시 없이 직접 통신
-  */
-})
+//   ⚡ 장점:
+//   - 개발 환경에서 CORS 문제 완전 해결
+//   - 실제 백엔드 API와 동일한 엔드포인트 사용 가능
+//   - 프로덕션 배포 시에는 프록시 없이 직접 통신
+//   */
+// })
 // =====
 
 // import { defineConfig } from 'vite'
@@ -126,4 +149,4 @@ export default defineConfig({
 //       '@lib': path.resolve(__dirname, './src/lib'),
 //     },
 //   },
-// })
+})

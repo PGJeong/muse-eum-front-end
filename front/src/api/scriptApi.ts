@@ -1,54 +1,60 @@
 // src/api/scriptApi.ts
-export interface ScriptResponse {
-  httpStatus: {
-    error: boolean;
-    isXxxClientError: boolean;
-    isXxxServerError: boolean;
-    isXxxInformational: boolean;
-    isXxxSuccessful: boolean;
-    isXxxRedirection: boolean;
-  };
-  isSuccess: boolean;
-  message: string;
-  code: number;
-  result: ScriptItem[];
+import apiClient from './axios'
+
+// 공통 응답 타입
+interface BaseApiResponse<T> {
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result: T
 }
 
-export interface ScriptItem {
-  id?: number;
-  content: string;
-  speaker?: string;
-  timestamp?: string;
-  order?: number;
+// 스크립트 목록 조회 응답 타입
+export interface EventScriptsResult {
+  eventName: string
+  scripts: Array<{
+    artistUuid: string
+    content: string | null
+  }>
 }
 
-export const scriptApi = {
-  async fetchEventScripts(
-    eventId: number,
-    artists: string,
-  ): Promise<ScriptItem[]> {
-    try {
-      const response = await fetch(
-        `/api/v1/events/${eventId}/scripts?artists=${encodeURIComponent(artists)}`,
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-        },
-      );
-
-      const data: ScriptResponse = await response.json();
-
-      if (data.isSuccess) {
-        return data.result || [];
-      } else {
-        throw new Error(data.message || 'API 호출 실패');
-      }
-    } catch (error) {
-      console.error('스크립트 로딩 실패:', error);
-      throw error;
-    }
+export const scriptAPI = {
+  // 대본 목록 조회: events/{eventId}/scripts
+  async getEventScripts(eventId: number) {
+    const { data } = await apiClient.get<BaseApiResponse<EventScriptsResult>>(
+      `/events/${eventId}/scripts`,
+    )
+    return data
   },
-};
+
+  // 아티스트별 대본 존재 여부: events/{eventId}/scripts/artists/{artistUuid}/exist
+  async checkArtistScriptExist(eventId: number, artistUuid: string) {
+    const { data } = await apiClient.get<BaseApiResponse<boolean>>(
+      `/events/${eventId}/scripts/artists/${artistUuid}/exist`,
+    )
+    return data
+  },
+
+  // 대본 생성: events/{eventId}/scripts/artists/{artistUuid}
+  async createArtistScript(eventId: number, artistUuid: string) {
+    const { data } = await apiClient.post<BaseApiResponse<null>>(
+      `/events/${eventId}/scripts/artists/${artistUuid}`,
+    )
+    return data
+  },
+
+  // 대본 수정: events/{eventId}/scripts, body: { artistUuid, content }
+  async updateArtistScript(eventId: number, params: { artistUuid: string; content: string }) {
+    const { data } = await apiClient.put<BaseApiResponse<null>>(
+      `/events/${eventId}/scripts`,
+      params,
+    )
+    return data
+  },
+}
+
+export type { BaseApiResponse }
+
+// Backward compatibility alias
+export const scriptApi = scriptAPI

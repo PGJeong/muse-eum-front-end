@@ -129,7 +129,6 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setIsMyTurn,
       setRoomStatus,
       setFanList,
-      disconnectFromVideoRoom,
       connectToVideoRoom,
     } = get()
     const { user } = useAuthStore.getState()
@@ -170,7 +169,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
           console.log('현재 영상통화 종료 후 새 아티스트로 전환 시작')
 
           // 현재 세션 종료
-          disconnectFromVideoRoom()
+          get().disconnectFromVideoRoom()
 
           // 잠시 후 새 세션 시작
           setTimeout(() => {
@@ -199,17 +198,28 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       })
 
       // 🆕 모든 영통팬싸 종료 알림
-      sseManager.addEventListener('CALL_END', (event) => {
+      sseManager.addEventListener('CALL_END', async (event) => {
         try {
           const payload = JSON.parse(event.data) // {"type":"CALL_END"}
           console.log('모든 영통팬싸 종료:', payload.type)
 
-          // 현재 영상통화 세션 정리
-          disconnectFromVideoRoom()
+          // 아티스트에게 종료 signal 전송
+          try {
+            await openViduService.sendSignal('event-ended', 'true')
+            console.log('아티스트에게 종료 signal 전송 완료')
+          } catch (signalError) {
+            console.error('종료 signal 전송 실패:', signalError)
+          }
 
-          // 아카이브 페이지로 이동
-          console.log('아카이브 페이지로 이동')
-          window.location.href = '/archive'
+          // 잠시 대기 후 세션 정리 (signal이 전송될 시간 확보)
+          setTimeout(() => {
+            // 현재 영상통화 세션 정리
+            get().disconnectFromVideoRoom()
+
+            // 아카이브 페이지로 이동
+            console.log('아카이브 페이지로 이동')
+            window.location.href = '/archive'
+          }, 500)
         } catch (error) {
           console.error('CALL_END 파싱 오류:', error)
         }
@@ -377,6 +387,21 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
 
       // 6. SSE 연결 시작 (OpenVidu 연결 성공 후) 🆕
       connectToSSE(eventId)
+
+      // 7. 아티스트인 경우 종료 signal 리스너 등록
+      if (useAuthStore.getState().user?.role === 'ARTIST' && session) {
+        session.on('signal:event-ended', (event: any) => {
+          console.log('아티스트 - 종료 signal 수신:', event)
+          
+          // 세션 정리
+          get().disconnectFromVideoRoom()
+          
+          // 홈페이지로 이동
+          console.log('홈페이지로 이동')
+          window.location.href = '/'
+        })
+        console.log('아티스트 종료 signal 리스너 등록 완료')
+      }
 
       console.log('팬 영상통화 및 SSE 연결 완료')
     } catch (error) {
