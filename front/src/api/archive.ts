@@ -93,8 +93,12 @@ export const archiveAPI = {
   /**
    * 웃음탐지 네컷사진 선택 후 조회(멤버당 1장)
    */
-  getSmileFinal: async (photobookId: string): Promise<SmileFinalResponse> => {
-    const response = await apiClient.get(`/photobooks/${photobookId}/smile`)
+  getSmileFinal: async (photobookId: string, artistUuid?: string): Promise<SmileFinalResponse> => {
+    const params = new URLSearchParams()
+    if (artistUuid) {
+      params.append('artist', artistUuid)
+    }
+    const response = await apiClient.get(`/photobooks/${photobookId}/smile?${params.toString()}`)
     return response.data
   },
 

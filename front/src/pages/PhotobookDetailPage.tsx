@@ -189,7 +189,7 @@ const PhotobookDetailPage: React.FC = () => {
       console.log('웃음탐지 상태 (실제 API):', smileStatusResponse)
       
       if (smileStatusResponse.isSuccess) {
-        // 실제 API 응답에 맞게 처리: result가 boolean 또는 배열일 수 있음
+        // API 응답 형식에 맞게 처리: result가 boolean 또는 배열일 수 있음
         const isSmileCompleted = Array.isArray(smileStatusResponse.result) 
           ? smileStatusResponse.result.length > 0 
           : smileStatusResponse.result === true
@@ -233,11 +233,15 @@ const PhotobookDetailPage: React.FC = () => {
       console.log('웃음탐지 최종 이미지 (실제 API):', finalResponse)
 
       if (finalResponse.isSuccess) {
-        // 최종 이미지를 멤버별로 매핑하여 저장
+        // 최종 이미지를 멤버별로 매핑하여 저장 (null 값 제외)
         const finalImages: { [memberId: string]: string } = {}
-        finalResponse.result.forEach((item: { artistUuid: string; finalImageUrl: string }) => {
-          finalImages[item.artistUuid] = item.finalImageUrl
+        finalResponse.result.forEach((item: { artistUuid: string; finalImageUrl: string | null }) => {
+          if (item.finalImageUrl) {  // null이 아닌 경우만 저장
+            finalImages[item.artistUuid] = item.finalImageUrl
+          }
         })
+        
+        console.log('매핑된 최종 이미지:', finalImages)
         
         // photobookData의 멤버들에 최종 이미지 추가
         if (photobookData) {
@@ -252,6 +256,11 @@ const PhotobookDetailPage: React.FC = () => {
               }
             ] : []
           }))
+          
+          console.log('업데이트된 멤버들:', updatedMembers.map(m => ({ 
+            name: m.name, 
+            smileDetectionPhotos: m.smileDetectionPhotos 
+          })))
           
           setPhotobookData({
             ...photobookData,
@@ -373,6 +382,11 @@ const PhotobookDetailPage: React.FC = () => {
       ...prev,
       [memberId]: tab,
     }))
+
+    // 웃음탐지 네컷사진 탭을 클릭했을 때 해당 멤버의 웃음탐지 이미지 로드
+    if (tab === 'smile' && id) {
+      loadSmileFinalImages(id)
+    }
 
     // 실시간 기념사진 탭을 클릭했을 때 해당 멤버의 실시간 사진 로드
     if (tab === 'realtime' && id) {
@@ -710,44 +724,20 @@ const PhotobookDetailPage: React.FC = () => {
                             <div className="bg-white p-6 shadow-lg">
                               <div className="bg-white p-4 shadow-inner">
                                 <div className="bg-gray-100 overflow-hidden">
-                                  <div
-                                    className="grid grid-cols-1 gap-1 h-full"
-                                    style={{
-                                      gridTemplateRows: 'repeat(4, 1fr)',
-                                    }}
-                                  >
-                                    {Array.from({ length: 4 }).map(
-                                      (_, index) => {
-                                        const photo =
-                                          member.smileDetectionPhotos?.[index]
-                                        return (
-                                          <div
-                                            key={
-                                              photo
-                                                ? photo.id
-                                                : `empty-${index}`
-                                            }
-                                            className="relative"
-                                          >
-                                            {photo ? (
-                                              <img
-                                                src={photo.url}
-                                                alt={`웃음탐지 사진 ${index + 1}`}
-                                                className="w-full h-full object-cover"
-                                              />
-                                            ) : (
-                                              <div className="w-full h-full bg-gray-200" />
-                                            )}
-                                          </div>
-                                        )
-                                      },
-                                    )}
-                                  </div>
+                                  {member.smileDetectionPhotos.map((photo) => (
+                                    <div key={photo.id} className="relative">
+                                      <img
+                                        src={photo.url}
+                                        alt="웃음탐지 네컷사진"
+                                        className="w-full h-auto object-contain"
+                                      />
+                                    </div>
+                                  ))}
                                 </div>
                               </div>
                               <div className="mt-4 text-center">
                                 <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
-                                  웃음탐지로 선택된 4장의 사진
+                                  웃음탐지로 선택된 네컷사진
                                 </span>
                               </div>
                             </div>
