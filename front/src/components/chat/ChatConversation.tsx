@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import type { ChatRoom } from '../../types/index'
+import { getNameByUuid } from '../../api/auth'
 
 interface ChatConversationProps {
   selectedChat?: ChatRoom
@@ -9,8 +10,29 @@ interface ChatConversationProps {
 const ChatConversation = React.memo<ChatConversationProps>(({ selectedChat, sendTextMessage }) => {
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [participantName, setParticipantName] = useState<string>('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // 선택된 채팅의 참가자 이름 조회
+  useEffect(() => {
+    if (selectedChat) {
+      const fetchParticipantName = async () => {
+        console.log('참가자 이름 조회 시작:', selectedChat.participant.id);
+        try {
+          const name = await getNameByUuid(selectedChat.participant.id);
+          console.log('참가자 이름 조회 성공:', selectedChat.participant.id, '->', name);
+          setParticipantName(name);
+        } catch (error) {
+          console.error('참가자 이름 조회 실패:', error);
+          // 에러 시 UUID를 그대로 사용
+          setParticipantName(selectedChat.participant.id);
+        }
+      };
+      
+      fetchParticipantName();
+    }
+  }, [selectedChat]);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
@@ -103,12 +125,12 @@ const ChatConversation = React.memo<ChatConversationProps>(({ selectedChat, send
         <div className="flex items-center space-x-3 sm:space-x-4">
           <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-sm">
             <span className="text-sm font-medium text-white">
-              {selectedChat.participant.name.charAt(0)}
+              {participantName.charAt(0) || selectedChat.participant.name.charAt(0) || '?'}
             </span>
           </div>
           <div className="flex-1">
             <h3 className="text-base sm:text-lg font-semibold text-gray-900">
-              {selectedChat.participant.name}
+              {participantName || selectedChat.participant.name}
             </h3>
             <p className="text-xs sm:text-sm text-blue-600 truncate mt-1">
               {selectedChat.participant.eventTitle}
