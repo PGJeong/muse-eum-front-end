@@ -3,6 +3,7 @@ import { archiveAPI } from '../../api/archive'
 import { saveMergedPhoto } from '../../utils/smileLocalStore'
 import { getMockSmileCandidates, getMockSmileSelection, getMockSmileStatusUpdate } from '../../mocks/photobookMockData'
 import type { Member, SmileCandidatesResponse } from '../../types/photobook'
+import PhotoZoomModal from './SmileDetectionModal/PhotoZoomModal'
 
 interface SmileDetectionModalProps {
   isOpen: boolean
@@ -39,6 +40,11 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   
   // 최종 결과에서 한장씩 넘기기 위한 상태
   const [currentFinalPhotoIndex, setCurrentFinalPhotoIndex] = useState(0)
+  
+  // 사진 확대 모달 상태
+  const [showPhotoZoom, setShowPhotoZoom] = useState(false)
+  const [zoomedImageUrl, setZoomedImageUrl] = useState('')
+  const [zoomedImageAlt, setZoomedImageAlt] = useState('')
 
   // 2단계 모달 상태 추가
   const [currentStep, setCurrentStep] = useState<'photo-selection' | 'frame-selection'>('photo-selection')
@@ -514,6 +520,10 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     setFrameColor('white')
     setShowEventDate(false)
     setEventDate('')
+    // 사진 확대 모달 상태 초기화
+    setShowPhotoZoom(false)
+    setZoomedImageUrl('')
+    setZoomedImageAlt('')
     onClose()
   }
 
@@ -529,6 +539,22 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     if (currentFinalPhotoIndex > 0) {
       setCurrentFinalPhotoIndex(prev => prev - 1)
     }
+  }
+
+  // 사진 확대 모달 열기
+  const handlePhotoZoom = (imageUrl: string, alt: string) => {
+    console.log('사진 확대 모달 열기:', { imageUrl, alt })
+    setZoomedImageUrl(imageUrl)
+    setZoomedImageAlt(alt)
+    setShowPhotoZoom(true)
+  }
+
+  // 사진 확대 모달 닫기
+  const handlePhotoZoomClose = () => {
+    console.log('사진 확대 모달 닫기')
+    setShowPhotoZoom(false)
+    setZoomedImageUrl('')
+    setZoomedImageAlt('')
   }
 
   if (!isOpen) return null
@@ -603,7 +629,10 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                                      {typeof currentMemberPhoto === 'string' && currentMemberPhoto.startsWith('data:image') ? (
                      // 합성된 이미지 표시 (그림자 효과 추가)
                      <div className="max-w-[400px] w-full">
-                       <div className="bg-white p-3 rounded-lg shadow-2xl transform rotate-1 hover:rotate-0 transition-transform duration-300">
+                       <div 
+                         className="bg-white p-3 rounded-lg shadow-2xl transform rotate-1 hover:rotate-0 transition-transform duration-300 cursor-pointer"
+                         onClick={() => handlePhotoZoom(currentMemberPhoto, `합성된 네컷사진 - ${members[currentFinalPhotoIndex]?.name}`)}
+                       >
                          <img
                            src={currentMemberPhoto}
                            alt="합성된 네컷사진"
@@ -625,11 +654,16 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                                className="relative aspect-[8/3]"
                              >
                                {imageUrl ? (
-                                 <img
-                                   src={imageUrl}
-                                   alt={`선택된 이미지 ${index + 1}`}
-                                   className="w-full h-full object-cover"
-                                 />
+                                 <div 
+                                   className="w-full h-full cursor-pointer hover:opacity-90 transition-opacity"
+                                   onClick={() => handlePhotoZoom(imageUrl, `선택된 이미지 ${index + 1} - ${members[currentFinalPhotoIndex]?.name}`)}
+                                 >
+                                   <img
+                                     src={imageUrl}
+                                     alt={`선택된 이미지 ${index + 1}`}
+                                     className="w-full h-full object-cover"
+                                   />
+                                 </div>
                                ) : (
                                  <div className="w-full h-full bg-gray-200 flex items-center justify-center">
                                    <span className="text-gray-400 text-sm">이미지 없음</span>
@@ -662,6 +696,14 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                </button>
              </div>
            </div>
+
+           {/* 사진 확대 모달 */}
+           <PhotoZoomModal
+             isOpen={showPhotoZoom}
+             onClose={handlePhotoZoomClose}
+             imageUrl={zoomedImageUrl}
+             alt={zoomedImageAlt}
+           />
         </div>
       </div>
     );
@@ -863,7 +905,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
 
                   {/* 행사일 인쇄 여부 */}
                   <div>
-                    <h4 className="text-md font-medium text-gray-700 mb-3">행사일 표시</h4>
+                    <h4 className="text-md font-medium text-gray-700 mb-3">날짜 표시</h4>
                     <div className="flex items-center space-x-3">
                       <input
                         type="checkbox"
@@ -1020,6 +1062,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
           </div>
         </div>
       )}
+
     </div>
   )
 }
