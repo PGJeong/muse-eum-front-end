@@ -769,47 +769,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     setZoomedImageAlt('')
   }
 
-  // 블러 처리된 프레임 생성
-  const createBlurredFrame = async (imageUrl: string): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const img = new Image()
-      img.crossOrigin = 'anonymous'
-      
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        const ctx = canvas.getContext('2d')
-        
-        if (!ctx) {
-          reject(new Error('Canvas context를 가져올 수 없습니다.'))
-          return
-        }
-        
-        // 캔버스 크기 설정
-        canvas.width = img.width
-        canvas.height = img.height
-        
-        // 블러 효과를 위한 필터 적용
-        ctx.filter = 'blur(50px)'
-        ctx.drawImage(img, 0, 0)
-        
-        // 필터 초기화
-        ctx.filter = 'none'
-        
-        try {
-          const blurredImageUrl = canvas.toDataURL('image/jpeg', 0.8)
-          resolve(blurredImageUrl)
-        } catch (error) {
-          reject(error)
-        }
-      }
-      
-      img.onerror = () => {
-        reject(new Error('이미지 로드 실패'))
-      }
-      
-      img.src = imageUrl
-    })
-  }
+
 
   if (!isOpen) return null
 
