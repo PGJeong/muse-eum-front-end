@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { ChatRoom } from '../../types/index';
+import { getNameByUuid } from '../../api/auth';
 
 interface ChatListProps {
   chats: ChatRoom[];
@@ -16,12 +17,59 @@ const ChatList = React.memo<ChatListProps>(({
   onChatDelete,
   searchQuery 
 }) => {
+  const [nameCache, setNameCache] = useState<Record<string, string>>({});
+  const [loadingNames, setLoadingNames] = useState<Set<string>>(new Set());
+
+  // UUID로 이름 조회하는 함수
+  const fetchNameByUuid = async (uuid: string) => {
+    if (nameCache[uuid] || loadingNames.has(uuid)) return;
+    
+    console.log('이름 조회 시작:', uuid);
+    setLoadingNames(prev => new Set(prev).add(uuid));
+    try {
+      const name = await getNameByUuid(uuid);
+      console.log('이름 조회 성공:', uuid, '->', name);
+      setNameCache(prev => ({ ...prev, [uuid]: name }));
+    } catch (error) {
+      console.error('이름 조회 실패:', error);
+      // 에러 시 UUID를 그대로 사용
+      setNameCache(prev => ({ ...prev, [uuid]: uuid }));
+    } finally {
+      setLoadingNames(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(uuid);
+        return newSet;
+      });
+    }
+  };
+
+  // 채팅 목록에서 UUID를 이름으로 변환
+  const chatsWithNames = useMemo(() => {
+    return chats.map(chat => {
+      const participantUuid = chat.participant.id;
+      const displayName = nameCache[participantUuid] || participantUuid;
+      
+      // 이름이 캐시에 없으면 조회
+      if (!nameCache[participantUuid] && !loadingNames.has(participantUuid)) {
+        fetchNameByUuid(participantUuid);
+      }
+      
+      return {
+        ...chat,
+        participant: {
+          ...chat.participant,
+          name: displayName
+        }
+      };
+    });
+  }, [chats, nameCache, loadingNames]);
+
   const filteredAndSortedChats = useMemo(() => {
-    let filtered = chats;
+    let filtered = chatsWithNames;
     
     // 검색 필터링
     if (searchQuery.trim()) {
-      filtered = chats.filter(chat => 
+      filtered = chatsWithNames.filter(chat => 
         chat.participant.name.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
@@ -32,7 +80,7 @@ const ChatList = React.memo<ChatListProps>(({
       const dateB = new Date(b.lastActivity).getTime();
       return dateB - dateA; // 최신순
     });
-  }, [chats, searchQuery]);
+  }, [chatsWithNames, searchQuery]);
 
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp)
@@ -89,7 +137,7 @@ const ChatList = React.memo<ChatListProps>(({
                   <div className="relative flex-shrink-0">
                     <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-sm">
                       <span className="text-sm font-medium text-white">
-                        {chat.participant.name.charAt(0)}
+                        {chat.participant.name.charAt(0) || '?'}
                       </span>
                     </div>
                     {chat.participant.isOnline && (

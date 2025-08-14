@@ -31,6 +31,9 @@ interface WaitingRoomState {
   roomStatus: any
   fanList: any[]
 
+  // 채팅 상대 UUID (팬 ↔ 아티스트 1:1 채팅용)
+  chatPeerUuid: string | null
+
   // 기본 Actions
   setMicOn: (value: boolean) => void
   setCamOn: (value: boolean) => void
@@ -51,6 +54,7 @@ interface WaitingRoomState {
   setIsMyTurn: (isMyTurn: boolean) => void
   setRoomStatus: (status: any) => void
   setFanList: (fanList: any[]) => void
+  setChatPeerUuid: (uuid: string | null) => void
   connectToSSE: (eventId: string) => void
   disconnectFromSSE: () => void
 
@@ -86,6 +90,9 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
   roomStatus: null,
   fanList: [],
 
+  // 채팅 상대 UUID 초기값
+  chatPeerUuid: null,
+
   // 기본 setter들
   setMicOn: (value) => set({ micOn: value }),
   setCamOn: (value) => set({ camOn: value }),
@@ -106,6 +113,7 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
   setIsMyTurn: (isMyTurn) => set({ isMyTurn }),
   setRoomStatus: (status) => set({ roomStatus: status }),
   setFanList: (fanList) => set({ fanList }),
+  setChatPeerUuid: (uuid) => set({ chatPeerUuid: uuid }),
 
   // SSE 연결 함수 (fetch 기반)
   connectToSSE: (eventId: string) => {
@@ -249,6 +257,7 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
       setCamOn,
       setMicOn,
       connectToSSE,
+      setChatPeerUuid,
     } = get()
 
     try {
@@ -288,6 +297,20 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
       // 6. SSE 연결 시작 (OpenVidu 연결 성공 후)
       connectToSSE(eventId)
 
+      // 대기실 단계에서는 이벤트 주최 매니저와 1:1 채팅 연결
+      try {
+        const eventDetail = await eventAPI.getEvent(String(eventId))
+        const managerUuid = (eventDetail as any)?.result?.managerUuId
+        if (managerUuid) {
+          setChatPeerUuid(managerUuid)
+          console.log('대기실 채팅 상대(매니저) 설정:', managerUuid)
+        } else {
+          console.warn('이벤트 상세에 managerUuid가 없습니다')
+        }
+      } catch (e) {
+        console.warn('매니저 UUID 조회 실패:', e)
+      }
+
       console.log('대기실 및 SSE 연결 완료')
     } catch (error) {
       console.error('대기실 연결 실패:', error)
@@ -301,6 +324,7 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
       setStream(null)
       setCamOn(false)
       setMicOn(false)
+      setChatPeerUuid(null)
     } finally {
       setIsConnecting(false)
     }
@@ -360,6 +384,7 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
       setCamOn(false)
       setMicOn(false)
       setConnectionError(null)
+      set({ chatPeerUuid: null })
 
       console.log('대기실 및 SSE 연결 해제 완료')
     } catch (error) {

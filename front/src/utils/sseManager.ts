@@ -1,9 +1,8 @@
-// utils/sseManager.ts - EventSourcePolyfill 기반 구현 (재연결 비활성화)
-import { EventSourcePolyfill } from 'event-source-polyfill'
+// utils/sseManager.ts - 네이티브 EventSource 기반 구현
 import type { ConnectionStatus } from '@/types/common'
 
 class SSEManager {
-  private eventSource: EventSourcePolyfill | null = null
+  private eventSource: EventSource | null = null
   private eventId: number | null = null
   private listeners: Map<string, (event: MessageEvent) => void> = new Map()
   private connectionStatus: ConnectionStatus = 'disconnected'
@@ -30,20 +29,12 @@ class SSEManager {
         `SSE EventSource 연결 시작: /api/v1/sse/subscribe/events/${eventId}`,
       )
 
-      // const url = `/api/v1/sse/subscribe/events/${eventId}`
-      const url = `https://i13e204.p.ssafy.io/api/v1/sse/subscribe/events/${eventId}`
-      // const url = `https://museeum-test-server-20250810.loca.lt/api/v1/sse/subscribe/events/${eventId}`
-      // const url = `https://gardening-emma-substances-rapids.trycloudflare.com/api/v1/sse/subscribe/events/${eventId}`
-      // const url = `https://9b20df842ec9.ngrok-free.app/api/v1/sse/subscribe/events/${eventId}`
-
-      // 🆕 EventSourcePolyfill 사용
-      this.eventSource = new EventSourcePolyfill(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Cache-Control': 'no-cache',
-        },
-        withCredentials: true,
-      })
+      // 토큰을 쿼리 파라미터로 전송
+      const url = `https://i13e204.p.ssafy.io/api/v1/sse/subscribe/events/${eventId}?token=${token}`
+      // const url = `https://museeum-test-server-20250810.loca.lt/api/v1/sse/subscribe/events/${eventId}?token=${token}`
+      
+      // 네이티브 EventSource 사용 (헤더 설정 불필요)
+      this.eventSource = new EventSource(url)
 
       // 🆕 연결 성공 처리
       this.eventSource.onopen = (_event) => {

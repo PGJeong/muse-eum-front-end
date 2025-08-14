@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Renderer, Program, Mesh, Triangle, Color } from 'ogl'
 import CircularGallery from '../components/CircularGallery'
+import CardSwap, { Card } from '@/components/CardSwap'
+import InfiniteScroll from '@/components/InfiniteScroll'
 
 interface ThreadsProps {
   color?: [number, number, number]
@@ -431,64 +433,220 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* Features Section */}
-        <section className="snap-start h-screen flex items-center bg-white/30 backdrop-blur-sm pt-nav">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl font-bold text-gray-900 mb-4 drop-shadow-md">
-                특별한 경험을 만나보세요
-              </h2>
-              <p className="text-xl text-gray-700 max-w-2xl mx-auto drop-shadow-sm">
-                MUSE:EUM만의 독특한 기능들로 잊을 수 없는 추억을 만들어보세요
-              </p>
+        <section className="snap-start h-screen flex items-center bg-white/30 backdrop-blur-sm relative overflow-hidden pt-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full flex items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 w-full">
+              {/* Left side - Text */}
+              <div className="flex flex-col justify-center px-4 lg:px-8">
+                <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6 drop-shadow-md">
+                  특별한 경험을 만나보세요
+                </h2>
+                <p className="text-xl lg:text-2xl text-gray-700 leading-relaxed drop-shadow-sm">
+                  MUSE:EUM만의 독특한 기능들로 잊을 수 없는 추억을 만들어보세요
+                </p>
+                {/* <div className="mt-8 space-y-4">
+                  <div className="flex items-start gap-3">
+                    <span className="text-2xl">🎥</span>
+                    <div>
+                      <h4 className="font-semibold text-gray-900">실시간 영상통화</h4>
+                      <p className="text-gray-600 text-sm">아티스트와 1:1로 소통하세요</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <span className="text-2xl">📸</span>
+                    <div>
+                      <h4 className="font-semibold text-gray-900">포토북</h4>
+                      <p className="text-gray-600 text-sm">특별한 순간을 영원히 간직하세요</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <span className="text-2xl">🎪</span>
+                    <div>
+                      <h4 className="font-semibold text-gray-900">이벤트</h4>
+                      <p className="text-gray-600 text-sm">다양한 팬미팅과 공연을 즐기세요</p>
+                    </div>
+                  </div>
+                </div> */}
+              </div>
+
+              {/* Right side - Cards */}
+              <div className="relative h-[400px] lg:h-[600px] flex items-center justify-center">
+                <CardSwap
+                  width="min(500px, 80vw)"
+                  height="min(400px, 65vw)"
+                  cardDistance={60}
+                  verticalDistance={70}
+                  delay={4000}
+                  pauseOnHover={true}
+                  skewAmount={5}
+                  easing="elastic"
+                >
+                  <Card className="bg-white/95 backdrop-blur-md shadow-2xl border-2 border-purple-100">
+                    <div className="p-8 lg:p-10 h-full flex flex-col items-center justify-center">
+                      <div className="w-16 h-16 lg:w-20 lg:h-20 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mb-6">
+                        <span className="text-white text-2xl lg:text-3xl">🎥</span>
+                      </div>
+                      <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 text-center">실시간 영상통화</h3>
+                      <p className="text-gray-700 text-center leading-relaxed text-sm lg:text-base">
+                        좋아하는 아티스트와 1:1 영상통화를 즐겨보세요. 
+                        실시간 번역과 채팅 기능으로 더욱 특별한 소통을 경험하세요.
+                      </p>
+                    </div>
+                  </Card>
+                  
+                  <Card className="bg-white/95 backdrop-blur-md shadow-2xl border-2 border-pink-100">
+                    <div className="p-8 lg:p-10 h-full flex flex-col items-center justify-center">
+                      <div className="w-16 h-16 lg:w-20 lg:h-20 bg-gradient-to-r from-pink-500 to-red-500 rounded-2xl flex items-center justify-center mb-6">
+                        <span className="text-white text-2xl lg:text-3xl">📸</span>
+                      </div>
+                      <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 text-center">포토북</h3>
+                      <p className="text-gray-700 text-center leading-relaxed text-sm lg:text-base">
+                        특별한 순간을 포토북으로 영원히 간직하세요. 
+                        아티스트와의 추억을 아름다운 사진으로 남겨보세요.
+                      </p>
+                    </div>
+                  </Card>
+                  
+                  <Card className="bg-white/95 backdrop-blur-md shadow-2xl border-2 border-blue-100">
+                    <div className="p-8 lg:p-10 h-full flex flex-col items-center justify-center">
+                      <div className="w-16 h-16 lg:w-20 lg:h-20 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mb-6">
+                        <span className="text-white text-2xl lg:text-3xl">🎪</span>
+                      </div>
+                      <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 text-center">이벤트</h3>
+                      <p className="text-gray-700 text-center leading-relaxed text-sm lg:text-base">
+                        다양한 아티스트 이벤트에 참여해보세요. 
+                        팬미팅부터 특별한 공연까지, 다양한 경험을 만나보세요.
+                      </p>
+                    </div>
+                  </Card>
+                </CardSwap>
+              </div>
             </div>
+          </div>
+        </section>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-lg p-8 hover:shadow-xl transition-all duration-300 hover:scale-105 transform group border border-white/30">
-                <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <span className="text-white text-2xl">🎥</span>
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">
-                  실시간 영상통화
-                </h3>
-                <p className="text-gray-700 text-center leading-relaxed">
-                  좋아하는 아티스트와 1:1 영상통화를 즐겨보세요. 실시간 번역과
-                  채팅 기능으로 더욱 특별한 소통을 경험하세요.
-                </p>
+        {/* Photobook Section */}
+        <section className="snap-start h-screen flex items-center bg-gradient-to-br from-pink-50/60 to-purple-50/60 backdrop-blur-sm relative overflow-hidden pt-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full flex items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 w-full">
+              {/* Left side - InfiniteScroll */}
+              <div className="relative h-[400px] lg:h-[600px] flex items-center justify-center">
+                <InfiniteScroll
+                  width="25rem"
+                  maxHeight="600px"
+                  itemMinHeight={125}
+                  isTilted={true}
+                  tiltDirection="right"
+                  autoplay={true}
+                  autoplaySpeed={1}
+                  autoplayDirection="down"
+                  pauseOnHover={true}
+                  items={[
+                    {
+                      content: (
+                        <div className="w-full h-[140px] overflow-hidden">
+                          <img 
+                            src="./src/assets/ticket.png"
+                            alt="Kiaf Seoul 2025 포토북"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      )
+                    },
+                    {
+                      content: (
+                        <div className="w-full h-[140px] overflow-hidden">
+                          <img 
+                            src="./src/assets/ticket.png"
+                            alt="Kiaf Seoul 2025 포토북"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      )
+                    },
+                    {
+                      content: (
+                        <div className="w-full h-[140px] overflow-hidden">
+                          <img 
+                            src="./src/assets/ticket.png"
+                            alt="Kiaf Seoul 2025 포토북"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      )
+                    },
+                    {
+                      content: (
+                        <div className="w-full h-[140px] overflow-hidden">
+                          <img 
+                            src="./src/assets/ticket.png"
+                            alt="Kiaf Seoul 2025 포토북"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      )
+                    },
+                    {
+                      content: (
+                        <div className="w-full h-[140px] overflow-hidden">
+                          <img 
+                            src="./src/assets/ticket.png"
+                            alt="Kiaf Seoul 2025 포토북"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      )
+                    }
+                  ]}
+                />
               </div>
 
-              <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-lg p-8 hover:shadow-xl transition-all duration-300 hover:scale-105 transform group border border-white/30">
-                <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <span className="text-white text-2xl">📸</span>
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">
-                  포토북
-                </h3>
-                <p className="text-gray-700 text-center leading-relaxed">
-                  특별한 순간을 포토북으로 영원히 간직하세요. 아티스트와의
-                  추억을 아름다운 사진으로 남겨보세요.
+              {/* Right side - Text */}
+              <div className="flex flex-col justify-center px-4 lg:px-8">
+                <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6 drop-shadow-md">
+                  특별한 순간을 포토북으로
+                </h2>
+                <p className="text-xl lg:text-2xl text-gray-700 leading-relaxed drop-shadow-sm mb-8">
+                  아티스트와의 소중한 추억을 아름다운 포토북으로 영원히 간직하세요
                 </p>
-              </div>
-
-              <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-lg p-8 hover:shadow-xl transition-all duration-300 hover:scale-105 transform group border border-white/30">
-                <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <span className="text-white text-2xl">🎪</span>
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">
-                  이벤트
-                </h3>
-                <p className="text-gray-700 text-center leading-relaxed">
-                  다양한 아티스트 이벤트에 참여해보세요. 팬미팅부터 특별한
-                  공연까지, 다양한 경험을 만나보세요.
-                </p>
+                {/* <div className="space-y-6">
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <span className="text-white text-xl">📸</span>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900 text-lg mb-1">고품질 인쇄</h4>
+                      <p className="text-gray-600">프리미엄 용지와 생생한 컬러로 제작되는 포토북</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <span className="text-white text-xl">🎨</span>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900 text-lg mb-1">맞춤 디자인</h4>
+                      <p className="text-gray-600">나만의 스타일로 꾸밀 수 있는 다양한 템플릿</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-green-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <span className="text-white text-xl">💝</span>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900 text-lg mb-1">선물 포장</h4>
+                      <p className="text-gray-600">소중한 사람에게 선물할 수 있는 특별한 패키징</p>
+                    </div>
+                  </div>
+                </div> */}
               </div>
             </div>
           </div>
         </section>
 
         {/* Recent Events Section with Circular Gallery */}
-        <section className="snap-start h-screen bg-white/40 backdrop-blur-sm relative overflow-hidden pt-nav">
+        <section className="snap-start h-screen bg-white/40 backdrop-blur-sm relative overflow-hidden pt-20">
           {/* Header - Absolute positioned to not interfere with gallery */}
-          <div className="absolute top-20 left-0 right-0 z-20 text-center">
+          <div className="absolute top-32 left-0 right-0 z-20 text-center">
             <h2 className="text-4xl font-bold text-gray-900 mb-4 drop-shadow-md">
               전체 이벤트 목록
             </h2>
@@ -498,7 +656,7 @@ const HomePage: React.FC = () => {
           </div>
 
           {/* Gallery container - Respects header and button space */}
-          <div className="absolute top-32 bottom-24 left-0 right-0 w-full">
+          <div className="absolute top-44 bottom-24 left-0 right-0 w-full">
             {loading ? (
               <div className="flex items-center justify-center h-full">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>

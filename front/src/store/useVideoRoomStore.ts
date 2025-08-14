@@ -31,6 +31,9 @@ interface VideoRoomState {
   roomStatus: any
   fanList: any[]
 
+  // 채팅 상대 UUID (팬 ↔ 아티스트 1:1 채팅용)
+  chatPeerUuid: string | null
+
   // 기본 Actions
   setMicOn: (value: boolean) => void
   setCamOn: (value: boolean) => void
@@ -52,6 +55,7 @@ interface VideoRoomState {
   setIsMyTurn: (isMyTurn: boolean) => void
   setRoomStatus: (status: any) => void
   setFanList: (fanList: any[]) => void
+  setChatPeerUuid: (uuid: string | null) => void
   connectToSSE: (eventId: string) => void
   disconnectFromSSE: () => void
 
@@ -88,6 +92,9 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
   roomStatus: null,
   fanList: [],
 
+  // 채팅 상대 UUID 초기값
+  chatPeerUuid: null,
+
   // 기본 setter들
   setMicOn: (value) => set({ micOn: value }),
   setCamOn: (value) => set({ camOn: value }),
@@ -119,6 +126,8 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
   setIsMyTurn: (isMyTurn) => set({ isMyTurn }),
   setRoomStatus: (status) => set({ roomStatus: status }),
   setFanList: (fanList) => set({ fanList }),
+  // 채팅 상대 UUID setter
+  setChatPeerUuid: (uuid: string | null) => set({ chatPeerUuid: uuid }),
 
   // SSE 연결 함수 🆕
   connectToSSE: (eventId: string) => {
@@ -129,8 +138,8 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setIsMyTurn,
       setRoomStatus,
       setFanList,
-      disconnectFromVideoRoom,
       connectToVideoRoom,
+      setChatPeerUuid,
     } = get()
     const { user } = useAuthStore.getState()
 
@@ -170,10 +179,57 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
           console.log('현재 영상통화 종료 후 새 아티스트로 전환 시작')
 
           // 현재 세션 종료
-          disconnectFromVideoRoom()
+          get().disconnectFromVideoRoom()
 
-          // 잠시 후 새 세션 시작
+          // 잠시 후 새 세션 시작: 새 아티스트 UUID를 sessionId에서 파싱하여 채팅 상대 갱신
           setTimeout(() => {
+            try {
+              const url = new URL(payload.data)
+              const sessionId = url.searchParams.get('sessionId') || ''
+              console.log('재연결 시 sessionId:', sessionId)
+              
+              let nextArtistUuid: string | null = null
+              
+              // 다양한 sessionId 형식 처리
+              if (sessionId.startsWith('video_session-')) {
+                const parts = sessionId.split('-')
+                if (parts.length >= 6) {
+                  nextArtistUuid = parts.slice(2).join('-')
+                }
+              } else if (sessionId.startsWith('artist_session-')) {
+                const parts = sessionId.split('-')
+                if (parts.length >= 6) {
+                  nextArtistUuid = parts.slice(2).join('-')
+                }
+              } else {
+                const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                if (uuidRegex.test(sessionId)) {
+                  nextArtistUuid = sessionId
+                }
+              }
+              
+              if (nextArtistUuid) {
+                // 🆕 UUID 형식 검증
+                const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                if (uuidRegex.test(nextArtistUuid)) {
+                  // 🆕 세션 스토리지 초기화 후 새로운 UUID 저장
+                  sessionStorage.removeItem('currentArtistUuid')
+                  sessionStorage.setItem('currentArtistUuid', nextArtistUuid)
+                  setChatPeerUuid(nextArtistUuid)
+                  console.log('다음 아티스트 UUID 설정:', nextArtistUuid)
+                } else {
+                  console.warn('유효하지 않은 다음 아티스트 UUID:', nextArtistUuid)
+                  throw new Error('유효하지 않은 아티스트 UUID입니다.')
+                }
+              } else {
+                console.warn('재연결 시 artistUuid 추출 실패:', sessionId)
+                throw new Error('아티스트 UUID를 추출할 수 없습니다.')
+              }
+            } catch (e) {
+              console.warn('다음 아티스트 UUID 파싱 실패:', e)
+              // 에러 발생 시 세션 스토리지 정리
+              sessionStorage.removeItem('currentArtistUuid')
+            }
             connectToVideoRoom(eventId, payload.data)
           }, 500) // 500ms 대기 후 재연결
         } catch (error) {
@@ -199,17 +255,28 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       })
 
       // 🆕 모든 영통팬싸 종료 알림
-      sseManager.addEventListener('CALL_END', (event) => {
+      sseManager.addEventListener('CALL_END', async (event) => {
         try {
           const payload = JSON.parse(event.data) // {"type":"CALL_END"}
           console.log('모든 영통팬싸 종료:', payload.type)
 
-          // 현재 영상통화 세션 정리
-          disconnectFromVideoRoom()
+          // 아티스트에게 종료 signal 전송
+          try {
+            await openViduService.sendSignal('event-ended', 'true')
+            console.log('아티스트에게 종료 signal 전송 완료')
+          } catch (signalError) {
+            console.error('종료 signal 전송 실패:', signalError)
+          }
 
-          // 아카이브 페이지로 이동
-          console.log('아카이브 페이지로 이동')
-          window.location.href = '/archive'
+          // 잠시 대기 후 세션 정리 (signal이 전송될 시간 확보)
+          setTimeout(() => {
+            // 현재 영상통화 세션 정리
+            get().disconnectFromVideoRoom()
+
+            // 아카이브 페이지로 이동
+            console.log('아카이브 페이지로 이동')
+            window.location.href = '/archive'
+          }, 500)
         } catch (error) {
           console.error('CALL_END 파싱 오류:', error)
         }
@@ -290,6 +357,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setCamOn,
       setMicOn,
       connectToSSE,
+      setChatPeerUuid,
     } = get()
 
     try {
@@ -297,8 +365,25 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setConnectionError(null)
       console.log('팬 영상통화 연결 시작, eventId:', eventId)
 
+      // 🆕 세션 시작 시 기존 UUID 검증 및 초기화
+      const validateAndClearArtistUuid = () => {
+        const existingUuid = sessionStorage.getItem('currentArtistUuid')
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+        
+        if (existingUuid && !uuidRegex.test(existingUuid)) {
+          console.warn('유효하지 않은 기존 artistUuid 발견, 제거:', existingUuid)
+          sessionStorage.removeItem('currentArtistUuid')
+          return null
+        }
+        return existingUuid
+      }
+
+      // 기존 UUID 검증
+      validateAndClearArtistUuid()
+
       let tokenToUse: string
       let sessionIdToUse: string
+      let extractedArtistUuid: string | null = null
 
       if (providedToken) {
         console.log(
@@ -316,13 +401,50 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
           try {
             const url = new URL(providedToken)
             const sessionId = url.searchParams.get('sessionId') || ''
-            // video_session-1-44444444-4444-4444-4444-444444444444
-            const parts = sessionId.split('-')
-            if (parts.length >= 6) {
-              const extractedArtistUuid = parts.slice(2).join('-') // 44444444-4444-4444-4444-444444444444
+            console.log('추출할 sessionId:', sessionId)
+            console.log('전체 URL:', providedToken)
+            
+            // 다양한 sessionId 형식 처리
+            // 형식 1: video_session-1-44444444-4444-4444-4444-444444444444
+            if (sessionId.startsWith('video_session-')) {
+              const parts = sessionId.split('-')
+              if (parts.length >= 6) {
+                extractedArtistUuid = parts.slice(2).join('-')
+              }
+            }
+            // 형식 2: artist_session-44444444-4444-4444-4444-444444444444
+            else if (sessionId.startsWith('artist_session-')) {
+              const parts = sessionId.split('-')
+              if (parts.length >= 6) {
+                extractedArtistUuid = parts.slice(2).join('-')
+              }
+            }
+            // 형식 3: 직접 UUID가 sessionId인 경우
+            else {
+              const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+              if (uuidRegex.test(sessionId)) {
+                extractedArtistUuid = sessionId
+              }
+            }
+            
+            if (extractedArtistUuid) {
               console.log('추출된 artistUuid:', extractedArtistUuid)
-              // 나중에 필요하면 사용할 수 있도록 저장
-              sessionStorage.setItem('currentArtistUuid', extractedArtistUuid)
+              
+              // UUID 형식 검증
+              const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+              if (uuidRegex.test(extractedArtistUuid)) {
+                // 🆕 세션 스토리지 초기화 후 새로운 UUID 저장
+                sessionStorage.removeItem('currentArtistUuid')
+                sessionStorage.setItem('currentArtistUuid', extractedArtistUuid)
+                // 채팅 상대도 즉시 설정
+                setChatPeerUuid(extractedArtistUuid)
+                console.log('artistUuid 설정 완료:', extractedArtistUuid)
+              } else {
+                console.warn('추출된 artistUuid가 유효한 UUID 형식이 아닙니다:', extractedArtistUuid)
+                extractedArtistUuid = null
+              }
+            } else {
+              console.warn('sessionId에서 artistUuid를 추출할 수 없습니다:', sessionId)
             }
           } catch (error) {
             console.warn('sessionId에서 artistUuid 추출 실패:', error)
@@ -336,9 +458,18 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
         console.log('기본 API로 팬 토큰 발급 시작')
 
         // sessionStorage에서 artistUuid 가져오기 (SSE 토큰에서 추출한 것)
-        const artistUuid =
-          sessionStorage.getItem('currentArtistUuid') ||
-          '44444444-4444-4444-4444-444444444444'
+        const artistUuid = sessionStorage.getItem('currentArtistUuid')
+        
+        // UUID 형식 검증
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+        if (!artistUuid || !uuidRegex.test(artistUuid)) {
+          console.warn('유효하지 않은 artistUuid:', artistUuid)
+          // 잘못된 UUID 제거
+          sessionStorage.removeItem('currentArtistUuid')
+          throw new Error('유효한 아티스트 UUID가 설정되지 않았습니다. 대기실에서 다시 접속해주세요.')
+        }
+        
+        extractedArtistUuid = artistUuid
         console.log('사용할 artistUuid:', artistUuid)
 
         const tokenResponse = await eventAPI.getFanConnectionToken(
@@ -353,6 +484,13 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
 
         tokenToUse = tokenResponse.result.token
         sessionIdToUse = tokenResponse.result.token
+        // 채팅 상대 설정 (팬 → 아티스트)
+        setChatPeerUuid(artistUuid)
+      }
+
+      // 🆕 artistUuid가 설정되지 않은 경우 에러 처리
+      if (!extractedArtistUuid) {
+        throw new Error('아티스트 UUID를 추출할 수 없습니다. SSE 토큰을 확인해주세요.')
       }
 
       // 2. OpenVidu 연결
@@ -377,6 +515,24 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
 
       // 6. SSE 연결 시작 (OpenVidu 연결 성공 후) 🆕
       connectToSSE(eventId)
+      // 6-1. 다음 아티스트 전환 시 채팅 상대 초기화 준비
+      // 다음 아티스트 토큰 수신 시 connectToSSE 내부에서 disconnectFromVideoRoom 후 재연결
+      // 재연결 경로에서 sessionId 파싱 또는 API로 받은 artistUuid로 setChatPeerUuid를 갱신함
+
+      // 7. 아티스트인 경우 종료 signal 리스너 등록
+      if (useAuthStore.getState().user?.role === 'ARTIST' && session) {
+        session.on('signal:event-ended', (event: any) => {
+          console.log('아티스트 - 종료 signal 수신:', event)
+          
+          // 세션 정리
+          get().disconnectFromVideoRoom()
+          
+          // 홈페이지로 이동
+          console.log('홈페이지로 이동')
+          window.location.href = '/'
+        })
+        console.log('아티스트 종료 signal 리스너 등록 완료')
+      }
 
       console.log('팬 영상통화 및 SSE 연결 완료')
     } catch (error) {
@@ -391,6 +547,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setStream(null)
       setCamOn(false)
       setMicOn(false)
+      setChatPeerUuid(null)
     } finally {
       setIsConnecting(false)
     }
@@ -443,6 +600,9 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       // SSE 연결 해제 🆕
       disconnectFromSSE()
 
+      // 🆕 세션 스토리지 정리
+      sessionStorage.removeItem('currentArtistUuid')
+
       // 상태 초기화
       setSession(null)
       setPublisher(null)
@@ -450,6 +610,8 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setCamOn(false)
       setMicOn(false)
       setConnectionError(null)
+      // 채팅 상대 해제
+      set({ chatPeerUuid: null })
 
       console.log('팬 영상통화 및 SSE 연결 해제 완료')
     } catch (error) {

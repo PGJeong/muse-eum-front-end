@@ -24,7 +24,7 @@ const Navigation: React.FC = () => {
     // 동적 경로 패턴들
     const hideNavigationPatterns = [
       /^\/waiting-room\/.*$/,
-      /^\/video-room$/,
+      /^\/video-room\/.*$/,
       /^\/artist-video-room\/.*$/,
     ]
     
