@@ -1,10 +1,5 @@
 import type { User } from '@/types/auth'
 
-function normalizeRole(role?: string): string {
-  if (!role) return ''
-  return role.replace(/^ROLE_/i, '').toUpperCase()
-}
-
 /**
  * 사용자 역할 관련 유틸리티 함수들
  */
