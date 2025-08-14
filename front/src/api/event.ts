@@ -38,6 +38,12 @@ const EVENT_ENDPOINTS = {
   PHOTOBOOK_DETAIL: (id: string) => `/photobooks/${id}/smile/view-mode`,
 } as const
 
+// 세션 종료 엔드포인트 추가
+const END_WAITING_ROOM: (eventId: number) => string = (eventId) =>
+  `/rooms/waiting-room/events/${eventId}`
+const END_VIDEO_SESSION: (eventId: number) => string = (eventId) =>
+  `/rooms/events/${eventId}`
+
 export const eventAPI = {
   // ==================== 이벤트 CRUD ====================
 
@@ -305,6 +311,34 @@ export const eventAPI = {
   startFanEntry: async (eventId: number): Promise<ApiResponse> => {
     const response = await apiClient.post(`/rooms/events/${eventId}/start`)
     return response.data
+  },
+
+  /**
+   * 대기실 세션 종료
+   * DELETE /api/v1/rooms/waiting-room/events/{eventId}
+   */
+  endWaitingRoom: async (eventId: number): Promise<ApiResponse> => {
+    try {
+      const response = await apiClient.delete(END_WAITING_ROOM(eventId))
+      return response.data
+    } catch (error) {
+      console.error('대기실 세션 종료 실패:', error)
+      throw error
+    }
+  },
+
+  /**
+   * 영통팬싸 세션 종료
+   * DELETE /api/v1/rooms/events/{eventId}
+   */
+  endVideoSession: async (eventId: number): Promise<ApiResponse> => {
+    try {
+      const response = await apiClient.delete(END_VIDEO_SESSION(eventId))
+      return response.data
+    } catch (error) {
+      console.error('영통팬싸 세션 종료 실패:', error)
+      throw error
+    }
   },
 
   getFanConnectionToken: async (

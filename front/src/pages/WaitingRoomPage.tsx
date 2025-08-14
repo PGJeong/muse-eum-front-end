@@ -10,12 +10,16 @@ import TutorialModal from '../components/modals/tutorial/TutorialModal'
 import { useWaitingRoomStore } from '../store/useWaitingRoomStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { useAuthStore } from '../store/useAuthStore'
+import useSSEStore from '../store/useSSEStore'
 import type { TutorialStep } from '../types/tutorial.types'
 
 const WaitingRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
   const { isAuthenticated, user } = useAuthStore()
-  const navigate = useNavigate() // 🆕 네비게이션 훅
+  const navigate = useNavigate()
+  
+  // SSE 상태 관리
+  const { initialize, connect: connectSSE } = useSSEStore()
 
   const {
     // 기본 상태
@@ -83,6 +87,11 @@ const WaitingRoomPage: React.FC = () => {
     },
   ]
 
+  // SSE 초기화 (App 레벨에서 한 번만)
+  useEffect(() => {
+    initialize()
+  }, [])
+  
   useEffect(() => {
     if (
       eventId &&
@@ -91,18 +100,23 @@ const WaitingRoomPage: React.FC = () => {
       !stream &&
       sseConnectionStatus !== 'connected'
     ) {
-      console.log('페이지 로드 시 대기실 및 SSE 자동 연결 시작')
+      console.log('[WaitingRoomPage] 페이지 로드 시 대기실 연결 시작')
       connectToWaitingRoom(eventId)
+      
+      // SSE 연결도 시작 (useSSEStore 사용)
+      connectSSE(parseInt(eventId))
     }
 
     return () => {
-      // 🆕 실제 언마운트일 때만 해제 (의존성 변화로 인한 재실행은 무시)
+      // 언마운트 시 OpenVidu 연결만 해제 (SSE 연결 유지)
       if (!eventId || !isAuthenticated) {
-        console.log('페이지 언마운트 시 대기실 및 SSE 연결 해제')
+        console.log('[WaitingRoomPage] 페이지 언마운트 시 OpenVidu 연결 해제')
+        // disconnectFromWaitingRoom()에서 SSE 해제 부분이 제거되었으므로 
+        // OpenVidu만 해제됨
         disconnectFromWaitingRoom()
       }
     }
-  }, [eventId, isAuthenticated])
+  }, [eventId, isAuthenticated, connectSSE])
 
   // 🆕 nextToken 감지해서 페이지 이동 (역할별 라우팅)
   useEffect(() => {

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Renderer, Program, Mesh, Triangle, Color } from 'ogl'
 import CircularGallery from '../components/CircularGallery'
 import CardSwap, { Card } from '@/components/CardSwap'
@@ -264,6 +265,7 @@ interface ApiResponse {
 }
 
 const HomePage: React.FC = () => {
+  const navigate = useNavigate()
   const [isAuthenticated] = useState(false)
   const [user] = useState<{ role: string } | null>(null)
   const [events, setEvents] = useState<Event[]>([])
@@ -363,8 +365,12 @@ const HomePage: React.FC = () => {
   }))
 
   const handleNavigation = (path: string) => {
-    console.log(`Navigate to: ${path}`)
-    // 실제 환경에서는 react-router의 navigate 사용
+    // 비로그인 상태에서 /enter 접근 시 로그인 페이지로 리다이렉트
+    if (path === '/enter' && !localStorage.getItem('accessToken')) {
+      navigate('/login')
+      return
+    }
+    navigate(path)
   }
 
   return (
@@ -399,10 +405,10 @@ const HomePage: React.FC = () => {
                 {!isAuthenticated ? (
                   <>
                     <button
-                      onClick={() => handleNavigation('/login')}
-                      className="bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#420335] transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform backdrop-blur-sm"
+                      onClick={() => handleNavigation('/enter')}
+                      className="bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/80 hover:text-[#520542] hover:border-2 hover:border-[#520542] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
                     >
-                      지금 시작하기
+                      지금 입장하기
                     </button>
                     <button
                       onClick={() => handleNavigation('/events')}
@@ -430,6 +436,24 @@ const HomePage: React.FC = () => {
               </div>
             </div>
           </div>
+          
+          {/* Scroll indicator at bottom */}
+          <div className="absolute bottom-8 left-0 right-0 flex flex-col items-center gap-2 animate-bounce">
+            <p className="text-lg text-gray-700 font-medium">아래로 스크롤하여 더 많은 내용을 확인하세요</p>
+            <svg 
+              className="w-8 h-8 text-[#520542]" 
+              fill="none" 
+              stroke="currentColor" 
+              viewBox="0 0 24 24"
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={2} 
+                d="M19 14l-7 7m0 0l-7-7m7 7V3" 
+              />
+            </svg>
+          </div>
         </section>
 
         {/* Features Section */}
@@ -438,10 +462,10 @@ const HomePage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 w-full">
               {/* Left side - Text */}
               <div className="flex flex-col justify-center px-4 lg:px-8">
-                <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6 drop-shadow-md">
+                <h2 className="text-4xl lg:text-5xl font-bold text-[#31003C] mb-6 drop-shadow-md">
                   특별한 경험을 만나보세요
                 </h2>
-                <p className="text-xl lg:text-2xl text-gray-700 leading-relaxed drop-shadow-sm">
+                <p className="text-xl lg:text-2xl text-[#31003C] leading-relaxed drop-shadow-sm">
                   MUSE:EUM만의 독특한 기능들로 잊을 수 없는 추억을 만들어보세요
                 </p>
                 {/* <div className="mt-8 space-y-4">
@@ -603,10 +627,10 @@ const HomePage: React.FC = () => {
 
               {/* Right side - Text */}
               <div className="flex flex-col justify-center px-4 lg:px-8">
-                <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6 drop-shadow-md">
+                <h2 className="text-4xl lg:text-5xl font-bold text-[#31003C] mb-6 drop-shadow-md">
                   특별한 순간을 포토북으로
                 </h2>
-                <p className="text-xl lg:text-2xl text-gray-700 leading-relaxed drop-shadow-sm mb-8">
+                <p className="text-xl lg:text-2xl text-[#31003C] leading-relaxed drop-shadow-sm mb-8">
                   아티스트와의 소중한 추억을 아름다운 포토북으로 영원히 간직하세요
                 </p>
                 {/* <div className="space-y-6">
@@ -647,11 +671,11 @@ const HomePage: React.FC = () => {
         <section className="snap-start h-screen bg-white/40 backdrop-blur-sm relative overflow-hidden pt-20">
           {/* Header - Absolute positioned to not interfere with gallery */}
           <div className="absolute top-32 left-0 right-0 z-20 text-center">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4 drop-shadow-md">
+            <h2 className="text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md">
               전체 이벤트 목록
             </h2>
-            <p className="text-xl text-gray-700 max-w-2xl mx-auto drop-shadow-sm">
-              마우스로 드래그하거나 휠을 사용해서 이벤트들을 둘러보세요
+            <p className="text-xl text-[#31003C] max-w-2xl mx-auto drop-shadow-sm">
+              마우스로 드래그해서 이벤트들을 둘러보세요
             </p>
           </div>
 
@@ -698,9 +722,9 @@ const HomePage: React.FC = () => {
           <div className="absolute bottom-8 left-0 right-0 z-20 text-center">
             <button
               onClick={() => handleNavigation('/events')}
-              className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm"
+              className="inline-flex items-center bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/80 hover:text-[#520542] hover:border-2 hover:border-[#520542] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
             >
-              더 많은 이벤트 보기
+              더 많은 이벤트 보러가기
               <svg
                 className="ml-2 w-5 h-5"
                 fill="none"

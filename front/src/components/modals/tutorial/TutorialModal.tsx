@@ -341,6 +341,28 @@ const TutorialModal: React.FC<TutorialModalProps> = ({
           <button
             style={{
               padding: '8px 16px',
+              backgroundColor: 'transparent',
+              color: 'rgba(255, 255, 255, 0.7)',
+              border: 'none',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              fontSize: '13px',
+              textDecoration: 'underline',
+              transition: 'all 0.2s ease',
+            }}
+            onClick={onClose}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = 'white'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = 'rgba(255, 255, 255, 0.7)'
+            }}
+          >
+            건너뛰기
+          </button>
+          <button
+            style={{
+              padding: '8px 16px',
               backgroundColor: 'white',
               color: '#4a5568',
               border: 'none',

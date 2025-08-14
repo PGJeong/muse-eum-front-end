@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { eventAPI } from '../api/event'
+import React, { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { archiveAPI } from '../api/archive'
 import { useAuthStore } from '../store/useAuthStore'
-import type { Photobook, PhotobookSearchParams } from '../types/photobook'
+import type { Photobook, PhotobookSearchParams, PaginatedPhotobookListItem } from '../types/photobook'
 
 const ArchivePage: React.FC = () => {
   const [photobooks, setPhotobooks] = useState<Photobook[]>([])
@@ -10,68 +10,114 @@ const ArchivePage: React.FC = () => {
   const [searchParams, setSearchParams] = useState<PhotobookSearchParams>({
     eventName: ''
   })
-  const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest')
+  const [isSorting, setIsSorting] = useState(false)
+  const [isProcessingClick, setIsProcessingClick] = useState(false)
   
+
+
   // 인증 상태 가져오기
   const { isAuthenticated, checkTokenStorage } = useAuthStore()
+  const navigate = useNavigate()
+  const latestRequestIdRef = useRef(0)
 
-  // 실제 API 호출로 아카이브 목록 가져오기
-  useEffect(() => {
-    const fetchArchives = async () => {
-      try {
-        setIsLoading(true)
-        setError(null)
-        
-        // 토큰 상태 확인
-        const hasToken = checkTokenStorage()
-        const accessToken = localStorage.getItem('accessToken')
-        
-        console.log('아카이브 API 호출 전 토큰 상태:')
-        console.log('- 인증 상태:', isAuthenticated)
-        console.log('- 토큰 존재 여부:', hasToken)
-        console.log('- 액세스 토큰:', accessToken ? '존재' : '없음')
-        
-        if (!hasToken || !accessToken) {
-          setError('인증 토큰이 없습니다. 다시 로그인해주세요.')
-          setIsLoading(false)
+  // 포토북 페이지네이션 목록 가져오기 (모든 정렬에 사용)
+  const fetchPhotobooks = async (sort: 'latest' | 'oldest') => {
+    try {
+      const requestId = ++latestRequestIdRef.current
+      setIsSorting(true)
+      setError(null)
+      
+      // 토큰 상태 확인
+      const hasToken = checkTokenStorage()
+      const accessToken = localStorage.getItem('accessToken')
+      
+      console.log('아카이브 API 호출 전 토큰 상태:')
+      console.log('- 인증 상태:', isAuthenticated)
+      console.log('- 토큰 존재 여부:', hasToken)
+      console.log('- 액세스 토큰:', accessToken ? '존재' : '없음')
+      
+      if (!hasToken || !accessToken) {
+        setError('인증 토큰이 없습니다. 다시 로그인해주세요.')
+        setIsSorting(false)
+        return
+      }
+      
+      // 모든 정렬에 대해 getPaginatedPhotobooks API 사용
+      const response = await archiveAPI.getPaginatedPhotobooks(undefined, sort)
+      
+      console.log('아카이브 API 응답:')
+      console.log('- 응답 데이터:', response)
+      console.log('- 정렬 방식:', sort)
+      
+      if (response.isSuccess) {
+        // 다른 요청이 더 나중에 시작되었으면 이 응답은 무시
+        if (requestId !== latestRequestIdRef.current) {
           return
         }
-        
-        const response = await eventAPI.getMyArchives()
-        
-        console.log('아카이브 API 응답:')
-        console.log('- 응답 데이터:', response)
-        
-        if (response.isSuccess) {
-          // 백엔드 응답을 프론트엔드 형식으로 변환
-          const convertedPhotobooks: Photobook[] = response.result.photobookList.map((item) => ({
-            id: item.photobookId.toString(),
-            title: item.eventName,
-            artist: '아티스트', // 백엔드에서 제공하지 않는 정보
-            coverImage: `https://via.placeholder.com/300x400/6366f1/ffffff?text=${encodeURIComponent(item.eventName)}`,
-            releaseDate: '2024-01-01', // 백엔드에서 제공하지 않는 정보
-            eventName: item.eventName,
-            description: `${item.eventName}에 대한 설명입니다.`,
-            members: [], // 백엔드에서 제공하지 않는 정보
-            smileDetectionCompleted: false // 백엔드에서 제공하지 않는 정보
-          }))
-          
-          setPhotobooks(convertedPhotobooks)
-          setFilteredPhotobooks(convertedPhotobooks)
-        } else {
-          setError('아카이브를 불러오는데 실패했습니다.')
-        }
-      } catch (err) {
-        console.error('아카이브 로딩 에러:', err)
-        setError('아카이브를 불러오는데 실패했습니다.')
-      } finally {
-        setIsLoading(false)
-      }
-    }
+        // 백엔드 응답을 프론트엔드 형식으로 변환
+        const convertedPhotobooks: Photobook[] = response.result.content.map((item: PaginatedPhotobookListItem) => ({
+          id: item.photobookId.toString(),
+          title: item.eventName,
+          artist: '', // 백엔드에서 제공하지 않는 정보
+          coverImage: item.imageUrl ?? '/vite.svg', // 이미지가 없을 경우 기본 이미지 사용
+          releaseDate: item.startAt, // 백엔드에서 제공되는 이벤트 시작일 사용
+          eventName: item.eventName,
+          description: `${item.eventName}에 대한 설명입니다.`,
+          members: [], // 백엔드에서 제공하지 않는 정보
+          smileDetectionCompleted: false // 백엔드에서 제공하지 않는 정보
+        }))
 
-    fetchArchives()
+        // 안전성을 위해 프론트에서도 시작일 기준으로 재정렬
+        const sortedPhotobooks = [...convertedPhotobooks].sort((a, b) => {
+          const aTime = new Date(a.releaseDate).getTime()
+          const bTime = new Date(b.releaseDate).getTime()
+          return sort === 'latest' ? bTime - aTime : aTime - bTime
+        })
+        
+        setPhotobooks(sortedPhotobooks)
+        setFilteredPhotobooks(sortedPhotobooks)
+      } else {
+        setError('아카이브를 불러오는데 실패했습니다.')
+      }
+    } catch (err) {
+      console.error('아카이브 로딩 에러:', err)
+      setError('아카이브를 불러오는데 실패했습니다.')
+    } finally {
+      setIsSorting(false)
+    }
+  }
+
+  // 초기 로딩
+  useEffect(() => {
+    fetchPhotobooks('latest')
   }, [isAuthenticated, checkTokenStorage])
+
+  // 정렬 핸들러
+  const handleSortChange = async (newSort: 'latest' | 'oldest') => {
+    setSortOrder(newSort)
+    await fetchPhotobooks(newSort)
+  }
+
+  // 포토북 클릭 핸들러 - 포토북 상세 페이지로 이동
+  const handlePhotobookClick = async (photobookId: string, event: React.MouseEvent) => {
+    event.preventDefault()
+    if (isProcessingClick) return
+
+    try {
+      setIsProcessingClick(true)
+      // 포토북 상세 페이지로 이동
+      navigate(`/archive/${photobookId}`)
+    } catch (err) {
+      console.error('포토북 클릭 처리 중 에러:', err)
+      navigate(`/archive/${photobookId}`)
+    } finally {
+      setIsProcessingClick(false)
+    }
+  }
+
+
 
   // 검색 필터링
   useEffect(() => {
@@ -97,7 +143,7 @@ const ArchivePage: React.FC = () => {
     setSearchParams({ eventName: '' })
   }
 
-  if (isLoading) {
+  if (isSorting) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
         <div className="text-center">
@@ -141,7 +187,7 @@ const ArchivePage: React.FC = () => {
           </p>
         </div>
 
-        {/* 검색 섹션 */}
+        {/* 검색 및 정렬 섹션 */}
         <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">이벤트 검색</h2>
           <div className="flex flex-col sm:flex-row gap-4">
@@ -170,15 +216,50 @@ const ArchivePage: React.FC = () => {
               </button>
             </div>
           </div>
+          
+          {/* 정렬 버튼 */}
+          <div className="mt-4 pt-4 border-t border-gray-200">
+            <h3 className="text-sm font-medium text-gray-700 mb-3">정렬</h3>
+            <div className="flex gap-2">
+              <button
+                onClick={() => handleSortChange('latest')}
+                disabled={isSorting}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  sortOrder === 'latest'
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                } ${isSorting ? 'opacity-50 cursor-not-allowed' : ''}`}
+              >
+                최신순
+              </button>
+              <button
+                onClick={() => handleSortChange('oldest')}
+                disabled={isSorting}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  sortOrder === 'oldest'
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                } ${isSorting ? 'opacity-50 cursor-not-allowed' : ''}`}
+              >
+                오래된 순
+              </button>
+            </div>
+            {isSorting && (
+              <div className="mt-2 text-sm text-purple-600 flex items-center">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600 mr-2"></div>
+                정렬 중...
+              </div>
+            )}
+          </div>
         </div>
 
         {/* 포토북 그리드 */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filteredPhotobooks.map((photobook) => (
-            <Link
+            <div
               key={photobook.id}
-              to={`/archive/${photobook.id}`}
-              className="group bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+              onClick={(e) => handlePhotobookClick(photobook.id, e)}
+              className="group bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-105 cursor-pointer"
             >
               <div className="aspect-[3/4] overflow-hidden">
                 <img
@@ -195,7 +276,12 @@ const ArchivePage: React.FC = () => {
                 <p className="text-purple-600 text-xs font-medium mb-1">{photobook.eventName}</p>
                 <p className="text-gray-500 text-xs">{photobook.releaseDate}</p>
               </div>
-            </Link>
+              {isProcessingClick && (
+                <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                </div>
+              )}
+            </div>
           ))}
         </div>
 
@@ -212,6 +298,8 @@ const ArchivePage: React.FC = () => {
           </div>
         )}
       </div>
+
+
     </div>
   )
 }

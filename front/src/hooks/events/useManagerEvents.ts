@@ -39,6 +39,8 @@ interface UseManagerEventsReturn {
   handleCreateVideoSession: (eventId: number) => void
   handleCreateWaitingRoom: (eventId: number) => void
   handleStartFanEntry: (eventId: number) => void
+  handleEndWaitingRoom: (eventId: number) => void
+  handleEndVideoSession: (eventId: number) => void
 }
 
 const DEFAULT_PAGE_SIZE = 10
@@ -334,6 +336,76 @@ export const useManagerEvents = (): UseManagerEventsReturn => {
     }
   }, [])
 
+  // 대기실 세션 종료 핸들러
+  const handleEndWaitingRoom = useCallback(async (eventId: number) => {
+    try {
+      console.log('=== 대기실 세션 종료 디버깅 ===')
+      console.log('전달받은 eventId:', eventId)
+
+      // 로딩 토스트 시작
+      const toastId = toast.loading('대기실 세션을 종료하는 중...')
+
+      // 실제 API 호출
+      const response = await eventAPI.endWaitingRoom(eventId)
+      
+      if (response.isSuccess) {
+        toast.success('대기실 세션이 종료되었습니다!', { id: toastId })
+        
+        // 필요시 이벤트 목록 새로고침
+        // loadEvents(true)
+      }
+    } catch (err: any) {
+      console.error('=== 대기실 세션 종료 에러 ===')
+      console.error('eventId:', eventId)
+      console.error('전체 에러:', err)
+
+      if (err?.response?.status === 404) {
+        toast.error('대기실을 찾을 수 없습니다.')
+      } else if (err?.response?.status === 401) {
+        toast.error('로그인이 필요합니다.')
+      } else if (err?.response?.status === 403) {
+        toast.error('매니저 권한이 필요합니다.')
+      } else {
+        toast.error('대기실 세션 종료에 실패했습니다. 다시 시도해주세요.')
+      }
+    }
+  }, [])
+
+  // 영통팬싸 세션 종료 핸들러
+  const handleEndVideoSession = useCallback(async (eventId: number) => {
+    try {
+      console.log('=== 영통팬싸 세션 종료 디버깅 ===')
+      console.log('전달받은 eventId:', eventId)
+
+      // 로딩 토스트 시작
+      const toastId = toast.loading('영통팬싸 세션을 종료하는 중...')
+
+      // 실제 API 호출
+      const response = await eventAPI.endVideoSession(eventId)
+      
+      if (response.isSuccess) {
+        toast.success('영통팬싸 세션이 종료되었습니다!', { id: toastId })
+        
+        // 필요시 이벤트 목록 새로고침
+        // loadEvents(true)
+      }
+    } catch (err: any) {
+      console.error('=== 영통팬싸 세션 종료 에러 ===')
+      console.error('eventId:', eventId)
+      console.error('전체 에러:', err)
+
+      if (err?.response?.status === 404) {
+        toast.error('영상통화 세션을 찾을 수 없습니다.')
+      } else if (err?.response?.status === 401) {
+        toast.error('로그인이 필요합니다.')
+      } else if (err?.response?.status === 403) {
+        toast.error('매니저 권한이 필요합니다.')
+      } else {
+        toast.error('영통팬싸 세션 종료에 실패했습니다. 다시 시도해주세요.')
+      }
+    }
+  }, [])
+
   return {
     events,
     filteredEvents,
@@ -352,5 +424,7 @@ export const useManagerEvents = (): UseManagerEventsReturn => {
     handleCreateVideoSession,
     handleCreateWaitingRoom,
     handleStartFanEntry,
+    handleEndWaitingRoom,
+    handleEndVideoSession,
   }
 }
