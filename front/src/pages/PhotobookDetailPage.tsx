@@ -949,7 +949,7 @@ const PhotobookDetailPage: React.FC = () => {
                                      onClick={() => handleVideoEdit(video.url)}
                                      className="px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition-colors text-sm"
                                    >
-                                     편집하기
+                                     편집
                                    </button>
                                  </div>
                                </div>
