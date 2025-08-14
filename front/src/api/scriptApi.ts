@@ -25,6 +25,22 @@ export interface ArtistScriptResult {
   content: string
 }
 
+// 스크립트 어시스턴트 요청 타입
+export interface ScriptAssistantRequest {
+  fanUuid: string
+  artistUuid: string
+  question: string
+}
+
+// 스크립트 어시스턴트 응답 타입
+export interface ScriptAssistantResponse {
+  httpStatus: string
+  isSuccess: boolean
+  message: string
+  code: number
+  result: string
+}
+
 export const scriptAPI = {
   // 전체 대본 목록 조회: events/{eventId}/scripts
   async getEventScripts(eventId: number) {
@@ -64,6 +80,15 @@ export const scriptAPI = {
     const { data } = await apiClient.post<BaseApiResponse<ArtistScriptResult>>(
       `/events/${eventId}/scripts/artists/${artistUuid}`,
       { artistUuid, content: '' }
+    )
+    return data
+  },
+
+  // 스크립트 어시스턴트 API: events/script-assistant
+  async getScriptAssistant(request: ScriptAssistantRequest) {
+    const { data } = await apiClient.post<ScriptAssistantResponse>(
+      `/events/script-assistant`,
+      request,
     )
     return data
   },

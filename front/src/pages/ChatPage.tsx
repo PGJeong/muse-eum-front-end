@@ -12,9 +12,8 @@ import { isManager } from '@/utils/role'
 
 const ChatPage: React.FC = () => {
   const { user, isAuthenticated } = useAuthStore()
-  const { status, error, chats, selectedChatId, setSelectedChatId, upsertChatByPeerUuid, sendTextMessage } = useStompChat()
+  const { status, error, chats, selectedChatId, setSelectedChatId, sendTextMessage } = useStompChat()
   const [searchQuery, setSearchQuery] = useState('')
-  const [peerUuidInput, setPeerUuidInput] = useState('')
 
   // 매니저 권한 체크 (ROLE_ 접두사 등 다양한 표기 지원)
   if (!isAuthenticated || !user || !isManager(user)) {
@@ -121,46 +120,33 @@ const ChatPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 overflow-hidden chat-container pt-nav">
-      <div className="max-w-7xl mx-auto h-screen p-2 sm:p-4">
-        <div className="flex h-full bg-white rounded-lg shadow-lg overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav">
+      <div className="max-w-7xl mx-auto h-screen p-4 lg:p-6">
+        <div className="flex h-full bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
           {/* 왼쪽 패널 - 채팅 목록 */}
-          <div className="w-full sm:w-1/3 flex flex-col bg-gray-50 min-h-0">
-            {/* 검색 바 */}
-            <div className="flex-shrink-0 p-4 sm:p-6 bg-white border-b border-gray-200">
-              <div className="space-y-3">
-                <SearchBar
-                  placeholder="사용자를 입력해주세요."
-                  onSearch={setSearchQuery}
-                />
-                <div className="flex gap-2">
-                  <input
-                    value={peerUuidInput}
-                    onChange={(e) => setPeerUuidInput(e.target.value)}
-                    placeholder="상대 UUID를 입력 후 시작"
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  />
-                  <button
-                    className="px-3 py-2 bg-blue-500 text-white text-sm rounded-md disabled:opacity-50"
-                    disabled={!peerUuidInput.trim()}
-                    onClick={() => {
-                      const uuid = peerUuidInput.trim()
-                      if (!uuid) return
-                      upsertChatByPeerUuid(uuid)
-                      setPeerUuidInput('')
-                    }}
-                  >
-                    대화 시작
-                  </button>
-                </div>
-                <div className="flex items-center justify-between text-xs text-gray-600">
-                  <div>
-                    상태: {status === 'connected' ? '연결됨' : status === 'error' ? '오류' : '연결 중'}
-                  </div>
-                  <div className="truncate">
-                    내 UUID: <span className="font-mono">{user?.uuid}</span>
-                  </div>
-                </div>
+          <div className="w-full sm:w-1/3 flex flex-col bg-white min-h-0">
+                         {/* 헤더 */}
+             <div className="flex-shrink-0 p-6 bg-gradient-to-r from-blue-600 to-blue-700">
+               <div className="space-y-4">
+                 <div className="flex items-center space-x-3">
+                   <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                     <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                     </svg>
+                   </div>
+                   <div>
+                     <h1 className="text-xl font-bold text-white">1:1 채팅 관리</h1>
+                     <p className="text-blue-100 text-sm">사용자와 직접 소통하세요</p>
+                   </div>
+                 </div>
+                
+                                 {/* 검색 */}
+                 <div className="space-y-3">
+                   <SearchBar
+                     placeholder="사용자 이름으로 검색..."
+                     onSearch={setSearchQuery}
+                   />
+                 </div>
               </div>
             </div>
             
@@ -177,7 +163,7 @@ const ChatPage: React.FC = () => {
           </div>
 
           {/* 오른쪽 패널 - 채팅 대화 */}
-          <div className="hidden sm:flex flex-1 bg-white border-l border-gray-200 min-h-0">
+          <div className="hidden sm:flex flex-1 bg-gray-50 min-h-0">
             <ChatConversation selectedChat={selectedChat} sendTextMessage={sendTextMessage} />
           </div>
         </div>
