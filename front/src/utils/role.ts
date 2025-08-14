@@ -15,7 +15,11 @@ function normalizeRole(role?: string): string {
  * @returns 팬이면 true
  */
 export function isFan(user: User): boolean {
-  return normalizeRole(user.role) === 'FAN' || user.userType === 'fan'
+  if (!user) return false
+  
+  // role 필드를 기준으로 확인 (대문자)
+  const normalizedRole = user.role?.toUpperCase()
+  return normalizedRole === 'FAN' || normalizedRole === 'ROLE_FAN'
 }
 
 /**
@@ -24,7 +28,11 @@ export function isFan(user: User): boolean {
  * @returns 매니저이면 true
  */
 export function isManager(user: User): boolean {
-  return normalizeRole(user.role) === 'MANAGER' || user.userType === 'manager'
+  if (!user) return false
+  
+  // role 필드를 기준으로 확인 (대문자)
+  const normalizedRole = user.role?.toUpperCase()
+  return normalizedRole === 'MANAGER' || normalizedRole === 'ROLE_MANAGER'
 }
 
 /**
@@ -33,7 +41,11 @@ export function isManager(user: User): boolean {
  * @returns 아티스트이면 true
  */
 export function isArtist(user: User): boolean {
-  return normalizeRole(user.role) === 'ARTIST' || user.userType === 'artist'
+  if (!user) return false
+  
+  // role 필드를 기준으로 확인 (대문자)
+  const normalizedRole = user.role?.toUpperCase()
+  return normalizedRole === 'ARTIST' || normalizedRole === 'ROLE_ARTIST'
 }
 
 /**
@@ -42,7 +54,8 @@ export function isArtist(user: User): boolean {
  * @returns 역할 (대문자)
  */
 export function getUserRole(user: User): string {
-  return normalizeRole(user.role) || user.userType.toUpperCase()
+  if (!user) return ''
+  return user.role?.toUpperCase() || ''
 }
 
 /**
