@@ -75,7 +75,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
       case 'WAITING':
         return '예정'
       case 'ONGOING':
-        return '진행중'
+        return '진행 중'
       case 'ENDED':
         return '완료'
       default:

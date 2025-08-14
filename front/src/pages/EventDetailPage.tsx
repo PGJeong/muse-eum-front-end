@@ -75,7 +75,7 @@ const EventDetailPage = () => {
       case 'WAITING':
         return '예정'
       case 'ONGOING':
-        return 'ONGOING'
+        return '진행 중'
       case 'ENDED':
         return '완료'
       default:
@@ -222,7 +222,7 @@ const EventDetailPage = () => {
   }
 
   return (
-    <div className="pt-nav">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           {/* 이벤트 이미지 */}
