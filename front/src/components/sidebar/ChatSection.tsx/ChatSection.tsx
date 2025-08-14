@@ -6,6 +6,23 @@ import { useArtistVideoRoomStore } from '@/store/useArtistVideoRoomStore'
 import { useAuthStore } from '@/store/useAuthStore'
 
 const ChatSection: React.FC = () => {
+  // 공통 버튼 스타일 (ControlBar와 동일)
+  const baseButtonStyle: React.CSSProperties = {
+    border: '1px solid #e5e7eb',
+    borderRadius: '20px',
+    padding: '8px 16px',
+    cursor: 'pointer',
+    fontSize: '12px',
+    fontWeight: '500',
+    transition: 'all 0.15s ease',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    letterSpacing: '0.3px',
+    textTransform: 'uppercase',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backdropFilter: 'blur(10px)',
+  }
   const { user } = useAuthStore()
   const { chatPeerUuid: waitingPeer } = useWaitingRoomStore()
   const { chatPeerUuid: videoPeer } = useVideoRoomStore()
@@ -51,21 +68,24 @@ const ChatSection: React.FC = () => {
     <div
       data-tutorial="chat-section"
       style={{
-        border: '2px solid #999',
-        backgroundColor: 'white',
+        border: '1px solid #e1e4e8',
+        backgroundColor: '#ffffff',
+        borderRadius: '6px',
         height: '50%',
         display: 'flex',
         flexDirection: 'column',
+        overflow: 'hidden',
       }}
     >
       <div
         style={{
-          backgroundColor: '#e9e9e9',
-          padding: '8px 12px',
-          borderBottom: '1px solid #999',
-          fontWeight: 'bold',
-          fontSize: '16px',
-          textAlign: 'center',
+          backgroundColor: '#fafbfc',
+          padding: '12px 16px',
+          borderBottom: '1px solid #e1e4e8',
+          fontWeight: '600',
+          fontSize: '14px',
+          color: '#24292f',
+          letterSpacing: '0.3px',
         }}
       >
         채팅
@@ -75,9 +95,9 @@ const ChatSection: React.FC = () => {
       <div
         style={{
           flex: 1,
-          padding: '12px',
+          padding: '16px',
           overflowY: 'auto',
-          backgroundColor: '#fafafa',
+          backgroundColor: '#f6f8fa',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-end',
@@ -88,8 +108,12 @@ const ChatSection: React.FC = () => {
           <div style={{
             alignSelf: 'center',
             fontSize: '12px',
-            color: status === 'error' ? '#c62828' : '#666',
-            marginBottom: '8px'
+            color: status === 'error' ? '#ef4444' : '#656d76',
+            marginBottom: '12px',
+            padding: '8px 12px',
+            backgroundColor: 'rgba(255, 255, 255, 0.7)',
+            borderRadius: '12px',
+            backdropFilter: 'blur(4px)',
           }}>
             {status === 'connecting' && '채팅 서버 연결 중...'}
             {status === 'idle' && '채팅 대기 중'}
@@ -105,14 +129,17 @@ const ChatSection: React.FC = () => {
               <div
                 key={m.id}
                 style={{
-                  backgroundColor: m.senderId === user?.uuid ? '#dcf8c6' : '#ffffff',
-                  padding: '8px 12px',
-                  borderRadius: '16px',
-                  marginBottom: '8px',
-                  fontSize: '14px',
-                  maxWidth: '80%',
+                  backgroundColor: m.senderId === user?.uuid ? '#31003C' : '#ffffff',
+                  color: m.senderId === user?.uuid ? '#ffffff' : '#24292f',
+                  padding: '10px 14px',
+                  borderRadius: '18px',
+                  marginBottom: '10px',
+                  fontSize: '13px',
+                  maxWidth: '75%',
                   marginLeft: m.senderId === user?.uuid ? 'auto' : '0',
-                  border: m.senderId === user?.uuid ? 'none' : '1px solid #ddd',
+                  border: m.senderId === user?.uuid ? 'none' : '1px solid #e1e4e8',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
+                  lineHeight: '1.4',
                 }}
               >
                 {m.content}
@@ -125,10 +152,11 @@ const ChatSection: React.FC = () => {
       <form
         onSubmit={handleSubmit}
         style={{
-          padding: '12px',
-          borderTop: '1px solid #ddd',
+          padding: '16px',
+          borderTop: '1px solid #e1e4e8',
           display: 'flex',
-          gap: '6px',
+          gap: '8px',
+          backgroundColor: '#fafbfc',
         }}
       >
         <input
@@ -138,31 +166,53 @@ const ChatSection: React.FC = () => {
           placeholder="메시지를 입력하세요..."
           style={{
             flex: 1,
-            padding: '8px 12px',
-            border: '1px solid #ddd',
+            padding: '10px 16px',
+            border: '1px solid #e1e4e8',
             borderRadius: '20px',
-            fontSize: '12px',
+            fontSize: '13px',
             outline: 'none',
+            backgroundColor: '#ffffff',
+            color: '#24292f',
+            transition: 'all 0.15s ease',
+          }}
+          onFocus={(e) => {
+            e.target.style.borderColor = '#31003C'
+            e.target.style.boxShadow = '0 0 0 3px rgba(49, 0, 60, 0.1)'
+          }}
+          onBlur={(e) => {
+            e.target.style.borderColor = '#e1e4e8'
+            e.target.style.boxShadow = 'none'
           }}
         />
         <button
           type="submit"
           disabled={!input.trim() || !selectedChatId || status !== 'connected'}
+          onMouseEnter={(e) => {
+            if (!e.currentTarget.disabled) {
+              e.currentTarget.style.backgroundColor = '#1f002a'
+              e.currentTarget.style.transform = 'scale(1.02)'
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (!e.currentTarget.disabled) {
+              e.currentTarget.style.backgroundColor = '#31003C'
+              e.currentTarget.style.transform = 'scale(1)'
+            }
+          }}
           style={{
+            ...baseButtonStyle,
             backgroundColor:
               input.trim() && selectedChatId && status === 'connected'
-                ? '#666'
-                : '#ccc',
-            color: 'white',
-            padding: '8px 12px',
-            border: 'none',
-            borderRadius: '20px',
-            fontSize: '12px',
+                ? '#31003C'
+                : '#9ca3af',
+            color: '#ffffff',
+            borderColor: 'transparent',
+            minWidth: '60px',
             cursor:
               input.trim() && selectedChatId && status === 'connected'
                 ? 'pointer'
                 : 'not-allowed',
-            minWidth: '50px',
+            textTransform: 'none',
           }}
         >
           전송
