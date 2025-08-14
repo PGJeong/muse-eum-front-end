@@ -9,6 +9,8 @@ interface EventDetailCardProps {
   onWriteScript?: (eventId: number) => void
   onSecondAction?: (eventId: number) => void
   onStartFanEntry?: (eventId: number) => void
+  onEndWaitingRoom?: (eventId: number) => void
+  onEndVideoSession?: (eventId: number) => void
   primaryActionText?: string
   secondActionText?: string
   isManager?: boolean
@@ -20,6 +22,8 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
   onWriteScript,
   onSecondAction,
   onStartFanEntry,
+  onEndWaitingRoom,
+  onEndVideoSession,
   primaryActionText,
   secondActionText = '대본 작성하기',
   isManager = false,
@@ -224,6 +228,35 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                 >
                   {getFanEntryButtonText()}
                 </button>
+
+                {/* 세션 종료 버튼들 (가로 배치) */}
+                <div className="grid grid-cols-2 gap-3">
+                  {/* 대기실 세션 종료 버튼 */}
+                  <button
+                    onClick={() => onEndWaitingRoom && onEndWaitingRoom(event.id)}
+                    disabled={event.status === 'ENDED' || !onEndWaitingRoom}
+                    className={`py-3 px-4 rounded-lg font-medium border transition-colors ${
+                      event.status === 'ENDED' || !onEndWaitingRoom
+                        ? 'border-gray-300 text-gray-400 cursor-not-allowed'
+                        : 'border-red-300 text-red-700 hover:bg-red-50'
+                    }`}
+                  >
+                    대기실 세션 종료하기
+                  </button>
+
+                  {/* 영통팬싸 세션 종료 버튼 */}
+                  <button
+                    onClick={() => onEndVideoSession && onEndVideoSession(event.id)}
+                    disabled={event.status === 'ENDED' || !onEndVideoSession}
+                    className={`py-3 px-4 rounded-lg font-medium border transition-colors ${
+                      event.status === 'ENDED' || !onEndVideoSession
+                        ? 'border-gray-300 text-gray-400 cursor-not-allowed'
+                        : 'border-red-300 text-red-700 hover:bg-red-50'
+                    }`}
+                  >
+                    영통팬싸 세션 종료하기
+                  </button>
+                </div>
               </>
             ) : (
               <>
