@@ -132,9 +132,11 @@ export const useMyEvents = (): UseMyEventsReturn => {
         }))
 
         // 401 에러인 경우 로그인 페이지로 리다이렉트
-        if (apiError?.response?.status === 401) {
+        // axios 인터셉터에서 처리된 에러도 확인
+        if (apiError?.response?.status === 401 || errorMessage.includes('로그인이 필요')) {
+          console.log('401 에러 감지, 로그인 페이지로 이동')
           setTimeout(() => {
-            navigate('/login')
+            navigate('/login', { replace: true })
           }, 2000)
         }
       } finally {

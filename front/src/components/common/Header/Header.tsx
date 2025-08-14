@@ -59,14 +59,15 @@ const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
             marginBottom: '3px',
             fontSize: '11px',
             whiteSpace: 'nowrap',
+            color: '#31003C'
           }}
         >
-          (250726) 운유 (ONEW) 2ND ALBUM [PERCENT] 발매기념 팬싸인회
+          (251105) 더보이즈 The 10th Mini Album [a;effect] 발매 기념 2부 영상통화 팬사인회 이벤트
         </div>
         <div
           data-tutorial="timer"
           style={{
-            border: '2px solid #000',
+            border: '2px solid #31003C',
             padding: '6px 16px',
             fontSize: '20px',
             fontWeight: 'bold',

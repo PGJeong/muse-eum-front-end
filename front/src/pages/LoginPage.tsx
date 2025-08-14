@@ -432,7 +432,7 @@ const LoginPage: React.FC = () => {
                 <div className="text-lg">
                   <a
                     href="#"
-                    className="font-semibold text-purple-600 hover:text-purple-500 transition-colors duration-200"
+                    className="font-semibold text-[#5D3067] hover:text-[#420335] transition-colors duration-200"
                   >
                     비밀번호 찾기
                   </a>
@@ -451,7 +451,7 @@ const LoginPage: React.FC = () => {
                 계정이 없으신가요?{' '}
                 <Link
                   to="/signup"
-                  className="font-semibold text-purple-600 hover:text-purple-500 transition-colors duration-200"
+                  className="font-semibold text-[#5D3067] hover:text-[#420335] transition-colors duration-200"
                 >
                   회원가입하기
                 </Link>

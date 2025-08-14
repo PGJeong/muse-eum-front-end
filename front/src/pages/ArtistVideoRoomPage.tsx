@@ -27,6 +27,8 @@ const ArtistVideoRoomPage: React.FC = () => {
     currentPhotoIndex,
     isConnecting,
     connectionError,
+    sseConnectionStatus,
+    nextToken,
     // setMicOn,
     setTranslationOn,
     setSidebarOpen,
@@ -248,6 +250,34 @@ const ArtistVideoRoomPage: React.FC = () => {
             >
               {connectionError ? '연결 오류' : 'OpenVidu 연결됨'}
             </div>
+            {/* SSE 상태 표시 */}
+            <div
+              style={{
+                border: '1px solid #666',
+                padding: '4px 10px',
+                backgroundColor:
+                  sseConnectionStatus === 'connected'
+                    ? '#e8f5e8'
+                    : sseConnectionStatus === 'connecting'
+                      ? '#fff3cd'
+                      : sseConnectionStatus === 'error'
+                        ? '#ffebee'
+                        : '#f5f5f5',
+                marginBottom: '3px',
+                fontSize: '12px',
+                whiteSpace: 'nowrap',
+                color:
+                  sseConnectionStatus === 'connected'
+                    ? '#2e7d32'
+                    : sseConnectionStatus === 'connecting'
+                      ? '#856404'
+                      : sseConnectionStatus === 'error'
+                        ? '#c62828'
+                        : '#666',
+              }}
+            >
+              SSE {sseConnectionStatus}
+            </div>
             {/* 🆕 토큰 정보 표시 (개발 환경에서만) */}
             {process.env.NODE_ENV === 'development' && artistToken && (
               <div
@@ -262,6 +292,22 @@ const ArtistVideoRoomPage: React.FC = () => {
                 }}
               >
                 SSE 토큰 사용
+              </div>
+            )}
+            {/* NEXT_ARTIST_TOKEN 수신 표시 (아티스트용) */}
+            {nextToken && (
+              <div
+                style={{
+                  border: '1px solid #666',
+                  padding: '4px 10px',
+                  backgroundColor: '#fff3e0',
+                  marginBottom: '3px',
+                  fontSize: '12px',
+                  whiteSpace: 'nowrap',
+                  color: '#e65100',
+                }}
+              >
+                🔄 팬 전환 신호 수신 (세션 유지)
               </div>
             )}
           </>

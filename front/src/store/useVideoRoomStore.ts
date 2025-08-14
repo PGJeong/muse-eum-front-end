@@ -4,6 +4,7 @@ import { openViduService } from '../services/OpenViduService'
 import { eventAPI } from '../api/event'
 import { sseManager } from '../utils/sseManager'
 import { useAuthStore } from './useAuthStore'
+import useSSEStore from './useSSEStore'
 import type { ConnectionStatus } from '@/types/common'
 
 interface VideoRoomState {
@@ -57,14 +58,14 @@ interface VideoRoomState {
   setFanList: (fanList: any[]) => void
   setChatPeerUuid: (uuid: string | null) => void
   connectToSSE: (eventId: string) => void
-  disconnectFromSSE: () => void
-
+  
   // 복합 액션
   toggleCamera: () => Promise<void>
   toggleMicrophone: () => void
   resetPhotoMode: () => void
   connectToVideoRoom: (eventId: string, providedToken?: string) => Promise<void>
   disconnectFromVideoRoom: () => void
+  disconnectOpenViduSession: () => void
 }
 
 export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
@@ -129,7 +130,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
   // 채팅 상대 UUID setter
   setChatPeerUuid: (uuid: string | null) => set({ chatPeerUuid: uuid }),
 
-  // SSE 연결 함수 🆕
+  // SSE 연결 함수 (useSSEStore 사용)
   connectToSSE: (eventId: string) => {
     const {
       setSseConnectionStatus,
@@ -149,20 +150,19 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
     }
 
     console.log(
-      `영상통화에서 SSE 연결 시작 - User: ${user.role}, Event: ${eventId}`,
+      `[VideoRoom] SSE 연결 시작 - User: ${user.role}, Event: ${eventId}`,
     )
 
     setSseConnectionStatus('connecting')
 
-    // fetch 기반 연결
-    sseManager
-      .connect(parseInt(eventId))
+    // useSSEStore를 통한 연결
+    useSSEStore.getState().connect(parseInt(eventId))
       .then(() => {
-        console.log('영상통화에서 SSE 연결 성공')
+        console.log('[VideoRoom] SSE 연결 성공')
         setSseConnectionStatus('connected')
       })
       .catch((error) => {
-        console.error('영상통화에서 SSE 연결 실패:', error)
+        console.error('[VideoRoom] SSE 연결 실패:', error)
         setSseConnectionStatus('error')
       })
 
@@ -175,11 +175,11 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
           console.log('영상통화에서 다음 아티스트 토큰 수신:', payload.data)
           setNextToken(payload.data)
 
-          // 🆕 현재 영상통화 세션 종료 후 새 세션 시작
-          console.log('현재 영상통화 종료 후 새 아티스트로 전환 시작')
+          // OpenVidu 세션만 종료 (SSE 연결 유지)
+          console.log('현재 영상통화 세션 종료 후 새 아티스트로 전환 시작')
 
-          // 현재 세션 종료
-          get().disconnectFromVideoRoom()
+          // OpenVidu 세션만 종료
+          get().disconnectOpenViduSession()
 
           // 잠시 후 새 세션 시작: 새 아티스트 UUID를 sessionId에서 파싱하여 채팅 상대 갱신
           setTimeout(() => {
@@ -270,8 +270,8 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
 
           // 잠시 대기 후 세션 정리 (signal이 전송될 시간 확보)
           setTimeout(() => {
-            // 현재 영상통화 세션 정리
-            get().disconnectFromVideoRoom()
+            // OpenVidu 세션만 정리 (SSE 연결 유지)
+            get().disconnectOpenViduSession()
 
             // 아카이브 페이지로 이동
             console.log('아카이브 페이지로 이동')
@@ -323,28 +323,6 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
     }
   },
 
-  // SSE 연결 해제 🆕
-  disconnectFromSSE: () => {
-    const {
-      setSseConnectionStatus,
-      setNextToken,
-      setQueuePosition,
-      setIsMyTurn,
-      setRoomStatus,
-      setFanList,
-    } = get()
-
-    console.log('영상통화에서 SSE 연결 해제')
-    sseManager.disconnect()
-
-    // SSE 상태 초기화
-    setSseConnectionStatus('disconnected')
-    setNextToken(null)
-    setQueuePosition(null)
-    setIsMyTurn(false)
-    setRoomStatus(null)
-    setFanList([])
-  },
 
   // OpenVidu 영상통화 연결 (SSE 연결 포함) 🆕
   connectToVideoRoom: async (eventId: string, providedToken?: string) => {
@@ -524,7 +502,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
         session.on('signal:event-ended', (event: any) => {
           console.log('아티스트 - 종료 signal 수신:', event)
           
-          // 세션 정리
+          // 전체 세션 정리
           get().disconnectFromVideoRoom()
           
           // 홈페이지로 이동
@@ -581,8 +559,8 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
     }
   },
 
-  // 영상통화 연결 해제 (SSE 연결 해제 포함) 🆕
-  disconnectFromVideoRoom: () => {
+  // OpenVidu 세션만 해제 (새로 추가된 함수)
+  disconnectOpenViduSession: () => {
     const {
       setSession,
       setPublisher,
@@ -590,32 +568,44 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setCamOn,
       setMicOn,
       setConnectionError,
-      disconnectFromSSE,
     } = get()
 
     try {
-      // OpenVidu 연결 해제
+      // OpenVidu 연결만 해제
       openViduService.disconnect()
 
-      // SSE 연결 해제 🆕
-      disconnectFromSSE()
-
-      // 🆕 세션 스토리지 정리
+      // 세션 스토리지 정리
       sessionStorage.removeItem('currentArtistUuid')
 
-      // 상태 초기화
+      // OpenVidu 관련 상태만 초기화
       setSession(null)
       setPublisher(null)
       setStream(null)
       setCamOn(false)
       setMicOn(false)
       setConnectionError(null)
-      // 채팅 상대 해제
       set({ chatPeerUuid: null })
 
-      console.log('팬 영상통화 및 SSE 연결 해제 완료')
+      console.log('[VideoRoom] OpenVidu 세션 해제 완료 (SSE 연결 유지)')
     } catch (error) {
-      console.error('팬 영상통화 연결 해제 중 오류:', error)
+      console.error('[VideoRoom] OpenVidu 세션 해제 중 오류:', error)
+    }
+  },
+
+  // 전체 연결 해제 (SSE 포함)
+  disconnectFromVideoRoom: () => {
+    const { disconnectOpenViduSession } = get()
+
+    try {
+      // OpenVidu 세션 해제
+      disconnectOpenViduSession()
+
+      // SSE 연결도 해제 (CALL_END 또는 브라우저 종료 시에만 사용)
+      useSSEStore.getState().disconnect()
+
+      console.log('[VideoRoom] 전체 연결 해제 완료')
+    } catch (error) {
+      console.error('[VideoRoom] 전체 연결 해제 중 오류:', error)
     }
   },
 

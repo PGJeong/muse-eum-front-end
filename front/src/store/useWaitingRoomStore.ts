@@ -5,6 +5,7 @@ import { openViduService } from '../services/OpenViduService'
 import { eventAPI } from '../api/event'
 import { sseManager } from '../utils/sseManager'
 import { useAuthStore } from './useAuthStore'
+import useSSEStore from './useSSEStore'
 import type { ConnectionStatus } from '@/types/common'
 
 interface WaitingRoomState {
@@ -56,7 +57,6 @@ interface WaitingRoomState {
   setFanList: (fanList: any[]) => void
   setChatPeerUuid: (uuid: string | null) => void
   connectToSSE: (eventId: string) => void
-  disconnectFromSSE: () => void
 
   // OpenVidu 복합 액션
   connectToWaitingRoom: (eventId: string) => Promise<void>
@@ -115,7 +115,7 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
   setFanList: (fanList) => set({ fanList }),
   setChatPeerUuid: (uuid) => set({ chatPeerUuid: uuid }),
 
-  // SSE 연결 함수 (fetch 기반)
+  // SSE 연결 함수 (useSSEStore 사용)
   connectToSSE: (eventId: string) => {
     const {
       setSseConnectionStatus,
@@ -132,19 +132,18 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
       return
     }
 
-    console.log(`SSE 연결 시작 - User: ${user.role}, Event: ${eventId}`)
+    console.log(`[WaitingRoom] SSE 연결 시작 - User: ${user.role}, Event: ${eventId}`)
 
     setSseConnectionStatus('connecting')
 
-    // fetch 기반 연결 (Promise 기반)
-    sseManager
-      .connect(parseInt(eventId))
+    // useSSEStore를 통한 연결
+    useSSEStore.getState().connect(parseInt(eventId))
       .then(() => {
-        console.log('SSE 연결 성공')
+        console.log('[WaitingRoom] SSE 연결 성공')
         setSseConnectionStatus('connected')
       })
       .catch((error) => {
-        console.error('SSE 연결 실패:', error)
+        console.error('[WaitingRoom] SSE 연결 실패:', error)
         setSseConnectionStatus('error')
       })
 
@@ -157,9 +156,11 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
           console.log('다음 아티스트 토큰 수신:', payload.data)
           setNextToken(payload.data)
 
-          // 🆕 페이지 전환 로직 추가
+          // React Router를 통한 페이지 전환 (SSE 연결 유지)
           console.log('아티스트 영상통화로 페이지 이동 시작')
-          window.location.href = `/video-room/${eventId}?token=${encodeURIComponent(payload.data)}`
+          // 여기서는 navigate 함수를 직접 사용할 수 없으므로, 
+          // 이 이벤트를 처리하는 컴포넌트에서 navigation 처리해야 함
+          // window.location.href 제거됨
         } catch (error) {
           console.error('토큰 파싱 오류:', error)
         }
@@ -223,28 +224,6 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
     }
   },
 
-  // SSE 연결 해제
-  disconnectFromSSE: () => {
-    const {
-      setSseConnectionStatus,
-      setNextToken,
-      setQueuePosition,
-      setIsMyTurn,
-      setRoomStatus,
-      setFanList,
-    } = get()
-
-    console.log('SSE 연결 해제')
-    sseManager.disconnect()
-
-    // SSE 상태 초기화
-    setSseConnectionStatus('disconnected')
-    setNextToken(null)
-    setQueuePosition(null)
-    setIsMyTurn(false)
-    setRoomStatus(null)
-    setFanList([])
-  },
 
   // OpenVidu 대기실 연결 (SSE 연결 포함)
   connectToWaitingRoom: async (eventId: string) => {
@@ -367,15 +346,13 @@ export const useWaitingRoomStore = create<WaitingRoomState>((set, get) => ({
       setCamOn,
       setMicOn,
       setConnectionError,
-      disconnectFromSSE,
     } = get()
 
     try {
       // OpenVidu 연결 해제
       openViduService.disconnect()
 
-      // SSE 연결 해제
-      disconnectFromSSE()
+      // SSE 연결 해제 제거 (연결 유지)
 
       // 상태 초기화
       setSession(null)

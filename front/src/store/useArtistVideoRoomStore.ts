@@ -3,6 +3,10 @@ import { create } from 'zustand'
 import { Session, Publisher } from 'openvidu-browser'
 import { openViduService } from '../services/OpenViduService'
 import { eventAPI } from '../api/event'
+import { sseManager } from '../utils/sseManager'
+import { useAuthStore } from './useAuthStore'
+import useSSEStore from './useSSEStore'
+import type { ConnectionStatus } from '@/types/common'
 
 interface VideoRoomState {
   // 기본 상태
@@ -21,6 +25,10 @@ interface VideoRoomState {
   isConnecting: boolean
   connectionError: string | null
 
+  // SSE 관련 상태
+  sseConnectionStatus: ConnectionStatus
+  nextToken: string | null
+
   // Actions
   setMicOn: (value: boolean) => void
   setCamOn: (value: boolean) => void
@@ -34,6 +42,11 @@ interface VideoRoomState {
   setPublisher: (publisher: Publisher | null) => void
   setIsConnecting: (value: boolean) => void
   setConnectionError: (error: string | null) => void
+
+  // SSE Actions
+  setSseConnectionStatus: (status: ConnectionStatus) => void
+  setNextToken: (token: string | null) => void
+  connectToSSE: (eventId: string) => void
 
   // 채팅 상대 UUID (아티스트 ↔ 팬 1:1 채팅용)
   chatPeerUuid: string | null
@@ -62,6 +75,10 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   isConnecting: false,
   connectionError: null,
 
+  // SSE 초기 상태
+  sseConnectionStatus: 'disconnected',
+  nextToken: null,
+
    // 채팅 상대 UUID 초기값
   chatPeerUuid: null,
 
@@ -78,7 +95,69 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   setPublisher: (publisher) => set({ publisher }),
   setIsConnecting: (value) => set({ isConnecting: value }),
   setConnectionError: (error) => set({ connectionError: error }),
+
+  // SSE setter들
+  setSseConnectionStatus: (status) => set({ sseConnectionStatus: status }),
+  setNextToken: (token) => set({ nextToken: token }),
   setChatPeerUuid: (uuid) => set({ chatPeerUuid: uuid }),
+
+  // SSE 연결 함수 (아티스트용)
+  connectToSSE: (eventId: string) => {
+    const {
+      setSseConnectionStatus,
+      setNextToken,
+    } = get()
+    const { user } = useAuthStore.getState()
+
+    if (!user) {
+      console.error('[ArtistVideoRoom] 사용자 정보가 없어 SSE 연결 불가')
+      return
+    }
+
+    console.log(`[ArtistVideoRoom] SSE 연결 시작 - User: ${user.role}, Event: ${eventId}`)
+
+    setSseConnectionStatus('connecting')
+
+    // useSSEStore를 통한 연결
+    useSSEStore.getState().connect(parseInt(eventId))
+      .then(() => {
+        console.log('[ArtistVideoRoom] SSE 연결 성공')
+        setSseConnectionStatus('connected')
+      })
+      .catch((error) => {
+        console.error('[ArtistVideoRoom] SSE 연결 실패:', error)
+        setSseConnectionStatus('error')
+      })
+
+    // 아티스트용 이벤트 리스너 설정
+    if (user.role === 'ARTIST') {
+      // 🔥 중요: 아티스트는 NEXT_ARTIST_TOKEN을 받아도 세션을 나가지 않음!
+      sseManager.addEventListener('NEXT_ARTIST_TOKEN', (event) => {
+        try {
+          const payload = JSON.parse(event.data)
+          console.log('[ArtistVideoRoom] NEXT_ARTIST_TOKEN 수신 (아티스트는 세션 유지):', payload.data)
+          setNextToken(payload.data)
+          
+          // 🔥 아티스트는 세션을 나가지 않고 현재 세션에서 다음 팬을 기다림!
+          console.log('[ArtistVideoRoom] 아티스트는 현재 세션에서 다음 팬을 기다립니다.')
+          
+        } catch (error) {
+          console.error('[ArtistVideoRoom] NEXT_ARTIST_TOKEN 파싱 오류:', error)
+        }
+      })
+
+      // 아티스트용 세션 제어 이벤트
+      sseManager.addEventListener('SESSION_CONTROL', (event) => {
+        try {
+          const control = JSON.parse(event.data)
+          console.log('[ArtistVideoRoom] 세션 제어 이벤트:', control)
+          // 아티스트 세션 제어 로직 추가 가능
+        } catch (error) {
+          console.error('[ArtistVideoRoom] 세션 제어 파싱 오류:', error)
+        }
+      })
+    }
+  },
 
   // 🆕 OpenVidu 영상통화 연결 (SSE 토큰 지원 추가)
   connectToVideoRoom: async (eventId: string, providedToken?: string) => {
@@ -177,7 +256,10 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
       setCamOn(true)
       setMicOn(true)
 
-      console.log('아티스트 영상통화 연결 완료')
+      // 6. SSE 연결 시작 (OpenVidu 연결 성공 후)
+      get().connectToSSE(eventId)
+
+      console.log('아티스트 영상통화 및 SSE 연결 완료')
     } catch (error) {
       console.error('아티스트 영상통화 연결 실패:', error)
       const errorMessage =
