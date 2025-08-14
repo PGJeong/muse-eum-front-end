@@ -258,7 +258,7 @@ const Navigation: React.FC = () => {
               </>
             )}
 
-            <NavLink to="/photo-book">아카이브</NavLink>
+            <NavLink to="/archive">아카이브</NavLink>
           </div>
 
           {/* Desktop Auth Section */}
@@ -334,7 +334,7 @@ const Navigation: React.FC = () => {
               )}
 
               <NavLink
-                to="/photo-book"
+                to="/archive"
                 isMobile
                 onClick={() => setIsMobileMenuOpen(false)}
               >
