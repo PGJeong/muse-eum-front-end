@@ -9,7 +9,6 @@ import ManagerFields from '@/components/mypage/ManagerFields'
 import ArtistFields from '@/components/mypage/ArtistFields'
 import PasswordChangeModal from '@/components/mypage/PasswordChangeModal'
 import SubmitButton from '@/components/forms/SubmitButton'
-import ErrorMessage from '@/components/forms/ErrorMessage'
 import type { MyPageData, MyPageUpdateRequest, PasswordChangeRequest } from '@/types/auth'
 import { getMyPageData, updateMyPageData, changePassword, deleteUser } from '@/api/auth'
 

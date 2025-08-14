@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { eventAPI } from '../api/event'
 import { scriptAPI } from '@/api/scriptApi'
+import { useAuthStore } from '@/store/useAuthStore'
 
 // 기존 Mock 타입 제거하고 실제 API 스펙 기반 타입 사용
 interface ArtistItem {
@@ -18,6 +19,7 @@ interface ScriptContentMap {
 const ScriptPage: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const eventId = id ? Number(id) : undefined
+  const { user } = useAuthStore()
   const [eventName, setEventName] = useState<string>('')
   const [artists, setArtists] = useState<ArtistItem[]>([])
   const [activeArtistUuid, setActiveArtistUuid] = useState<string>('')
@@ -84,7 +86,7 @@ const ScriptPage: React.FC = () => {
           const chatInit: { [k: string]: Array<{ type: 'user' | 'ai'; content: string }> } = {}
           const inputInit: { [k: string]: string } = {}
           sorted.forEach((a) => {
-            chatInit[a.artistUuid] = [{ type: 'ai', content: `${a.artistName}님 대본 작성을 도와드릴게요. 원하는 톤/키워드를 적어주세요.` }]
+            chatInit[a.artistUuid] = [{ type: 'ai', content: "대본 작성을 도와드릴게요. 원하는 키워드를 적어주세요." }]
             inputInit[a.artistUuid] = ''
           })
           setChatMessages(chatInit)
@@ -129,9 +131,16 @@ const ScriptPage: React.FC = () => {
     setChatInput(prev => ({ ...prev, [artistUuid]: value }))
   }
 
-  const handleSendMessage = (artistUuid: string) => {
+  const handleSendMessage = async (artistUuid: string) => {
     const message = chatInput[artistUuid]
     if (!message.trim()) return
+
+    // 사용자 정보 확인
+    if (!user?.uuid) {
+      console.error('사용자 UUID가 없습니다.')
+      setError('사용자 정보를 찾을 수 없습니다.')
+      return
+    }
 
     // 사용자 메시지 추가
     setChatMessages(prev => ({ ...prev, [artistUuid]: [...(prev[artistUuid] || []), { type: 'user', content: message }] }))
@@ -139,10 +148,35 @@ const ScriptPage: React.FC = () => {
     // 입력창 초기화
     setChatInput(prev => ({ ...prev, [artistUuid]: '' }))
 
-    // TODO: 실제 AI 응답 로직 구현
-    setTimeout(() => {
-      setChatMessages(prev => ({ ...prev, [artistUuid]: [...(prev[artistUuid] || []), { type: 'ai', content: 'AI 응답이 여기에 표시됩니다.' }] }))
-    }, 1000)
+    try {
+      // 스크립트 어시스턴트 API 호출
+      const response = await scriptAPI.getScriptAssistant({
+        fanUuid: user.uuid,
+        artistUuid: artistUuid,
+        question: message
+      })
+
+      if (response.isSuccess) {
+        // AI 응답 추가
+        setChatMessages(prev => ({ 
+          ...prev, 
+          [artistUuid]: [...(prev[artistUuid] || []), { type: 'ai', content: response.result }] 
+        }))
+      } else {
+        // API 에러 처리
+        console.error('스크립트 어시스턴트 API 에러:', response.message)
+        setChatMessages(prev => ({ 
+          ...prev, 
+          [artistUuid]: [...(prev[artistUuid] || []), { type: 'ai', content: '죄송합니다. 응답을 생성하는 중 오류가 발생했습니다.' }] 
+        }))
+      }
+    } catch (error) {
+      console.error('스크립트 어시스턴트 요청 실패:', error)
+      setChatMessages(prev => ({ 
+        ...prev, 
+        [artistUuid]: [...(prev[artistUuid] || []), { type: 'ai', content: '죄송합니다. 네트워크 오류가 발생했습니다.' }] 
+      }))
+    }
   }
 
 
@@ -343,16 +377,22 @@ const ScriptPage: React.FC = () => {
                         </span>
                       </div>
 
-                      {/* 대화창 */}
-                      <div className="flex-1 space-y-3 overflow-y-auto mb-4">
-                        {chatMessages[artist.artistUuid]?.map((msg, index) => (
-                          <div key={index} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
-                            <div className={`max-w-xs p-3 rounded-lg ${msg.type === 'user' ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-800'}`}>
-                              {msg.content}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                                             {/* 대화창 */}
+                       <div className="flex-1 space-y-3 overflow-y-auto mb-4">
+                         {chatMessages[artist.artistUuid]?.map((msg, index) => (
+                           <div key={index} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
+                             <div className={`max-w-[280px] p-3 rounded-lg break-words text-left ${
+                               msg.type === 'user' 
+                                 ? 'bg-purple-600 text-white rounded-br-md' 
+                                 : 'bg-gray-100 text-gray-800 rounded-bl-md border border-gray-200'
+                             }`}>
+                               <div className="text-sm leading-relaxed whitespace-pre-wrap">
+                                 {msg.content}
+                               </div>
+                             </div>
+                           </div>
+                         ))}
+                       </div>
 
                       {/* 입력창 */}
                       <div className="flex gap-2">

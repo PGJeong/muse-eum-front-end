@@ -1,5 +1,4 @@
 import React, { useCallback } from 'react'
-import SelectField from '@/components/forms/SelectField'
 
 interface FanFieldsProps {
   language: string | undefined
