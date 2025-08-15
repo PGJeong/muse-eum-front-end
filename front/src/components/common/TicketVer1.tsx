@@ -11,7 +11,7 @@ interface TicketVer1Props {
 }
 
 const TicketVer1: React.FC<TicketVer1Props> = ({
-  photobookId,
+  photobookId: _photobookId,
   eventTitle,
   eventDate,
   location,

@@ -130,7 +130,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
       <div className="flex flex-col lg:flex-row gap-8">
         {/* 왼쪽: 이벤트 이미지 */}
         <div className="flex-shrink-0">
-          <div className="w-full lg:w-64 h-48 lg:h-64 bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg overflow-hidden border border-gray-200 group-hover:border-purple-300 transition-colors">
+          <div className="w-full lg:w-64 aspect-[4/5] bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg overflow-hidden border border-gray-200 group-hover:border-purple-300 transition-colors">
             {event.imageUrl ? (
               <img
                 src={event.imageUrl}

@@ -139,13 +139,10 @@ const ArchivePage: React.FC = () => {
     // 검색 로직은 이미 useEffect에서 처리됨
   }
 
-  const handleReset = () => {
-    setSearchParams({ eventName: '' })
-  }
 
   if (isSorting) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#FFAEC9] via-[#F9F2C9] to-[#CCE9FF] flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">아카이브를 불러오는 중...</p>
@@ -156,7 +153,7 @@ const ArchivePage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#FFAEC9] via-[#F9F2C9] to-[#CCE9FF] flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 mb-4">
             <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -177,7 +174,7 @@ const ArchivePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav">
+    <div className="min-h-screen bg-gradient-to-br from-[#FFAEC9] via-[#F9F2C9] to-[#CCE9FF] pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 섹션 */}
         <div className="mb-8">
@@ -234,7 +231,7 @@ const ArchivePage: React.FC = () => {
 
         {/* 포토북 티켓 그리드 */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-0">
-          {filteredPhotobooks.map((photobook, index) => {
+          {filteredPhotobooks.map((photobook) => {
             // 날짜 형식을 yyyy-mm-dd로 변환
             const formattedDate = new Date(photobook.releaseDate).toISOString().split('T')[0]
             // 시간을 hh:mm 형식으로 변환 (기본값 14:00)
