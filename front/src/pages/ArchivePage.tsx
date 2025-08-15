@@ -178,7 +178,7 @@ const ArchivePage: React.FC = () => {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 섹션 */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2 text-left">아카이브</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 text-left">아카이브</h1>
           <p className="text-lg text-gray-600 mb-4 text-left">
             <span className="font-semibold text-purple-600">{filteredPhotobooks.length}</span>개의 아카이브
           </p>
