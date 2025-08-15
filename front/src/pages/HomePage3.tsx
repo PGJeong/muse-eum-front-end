@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Renderer, Program, Mesh, Triangle, Color } from 'ogl'
 import EventCard from '../components/events/EventCard'
-import CardSwap, { Card } from '@/components/CardSwap'
 import InfiniteScroll from '@/components/InfiniteScroll'
 import { eventAPI } from '@/api/event'
 import type { Event } from '@/types/event'
@@ -318,7 +317,7 @@ const EventCardScroll: React.FC<{ events: Event[] }> = ({ events }) => {
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      <style jsx>{`
+      <style>{`
         div::-webkit-scrollbar {
           display: none;
         }
@@ -335,7 +334,7 @@ const EventCardScroll: React.FC<{ events: Event[] }> = ({ events }) => {
               id={event.id.toString()}
               title={event.name}
               date={event.startAt}
-              imageUrl={event.imageUrl}
+              imageUrl={event.imageUrl || ''}
               status={event.status}
             />
           </div>
@@ -352,7 +351,7 @@ const EventCardScroll: React.FC<{ events: Event[] }> = ({ events }) => {
               id={event.id.toString()}
               title={event.name}
               date={event.startAt}
-              imageUrl={event.imageUrl}
+              imageUrl={event.imageUrl || ''}
               status={event.status}
             />
           </div>
