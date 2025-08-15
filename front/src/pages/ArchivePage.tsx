@@ -16,6 +16,13 @@ const ArchivePage: React.FC = () => {
   const [isSorting, setIsSorting] = useState(false)
   const [isProcessingClick, setIsProcessingClick] = useState(false)
   
+  // 페이지네이션 상태 추가
+  const [currentPage, setCurrentPage] = useState(1) // 1부터 시작 (API 기본값과 맞춤)
+  const [hasMore, setHasMore] = useState(true)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [totalElements, setTotalElements] = useState(0) // 전체 아카이브 개수
+  const pageSize = 8
+  
 
 
   // 인증 상태 가져오기
@@ -23,11 +30,49 @@ const ArchivePage: React.FC = () => {
   const navigate = useNavigate()
   const latestRequestIdRef = useRef(0)
 
+  // 총 아카이브 개수 가져오기
+  const fetchTotalCount = async () => {
+    try {
+      const hasToken = checkTokenStorage()
+      const accessToken = localStorage.getItem('accessToken')
+      
+      if (!hasToken || !accessToken) {
+        return
+      }
+      
+      const response = await fetch('/api/v1/photobooks', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      })
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      
+      const data = await response.json()
+      console.log('총 아카이브 개수 API 응답:', data)
+      
+      if (data.isSuccess) {
+        setTotalElements(data.result.totalCount || 0)
+      }
+    } catch (err) {
+      console.error('총 아카이브 개수 로딩 에러:', err)
+    }
+  }
+
   // 포토북 페이지네이션 목록 가져오기 (모든 정렬에 사용)
-  const fetchPhotobooks = async (sort: 'latest' | 'oldest') => {
+  const fetchPhotobooks = async (sort: 'latest' | 'oldest', page: number = 1, append: boolean = false) => {
     try {
       const requestId = ++latestRequestIdRef.current
-      setIsSorting(true)
+      
+      if (page === 1) {
+        setIsSorting(true)
+      } else {
+        setIsLoadingMore(true)
+      }
       setError(null)
       
       // 토큰 상태 확인
@@ -42,23 +87,44 @@ const ArchivePage: React.FC = () => {
       if (!hasToken || !accessToken) {
         setError('인증 토큰이 없습니다. 다시 로그인해주세요.')
         setIsSorting(false)
+        setIsLoadingMore(false)
         return
       }
       
-      // 모든 정렬에 대해 getPaginatedPhotobooks API 사용
-      const response = await archiveAPI.getPaginatedPhotobooks(undefined, sort)
+      // 새로운 API 엔드포인트 사용
+      const params: Record<string, string> = {
+        keyword: searchParams.eventName || '',
+        sortBy: sort === 'latest' ? 'startAt,desc' : 'startAt,asc',
+        pageSize: pageSize.toString(),
+        pageNo: page.toString()
+      }
       
-      console.log('아카이브 API 응답:')
-      console.log('- 응답 데이터:', response)
-      console.log('- 정렬 방식:', sort)
+      console.log('아카이브 API 호출 파라미터:', params)
       
-      if (response.isSuccess) {
+      // 직접 API 호출
+      const response = await fetch('/api/v1/photobooks/page?' + new URLSearchParams(params), {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      })
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      
+      const data = await response.json()
+      console.log('아카이브 API 응답:', data)
+      
+      if (data.isSuccess) {
         // 다른 요청이 더 나중에 시작되었으면 이 응답은 무시
         if (requestId !== latestRequestIdRef.current) {
           return
         }
+        
         // 백엔드 응답을 프론트엔드 형식으로 변환
-        const convertedPhotobooks: Photobook[] = response.result.content.map((item: PaginatedPhotobookListItem) => ({
+        const convertedPhotobooks: Photobook[] = data.result.content.map((item: any) => ({
           id: item.photobookId.toString(),
           title: item.eventName,
           artist: '', // 백엔드에서 제공하지 않는 정보
@@ -70,15 +136,27 @@ const ArchivePage: React.FC = () => {
           smileDetectionCompleted: false // 백엔드에서 제공하지 않는 정보
         }))
 
-        // 안전성을 위해 프론트에서도 시작일 기준으로 재정렬
-        const sortedPhotobooks = [...convertedPhotobooks].sort((a, b) => {
-          const aTime = new Date(a.releaseDate).getTime()
-          const bTime = new Date(b.releaseDate).getTime()
-          return sort === 'latest' ? bTime - aTime : aTime - bTime
-        })
+        if (append) {
+          // 더보기: 기존 데이터에 추가 (중복 제거)
+          setPhotobooks(prev => {
+            const existingIds = new Set(prev.map(p => p.id))
+            const newPhotobooks = convertedPhotobooks.filter(p => !existingIds.has(p.id))
+            return [...prev, ...newPhotobooks]
+          })
+          setFilteredPhotobooks(prev => {
+            const existingIds = new Set(prev.map(p => p.id))
+            const newPhotobooks = convertedPhotobooks.filter(p => !existingIds.has(p.id))
+            return [...prev, ...newPhotobooks]
+          })
+        } else {
+          // 새로고침: 기존 데이터 교체
+          setPhotobooks(convertedPhotobooks)
+          setFilteredPhotobooks(convertedPhotobooks)
+        }
         
-        setPhotobooks(sortedPhotobooks)
-        setFilteredPhotobooks(sortedPhotobooks)
+        // 더 많은 데이터가 있는지 확인
+        setHasMore(data.result.content.length === pageSize)
+        setCurrentPage(page)
       } else {
         setError('아카이브를 불러오는데 실패했습니다.')
       }
@@ -87,18 +165,27 @@ const ArchivePage: React.FC = () => {
       setError('아카이브를 불러오는데 실패했습니다.')
     } finally {
       setIsSorting(false)
+      setIsLoadingMore(false)
     }
   }
 
   // 초기 로딩
   useEffect(() => {
-    fetchPhotobooks('latest')
+    setCurrentPage(1)
+    setHasMore(true)
+    setTotalElements(0)
+    fetchTotalCount() // 총 개수 먼저 가져오기
+    fetchPhotobooks('latest', 1, false)
   }, [isAuthenticated, checkTokenStorage])
 
   // 정렬 핸들러
   const handleSortChange = async (newSort: 'latest' | 'oldest') => {
     setSortOrder(newSort)
-    await fetchPhotobooks(newSort)
+    setCurrentPage(1)
+    setHasMore(true)
+    setTotalElements(0)
+    await fetchTotalCount() // 총 개수 다시 가져오기
+    await fetchPhotobooks(newSort, 1, false)
   }
 
   // 포토북 클릭 핸들러 - 포토북 상세 페이지로 이동
@@ -119,24 +206,24 @@ const ArchivePage: React.FC = () => {
 
 
 
-  // 검색 필터링
-  useEffect(() => {
-    const filtered = photobooks.filter(photobook => {
-      const eventMatch = !searchParams.eventName || 
-        photobook.eventName.toLowerCase().includes(searchParams.eventName.toLowerCase())
-      
-      return eventMatch
-    })
-    
-    setFilteredPhotobooks(filtered)
-  }, [photobooks, searchParams])
-
+  // 검색 핸들러
   const handleSearchChange = (value: string) => {
     setSearchParams({ eventName: value })
   }
 
-  const handleSearch = () => {
-    // 검색 로직은 이미 useEffect에서 처리됨
+  const handleSearch = async () => {
+    setCurrentPage(1)
+    setHasMore(true)
+    setTotalElements(0)
+    await fetchTotalCount() // 총 개수 다시 가져오기
+    await fetchPhotobooks(sortOrder, 1, false)
+  }
+
+  // 더보기 핸들러
+  const handleLoadMore = async () => {
+    if (!hasMore || isLoadingMore) return
+    console.log('더보기 클릭 - 현재 페이지:', currentPage, '다음 페이지:', currentPage + 1)
+    await fetchPhotobooks(sortOrder, currentPage + 1, true)
   }
 
 
@@ -180,7 +267,7 @@ const ArchivePage: React.FC = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2 text-left">아카이브</h1>
           <p className="text-lg text-gray-600 mb-4 text-left">
-            <span className="font-semibold text-purple-600">{filteredPhotobooks.length}</span>개의 아카이브
+            <span className="font-semibold text-purple-600">{totalElements}</span>개의 아카이브
           </p>
         </div>
 
@@ -250,14 +337,14 @@ const ArchivePage: React.FC = () => {
 
         {/* 포토북 티켓 그리드 */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-0">
-          {filteredPhotobooks.map((photobook) => {
+          {filteredPhotobooks.map((photobook, index) => {
             // 날짜 형식을 yyyy-mm-dd로 변환
             const formattedDate = new Date(photobook.releaseDate).toISOString().split('T')[0]
             // 시간을 hh:mm 형식으로 변환 (기본값 14:00)
             const eventTime = "14:00"
             
             return (
-              <div key={photobook.id} className="relative" style={{ zIndex: 1 }}>
+              <div key={`photobook-${photobook.id}-${index}`} className="relative" style={{ zIndex: 1 }}>
                 <TicketVer2
                   photobookId={photobook.id}
                   eventTitle={photobook.eventName}
@@ -276,8 +363,37 @@ const ArchivePage: React.FC = () => {
           })}
         </div>
 
+        {/* 더보기 버튼 */}
+        {hasMore && filteredPhotobooks.length > 0 && (
+          <div className="text-center mt-8">
+            <button
+              onClick={handleLoadMore}
+              disabled={isLoadingMore}
+              className={`inline-flex items-center px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
+                isLoadingMore
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-[#562F54] text-white hover:bg-[#462444] hover:scale-105 transform'
+              }`}
+            >
+              {isLoadingMore ? (
+                <>
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  로딩 중...
+                </>
+              ) : (
+                <>
+                  더보기
+                  <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </>
+              )}
+            </button>
+          </div>
+        )}
+
         {/* 검색 결과가 없을 때 */}
-        {filteredPhotobooks.length === 0 && (
+        {filteredPhotobooks.length === 0 && !isSorting && (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-4">
               <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
