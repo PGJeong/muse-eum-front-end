@@ -246,13 +246,13 @@ const ControlBar: React.FC<ControlBarProps> = ({
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.borderColor = sidebarOpen ? '#F9F2C9' : '#CCE9FF'
+            e.currentTarget.style.borderColor = sidebarOpen ? '#E0E8F0' : '#CCE9FF'
           }}
           style={{
             ...baseButtonStyle,
-            backgroundColor: sidebarOpen ? '#F9F2C9' : '#CCE9FF',
+            backgroundColor: sidebarOpen ? '#E0E8F0' : '#CCE9FF',
             color: sidebarOpen ? '#31003C' : '#31003C',
-            borderColor: sidebarOpen ? '#F9F2C9' : '#CCE9FF',
+            borderColor: sidebarOpen ? '#E0E8F0' : '#CCE9FF',
             minWidth: '80px',
             ...(sidebarOpen ? activeStyle : {}),
           }}
