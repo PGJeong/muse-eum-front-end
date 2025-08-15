@@ -20,24 +20,23 @@ const TicketVer2: React.FC<TicketVer2Props> = ({
   className = ''
 }) => {
   return (
-         <div 
-       className={`w-64 bg-white relative shadow-lg hover:shadow-xl transition-shadow duration-300 ${className}`}
-       onClick={onClick}
-       style={{ cursor: onClick ? 'pointer' : 'default' }}
-     >
-                           {/* Top Holes */}
-        <div className="absolute top-0 w-12 h-12 bg-gradient-to-br from-purple-50 to-pink-50 rounded-full z-10" style={{ left: '-24px', transform: 'translateY(-50%)' }}></div>
-        <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-gradient-to-br from-purple-50 to-pink-50 rounded-full z-10"></div>
-        <div className="absolute top-0 w-12 h-12 bg-gradient-to-br from-purple-50 to-pink-50 rounded-full z-10" style={{ right: '-24px', transform: 'translateY(-50%)' }}></div>
+             <div 
+      className={`w-64 bg-white relative shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 ${className}`}
+      onClick={onClick}
+      style={{ cursor: onClick ? 'pointer' : 'default' }}
+    >
+                                                                                                                                                                                                                                                                                                                                                                                                                                                               {/* Top Holes - 반원으로 변경 */}
+            <div className="absolute top-0 w-12 h-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-b-full z-20" style={{ left: '-24px' }}></div>
+            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-12 h-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-b-full z-20"></div>
+            <div className="absolute top-0 w-12 h-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-b-full z-20" style={{ right: '-24px' }}></div>
 
-      {/* Title Section */}
-      <div className="pt-12 px-6 pb-2">
-        <p className="text-gray-500 text-sm font-semibold">PHOTOBOOK ARCHIVE</p>
-        <p className="text-base font-bold text-gray-900 leading-tight">{eventTitle}</p>
-      </div>
+              {/* Title Section */}
+        <div className="pt-12 px-6 pb-0">
+          <p className="text-lg font-bold text-gray-900 leading-tight">{eventTitle}</p>
+        </div>
 
              {/* Poster/Image Section */}
-       <div className="px-6 py-4">
+       <div className="px-6 pt-5 pb-5">
          {imageUrl ? (
            <img 
              src={imageUrl} 
@@ -57,41 +56,22 @@ const TicketVer2: React.FC<TicketVer2Props> = ({
          )}
        </div>
 
-             {/* Info Section */}
-       <div className="px-6 py-4">
-         <table className="w-full text-sm mb-4">
-           <tr>
-             <th className="text-left w-1/2">DATE</th>
-             <th className="text-left w-1/2">TIME</th>
-           </tr>
-           <tr>
-             <td className="text-sm">{eventDate}</td>
-             <td className="text-sm">{eventTime}</td>
-           </tr>
-         </table>
-         
-         <table className="w-full text-sm">
-           <tr>
-             <th className="text-left w-1/2">TYPE</th>
-             <th className="text-left w-1/2">ID</th>
-           </tr>
-           <tr>
-             <td className="text-sm">ARCHIVE</td>
-             <td className="text-sm">{photobookId}</td>
-           </tr>
-         </table>
+       {/* Date Display Section - 이벤트 사진과 점선 사이 */}
+       <div className="px-6 pt-0 pb-6 text-center">
+         <div className="text-sm text-gray-600 font-semibold mb-0.5">DATE</div>
+         <div className="text-base text-gray-900">{eventDate} {eventTime}</div>
        </div>
 
-                                                       {/* Lower Holes */}
-         <div className="relative mx-6 border-t border-dashed border-gray-300">
-           <div className="absolute top-0 w-12 h-12 bg-gradient-to-br from-purple-50 to-pink-50 rounded-full z-10" style={{ left: '-48px', transform: 'translateY(-50%)' }}></div>
-           <div className="absolute top-0 w-12 h-12 bg-gradient-to-br from-purple-50 to-pink-50 rounded-full z-10" style={{ right: '-48px', transform: 'translateY(-50%)' }}></div>
-         </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                               {/* Lower Holes */}
+            <div className="relative mx-6 border-t border-dashed border-gray-300">
+              <div className="absolute top-0 w-12 h-12 bg-gradient-to-br from-purple-50 to-pink-50 rounded-full" style={{ left: '-48px', transform: 'translateY(-50%)', zIndex: 1 }}></div>
+              <div className="absolute top-0 w-12 h-12 bg-gradient-to-br from-purple-50 to-pink-50 rounded-full" style={{ right: '-48px', transform: 'translateY(-50%)', zIndex: 1 }}></div>
+            </div>
 
       {/* Serial/Barcode Section */}
-      <div className="px-6 py-4">
+      <div className="px-6 pt-6 pb-8">
         {/* Barcode */}
-        <div className="flex justify-center mb-4">
+        <div className="flex justify-center mb-2">
           <div className="flex">
             {Array.from({ length: 54 }, (_, i) => {
               const width = Math.random() > 0.7 ? 2.7 : 1.35;

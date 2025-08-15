@@ -181,14 +181,14 @@ const ArchivePage: React.FC = () => {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 섹션 */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">아카이브</h1>
-          <p className="text-lg text-gray-600 mb-4">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2 text-left">아카이브</h1>
+          <p className="text-lg text-gray-600 mb-4 text-left">
             <span className="font-semibold text-purple-600">{filteredPhotobooks.length}</span>개의 아카이브
           </p>
         </div>
 
-        {/* 검색 및 정렬 섹션 */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
+        {/* 검색 섹션 */}
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-4 relative z-10">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1">
               <input
@@ -200,68 +200,48 @@ const ArchivePage: React.FC = () => {
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
               />
             </div>
-            <div className="flex items-end space-x-2">
+            <div className="flex items-end">
               <button
                 onClick={handleSearch}
                 className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl"
               >
                 검색
               </button>
-              <button
-                onClick={handleReset}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all duration-200"
-              >
-                초기화
-              </button>
             </div>
-          </div>
-          
-          {/* 정렬 버튼 */}
-          <div className="mt-4 pt-4 border-t border-gray-200">
-            <h3 className="text-sm font-medium text-gray-700 mb-3">정렬</h3>
-            <div className="flex gap-2">
-              <button
-                onClick={() => handleSortChange('latest')}
-                disabled={isSorting}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  sortOrder === 'latest'
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                } ${isSorting ? 'opacity-50 cursor-not-allowed' : ''}`}
-              >
-                최신순
-              </button>
-              <button
-                onClick={() => handleSortChange('oldest')}
-                disabled={isSorting}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  sortOrder === 'oldest'
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                } ${isSorting ? 'opacity-50 cursor-not-allowed' : ''}`}
-              >
-                오래된 순
-              </button>
-            </div>
-            {isSorting && (
-              <div className="mt-2 text-sm text-purple-600 flex items-center">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600 mr-2"></div>
-                정렬 중...
-              </div>
-            )}
           </div>
         </div>
 
+        {/* 정렬 섹션 */}
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-8 relative z-10">
+          <div className="flex items-center">
+            <select
+              value={sortOrder}
+              onChange={(e) => handleSortChange(e.target.value as 'latest' | 'oldest')}
+              disabled={isSorting}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 bg-white"
+            >
+              <option value="latest">최신순</option>
+              <option value="oldest">오래된 순</option>
+            </select>
+          </div>
+          {isSorting && (
+            <div className="mt-2 text-sm text-purple-600 flex items-center">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600 mr-2"></div>
+              정렬 중...
+            </div>
+          )}
+        </div>
+
         {/* 포토북 티켓 그리드 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredPhotobooks.map((photobook) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-0">
+          {filteredPhotobooks.map((photobook, index) => {
             // 날짜 형식을 yyyy-mm-dd로 변환
             const formattedDate = new Date(photobook.releaseDate).toISOString().split('T')[0]
             // 시간을 hh:mm 형식으로 변환 (기본값 14:00)
             const eventTime = "14:00"
             
             return (
-              <div key={photobook.id} className="relative">
+              <div key={photobook.id} className="relative" style={{ zIndex: 1 }}>
                 <TicketVer2
                   photobookId={photobook.id}
                   eventTitle={photobook.eventName}
