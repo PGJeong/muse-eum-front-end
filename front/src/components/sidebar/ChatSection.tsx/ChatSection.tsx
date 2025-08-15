@@ -68,7 +68,7 @@ const ChatSection: React.FC = () => {
     <div
       data-tutorial="chat-section"
       style={{
-        border: '1px solid #e1e4e8',
+        border: '1px solid #562F54',
         backgroundColor: '#ffffff',
         borderRadius: '6px',
         height: '50%',
@@ -79,9 +79,9 @@ const ChatSection: React.FC = () => {
     >
       <div
         style={{
-          backgroundColor: '#fafbfc',
+          backgroundColor: 'rgba(86, 47, 84, 0.15)',
           padding: '12px 16px',
-          borderBottom: '1px solid #e1e4e8',
+          borderBottom: '1px solid #562F54',
           fontWeight: '600',
           fontSize: '14px',
           color: '#24292f',
@@ -129,7 +129,7 @@ const ChatSection: React.FC = () => {
               <div
                 key={m.id}
                 style={{
-                  backgroundColor: m.senderId === user?.uuid ? '#31003C' : '#ffffff',
+                  backgroundColor: m.senderId === user?.uuid ? '#562F54' : '#ffffff',
                   color: m.senderId === user?.uuid ? '#ffffff' : '#24292f',
                   padding: '10px 14px',
                   borderRadius: '18px',
@@ -137,7 +137,7 @@ const ChatSection: React.FC = () => {
                   fontSize: '13px',
                   maxWidth: '75%',
                   marginLeft: m.senderId === user?.uuid ? 'auto' : '0',
-                  border: m.senderId === user?.uuid ? 'none' : '1px solid #e1e4e8',
+                  border: m.senderId === user?.uuid ? 'none' : '1px solid #562F54',
                   boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
                   lineHeight: '1.4',
                 }}
@@ -153,7 +153,7 @@ const ChatSection: React.FC = () => {
         onSubmit={handleSubmit}
         style={{
           padding: '16px',
-          borderTop: '1px solid #e1e4e8',
+          borderTop: '1px solid #562F54',
           display: 'flex',
           gap: '8px',
           backgroundColor: '#fafbfc',
@@ -167,7 +167,7 @@ const ChatSection: React.FC = () => {
           style={{
             flex: 1,
             padding: '10px 16px',
-            border: '1px solid #e1e4e8',
+            border: '1px solid #562F54',
             borderRadius: '20px',
             fontSize: '13px',
             outline: 'none',
@@ -176,8 +176,8 @@ const ChatSection: React.FC = () => {
             transition: 'all 0.15s ease',
           }}
           onFocus={(e) => {
-            e.target.style.borderColor = '#31003C'
-            e.target.style.boxShadow = '0 0 0 3px rgba(49, 0, 60, 0.1)'
+            e.target.style.borderColor = '#562F54'
+            e.target.style.boxShadow = '0 0 0 3px rgba(86, 47, 84, 0.1)'
           }}
           onBlur={(e) => {
             e.target.style.borderColor = '#e1e4e8'
@@ -189,13 +189,13 @@ const ChatSection: React.FC = () => {
           disabled={!input.trim() || !selectedChatId || status !== 'connected'}
           onMouseEnter={(e) => {
             if (!e.currentTarget.disabled) {
-              e.currentTarget.style.backgroundColor = '#1f002a'
+              e.currentTarget.style.backgroundColor = '#3a1f38'
               e.currentTarget.style.transform = 'scale(1.02)'
             }
           }}
           onMouseLeave={(e) => {
             if (!e.currentTarget.disabled) {
-              e.currentTarget.style.backgroundColor = '#31003C'
+              e.currentTarget.style.backgroundColor = '#562F54'
               e.currentTarget.style.transform = 'scale(1)'
             }
           }}
@@ -203,7 +203,7 @@ const ChatSection: React.FC = () => {
             ...baseButtonStyle,
             backgroundColor:
               input.trim() && selectedChatId && status === 'connected'
-                ? '#31003C'
+                ? '#562F54'
                 : '#9ca3af',
             color: '#ffffff',
             borderColor: 'transparent',

@@ -86,17 +86,17 @@ const ControlBar: React.FC<ControlBarProps> = ({
           onClick={() => setMicOn(!micOn)}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'scale(1.02)'
-            e.currentTarget.style.borderColor = micOn ? '#31003C' : '#9ca3af'
+            e.currentTarget.style.borderColor = '#31003C'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.borderColor = micOn ? '#31003C' : '#e5e7eb'
+            e.currentTarget.style.borderColor = micOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)'
           }}
           style={{
             ...baseButtonStyle,
             backgroundColor: micOn ? '#31003C' : 'rgba(255, 255, 255, 0.9)',
-            color: micOn ? '#ffffff' : '#6b7280',
-            borderColor: micOn ? '#31003C' : '#e5e7eb',
+            color: micOn ? '#ffffff' : '#31003C',
+            borderColor: micOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)',
             ...(micOn ? activeStyle : {}),
           }}
         >
@@ -113,17 +113,17 @@ const ControlBar: React.FC<ControlBarProps> = ({
           onClick={toggleCamera}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'scale(1.02)'
-            e.currentTarget.style.borderColor = camOn ? '#31003C' : '#9ca3af'
+            e.currentTarget.style.borderColor = '#31003C'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.borderColor = camOn ? '#31003C' : '#e5e7eb'
+            e.currentTarget.style.borderColor = camOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)'
           }}
           style={{
             ...baseButtonStyle,
             backgroundColor: camOn ? '#31003C' : 'rgba(255, 255, 255, 0.9)',
-            color: camOn ? '#ffffff' : '#6b7280',
-            borderColor: camOn ? '#31003C' : '#e5e7eb',
+            color: camOn ? '#ffffff' : '#31003C',
+            borderColor: camOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)',
             ...(camOn ? activeStyle : {}),
           }}
         >
@@ -177,19 +177,17 @@ const ControlBar: React.FC<ControlBarProps> = ({
           onClick={() => setPhotoModeOpen(true)}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'scale(1.02)'
-            e.currentTarget.style.borderColor = '#9ca3af'
-            e.currentTarget.style.backgroundColor = 'rgba(249, 250, 251, 1)'
+            e.currentTarget.style.borderColor = '#31003C'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.borderColor = '#e5e7eb'
-            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.9)'
+            e.currentTarget.style.borderColor = 'rgba(49, 0, 60, 0.3)'
           }}
           style={{
             ...baseButtonStyle,
-            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-            color: '#6b7280',
-            borderColor: '#e5e7eb',
+            backgroundColor: '#F8B1EA',
+            color: '#31003C',
+            borderColor: 'rgba(49, 0, 60, 0.3)',
             minWidth: '110px',
           }}
         >
@@ -229,8 +227,9 @@ const ControlBar: React.FC<ControlBarProps> = ({
               minWidth: '80px',
             }}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5zm0 10h8c-.55 3.96-3.11 7.53-8 8.88V12z"/>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+              <line x1="4" y1="22" x2="4" y2="15"/>
             </svg>
             <span style={{ fontSize: '11px' }}>
               신고
@@ -242,17 +241,17 @@ const ControlBar: React.FC<ControlBarProps> = ({
           onClick={() => setSidebarOpen(!sidebarOpen)}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'scale(1.02)'
-            e.currentTarget.style.borderColor = sidebarOpen ? '#d97706' : '#1f002a'
+            e.currentTarget.style.borderColor = sidebarOpen ? '#31003C' : '#1f002a'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.borderColor = sidebarOpen ? '#f59e0b' : '#31003C'
+            e.currentTarget.style.borderColor = sidebarOpen ? '#31003C' : '#31003C'
           }}
           style={{
             ...baseButtonStyle,
-            backgroundColor: sidebarOpen ? '#f59e0b' : '#31003C',
-            color: '#ffffff',
-            borderColor: sidebarOpen ? '#f59e0b' : '#31003C',
+            backgroundColor: sidebarOpen ? '#ffffff' : '#31003C',
+            color: sidebarOpen ? '#31003C' : '#ffffff',
+            borderColor: sidebarOpen ? '#31003C' : '#31003C',
             minWidth: '80px',
             ...(sidebarOpen ? activeStyle : {}),
           }}
@@ -265,7 +264,7 @@ const ControlBar: React.FC<ControlBarProps> = ({
             )}
           </svg>
           <span style={{ fontSize: '11px' }}>
-            {sidebarOpen ? '닫기' : '대본 / 채팅'}
+            {sidebarOpen ? '닫기' : (isArtistVideoRoom ? '팬 정보 / 채팅' : '대본 / 채팅')}
           </span>
         </button>
       </div>

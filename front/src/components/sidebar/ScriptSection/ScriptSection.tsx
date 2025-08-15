@@ -286,7 +286,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
             style={{ 
               marginBottom: '12px',
               padding: '16px',
-              border: '1px solid #e1e4e8',
+              border: '1px solid #562F54',
               borderRadius: '6px',
               backgroundColor: '#fafbfc'
             }}
@@ -296,7 +296,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
                 fontWeight: '600',
                 color: '#24292f',
                 marginBottom: '12px',
-                borderBottom: '1px solid #e1e4e8',
+                borderBottom: '1px solid #562F54',
                 paddingBottom: '8px',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -309,20 +309,20 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
                 <button
                   onClick={() => startEditing(script)}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#31003C'
-                    e.currentTarget.style.borderColor = '#31003C'
+                    e.currentTarget.style.backgroundColor = '#562F54'
+                    e.currentTarget.style.borderColor = '#562F54'
                     e.currentTarget.style.color = '#ffffff'
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.9)'
-                    e.currentTarget.style.borderColor = '#31003C'
-                    e.currentTarget.style.color = '#31003C'
+                    e.currentTarget.style.borderColor = '#562F54'
+                    e.currentTarget.style.color = '#562F54'
                   }}
                   style={{
                     ...baseButtonStyle,
                     backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                    color: '#31003C',
-                    borderColor: '#31003C',
+                    color: '#562F54',
+                    borderColor: '#562F54',
                     fontSize: '10px',
                     padding: '6px 12px',
                     textTransform: 'none',
@@ -342,7 +342,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
                     width: '100%',
                     minHeight: '100px',
                     padding: '12px',
-                    border: '1px solid #e1e4e8',
+                    border: '1px solid #562F54',
                     borderRadius: '6px',
                     fontSize: '13px',
                     resize: 'vertical',
@@ -421,7 +421,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
         <div
           style={{
             display: 'flex',
-            borderBottom: '1px solid #e1e4e8',
+            borderBottom: '1px solid #562F54',
             backgroundColor: '#f6f8fa',
             overflowX: 'auto',
             minHeight: '44px',
@@ -434,14 +434,14 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
               style={{
                 padding: '10px 16px',
                 border: 'none',
-                backgroundColor: selectedArtistUuid === script.artistUuid ? '#31003C' : 'transparent',
+                backgroundColor: selectedArtistUuid === script.artistUuid ? '#562F54' : 'transparent',
                 color: selectedArtistUuid === script.artistUuid ? '#ffffff' : '#656d76',
                 cursor: 'pointer',
                 fontSize: '12px',
                 fontWeight: selectedArtistUuid === script.artistUuid ? '600' : '500',
                 whiteSpace: 'nowrap',
                 minWidth: '90px',
-                borderRight: '1px solid #e1e4e8',
+                borderRight: '1px solid #562F54',
                 transition: 'all 0.15s ease',
                 letterSpacing: '0.2px',
               }}
@@ -470,7 +470,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
                   color: '#24292f',
                   marginBottom: '16px',
                   fontSize: '14px',
-                  borderBottom: '2px solid #31003C',
+                  borderBottom: '2px solid #562F54',
                   paddingBottom: '10px',
                   letterSpacing: '0.3px',
                 }}
@@ -486,7 +486,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
                   padding: '16px',
                   backgroundColor: '#f6f8fa',
                   borderRadius: '6px',
-                  border: '1px solid #e1e4e8',
+                  border: '1px solid #562F54',
                   minHeight: '120px',
                   lineHeight: '1.6',
                   textAlign: 'left',
@@ -582,7 +582,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
     <div
       data-tutorial="script-section"
       style={{
-        border: '1px solid #e1e4e8',
+        border: '1px solid #562F54',
         backgroundColor: '#ffffff',
         borderRadius: '6px',
         height: '50%',
@@ -593,9 +593,9 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
     >
       <div
         style={{
-          backgroundColor: '#fafbfc',
+          backgroundColor: 'rgba(86, 47, 84, 0.15)',
           padding: '12px 16px',
-          borderBottom: '1px solid #e1e4e8',
+          borderBottom: '1px solid #562F54',
           fontWeight: '600',
           fontSize: '14px',
           color: '#24292f',
