@@ -71,30 +71,6 @@ const MyEventsPage: React.FC = () => {
   )
 
   // 더보기 버튼 컴포넌트
-  const LoadMoreButton = () => (
-    <div className="flex justify-center mt-8">
-      <button
-        onClick={handleLoadMore}
-        disabled={loadingMore || !hasNext}
-        className={`px-8 py-3 rounded-lg font-medium transition-all ${
-          loadingMore || !hasNext
-            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-            : 'bg-blue-500 text-white hover:bg-blue-600 active:bg-blue-700'
-        }`}
-      >
-        {loadingMore ? (
-          <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-            <span>로딩 중...</span>
-          </div>
-        ) : hasNext ? (
-          '더보기'
-        ) : (
-          '마지막 페이지입니다'
-        )}
-      </button>
-    </div>
-  )
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav">

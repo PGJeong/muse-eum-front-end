@@ -142,7 +142,7 @@ const ArchivePage: React.FC = () => {
 
   if (isSorting) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#FFAEC9] via-[#F9F2C9] to-[#CCE9FF] flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">아카이브를 불러오는 중...</p>
@@ -153,7 +153,7 @@ const ArchivePage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#FFAEC9] via-[#F9F2C9] to-[#CCE9FF] flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 mb-4">
             <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -174,7 +174,7 @@ const ArchivePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav">
+    <div className="min-h-screen bg-gradient-to-br from-[#FFAEC9] via-[#F9F2C9] to-[#CCE9FF] pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 섹션 */}
         <div className="mb-8">

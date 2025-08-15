@@ -13,7 +13,7 @@ import type { Event } from '@/types/event'
 import type { EventListConfig } from '@/types/common'
 
 interface EventListProps {
-  apiCall: (nextCursor?: number) => Promise<{ result: { content: Event[]; nextCursor?: number; hasNext: boolean } }>
+  apiCall: (nextCursor?: number, pageSize?: number) => Promise<{ result: { content: Event[]; nextCursor?: number; hasNext: boolean } }>
   config: EventListConfig
   requireAuth?: boolean
 }

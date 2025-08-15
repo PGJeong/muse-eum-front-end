@@ -64,8 +64,8 @@ export const eventAPI = {
    * 전체 이벤트 목록 조회
    * 페이지네이션 파라미터 추가
    */
-  getEvents: async (nextCursor?: number): Promise<EventListResponse> => {
-    const params = nextCursor ? { nextCursor } : {}
+  getEvents: async (nextCursor?: number, pageSize: number = 16): Promise<EventListResponse> => {
+    const params = nextCursor ? { nextCursor, pageSize } : { pageSize }
     const response = await apiClient.get(EVENT_ENDPOINTS.EVENTS, { params })
     return response.data
   },

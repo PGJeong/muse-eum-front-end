@@ -7,7 +7,7 @@ import type { EventFilterTab, SortOption } from '@/types/common'
 import { useEventFilters } from './useEventFilters'
 
 interface UseEventListProps {
-  apiCall: (nextCursor?: number) => Promise<{ result: { content: Event[]; nextCursor?: number; hasNext: boolean } }>
+  apiCall: (nextCursor?: number, pageSize?: number) => Promise<{ result: { content: Event[]; nextCursor?: number; hasNext: boolean } }>
   requireAuth?: boolean // 인증이 필요한 API인지 여부
 }
 
@@ -75,7 +75,7 @@ export const useEventList = ({
       setLoading(true)
       setError(null)
 
-      const response = await apiCall()
+      const response = await apiCall(undefined, 16)
       setEvents(response.result.content || [])
       setNextCursor(response.result.nextCursor)
       setHasNext(response.result.hasNext || false)
@@ -105,7 +105,7 @@ export const useEventList = ({
       setLoadingMore(true)
       setError(null)
 
-      const response = await apiCall(nextCursor)
+      const response = await apiCall(nextCursor, 16)
       setEvents(prev => [...prev, ...(response.result.content || [])])
       setNextCursor(response.result.nextCursor)
       setHasNext(response.result.hasNext || false)

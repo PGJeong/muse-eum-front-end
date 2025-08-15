@@ -9,7 +9,6 @@ import type { Event } from '@/types/event'
 import type {
   EventFilterTab,
   SortOption,
-  PaginationState,
 } from '@/types/common'
 
 // API 에러 타입 정의
@@ -40,7 +39,6 @@ interface UseMyEventsReturn {
   handleWriteScript: (eventId: number) => void
 }
 
-const DEFAULT_PAGE_SIZE = 10
 
 export const useMyEvents = (): UseMyEventsReturn => {
   const [events, setEvents] = useState<Event[]>([])
