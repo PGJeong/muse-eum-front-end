@@ -26,8 +26,8 @@ const EventListPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav">
-      <EventList apiCall={() => eventAPI.getEvents()} config={config} />
+    <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav">
+      <EventList apiCall={(nextCursor, pageSize) => eventAPI.getEvents(nextCursor, pageSize)} config={config} />
     </div>
   )
 }

@@ -463,7 +463,7 @@ const PhotobookDetailPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FFAEC9] via-[#F9F2C9] to-[#CCE9FF] pt-nav flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
           <p className="text-gray-600">로딩 중...</p>
@@ -474,7 +474,7 @@ const PhotobookDetailPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FFAEC9] via-[#F9F2C9] to-[#CCE9FF] pt-nav flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 mb-4">
             <svg
@@ -508,7 +508,7 @@ const PhotobookDetailPage: React.FC = () => {
 
   if (!photobookData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FFAEC9] via-[#F9F2C9] to-[#CCE9FF] pt-nav flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-600">포토북을 찾을 수 없습니다.</p>
         </div>
@@ -517,7 +517,7 @@ const PhotobookDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FFAEC9] via-[#F9F2C9] to-[#CCE9FF] pt-nav">
+    <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav">
                             {/* 웃음탐지 네컷사진 선택 모달 */}
         {photobookData && (
           <SmileDetectionModal
