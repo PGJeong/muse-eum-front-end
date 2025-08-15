@@ -23,6 +23,10 @@ import ArtistManagementPage from './pages/ArtistManagementPage'
 import ManagerEventsPage from './pages/events/ManagerEventsPage'
 import MyEventsPage from './pages/events/MyEventsPage'
 import ChatPage from './pages/ChatPage'
+import FakeMainPage from './pages/FakeMainPage'
+import FakeTicketPage from './pages/FakeTicketPage'
+import FirstFakePage from './pages/1stFakePage'
+import NewMainSection from './components/NewMainSection'
 import './App.css'
 
 // Router 내부에서 useLocation을 사용하는 컴포넌트
@@ -35,6 +39,10 @@ function AppContent() {
     '/waiting-room/:eventId',
     '/video-room',
     '/artist-video-room/:eventId',
+    '/fake-main',
+    '/fake-ticket',
+    '/1st-fake',
+    '/new-main',
   ]
   const shouldHideNavigation = hideNavigationPaths.includes(location.pathname)
 
@@ -44,6 +52,10 @@ function AppContent() {
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/fake-main" element={<FakeMainPage />} />
+          <Route path="/fake-ticket" element={<FakeTicketPage />} />
+          <Route path="/1st-fake" element={<FirstFakePage />} />
+          <Route path="/new-main" element={<NewMainSection />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/mypage" element={<MyPage />} />
@@ -76,20 +88,28 @@ function AppContent() {
         position="top-center"
         reverseOrder={false}
         gutter={8}
+        containerStyle={{
+          position: 'fixed',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          zIndex: 9999
+        }}
         toastOptions={{
           // 기본 설정
-          duration: 3000,
+          duration: 4500,
           style: {
             background: '#363636',
             color: '#fff',
             borderRadius: '8px',
-            padding: '12px 16px',
-            fontSize: '14px',
+            padding: '20px 24px',
+            fontSize: '16px',
             fontWeight: '500',
+            minHeight: '80px',
           },
           // 성공 토스트
           success: {
-            duration: 3000,
+            duration: 4500,
             style: {
               background: '#10B981',
             },
@@ -100,7 +120,7 @@ function AppContent() {
           },
           // 에러 토스트
           error: {
-            duration: 4000,
+            duration: 6000,
             style: {
               background: '#EF4444',
             },

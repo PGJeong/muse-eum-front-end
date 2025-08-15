@@ -13,6 +13,7 @@ const ArchivePage: React.FC = () => {
   const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest')
   const [isSorting, setIsSorting] = useState(false)
   const [isProcessingClick, setIsProcessingClick] = useState(false)
+  const [isInitialLoading, setIsInitialLoading] = useState(true) // 초기 로딩 상태 추가
   
   // 페이지네이션 상태 추가
   const [currentPage, setCurrentPage] = useState(1) // 1부터 시작 (API 기본값과 맞춤)
@@ -66,9 +67,8 @@ const ArchivePage: React.FC = () => {
     try {
       const requestId = ++latestRequestIdRef.current
       
-      if (page === 1) {
-        setIsSorting(true)
-      } else {
+      // 더보기만 별도 로딩 상태 설정
+      if (page > 1) {
         setIsLoadingMore(true)
       }
       setError(null)
@@ -146,28 +146,53 @@ const ArchivePage: React.FC = () => {
           setFilteredPhotobooks(convertedPhotobooks)
         }
         
-        // 더 많은 데이터가 있는지 확인
-        setHasMore(data.result.content.length === pageSize)
-        setCurrentPage(page)
-      } else {
-        setError('아카이브를 불러오는데 실패했습니다.')
-      }
-    } catch (err) {
-      console.error('아카이브 로딩 에러:', err)
-      setError('아카이브를 불러오는데 실패했습니다.')
-    } finally {
-      setIsSorting(false)
-      setIsLoadingMore(false)
-    }
+                 // 더 많은 데이터가 있는지 확인
+         setHasMore(data.result.content.length === pageSize)
+         setCurrentPage(page)
+         
+         // 초기 로딩 완료 (데이터 설정 후)
+         if (isInitialLoading) {
+           setIsInitialLoading(false)
+         }
+       } else {
+         setError('아카이브를 불러오는데 실패했습니다.')
+         // 에러 발생 시에도 초기 로딩 완료
+         if (isInitialLoading) {
+           setIsInitialLoading(false)
+         }
+       }
+     } catch (err) {
+       console.error('아카이브 로딩 에러:', err)
+       setError('아카이브를 불러오는데 실패했습니다.')
+       // 에러 발생 시에도 초기 로딩 완료
+       if (isInitialLoading) {
+         setIsInitialLoading(false)
+       }
+     } finally {
+       setIsLoadingMore(false)
+     }
   }
 
   // 초기 로딩
   useEffect(() => {
-    setCurrentPage(1)
-    setHasMore(true)
-    setTotalElements(0)
-    fetchTotalCount() // 총 개수 먼저 가져오기
-    fetchPhotobooks('latest', 1, false)
+    const initializePage = async () => {
+      setCurrentPage(1)
+      setHasMore(true)
+      setTotalElements(0)
+      setIsInitialLoading(true) // 초기 로딩 시작
+      
+      try {
+        // 병렬로 실행하여 동시에 완료되도록 함
+        const [totalCountResult, photobooksResult] = await Promise.all([
+          fetchTotalCount(),
+          fetchPhotobooks('latest', 1, false)
+        ])
+      } catch (error) {
+        console.error('초기 로딩 중 에러:', error)
+      }
+    }
+    
+    initializePage()
   }, [isAuthenticated, checkTokenStorage])
 
   // 정렬 핸들러
@@ -176,8 +201,19 @@ const ArchivePage: React.FC = () => {
     setCurrentPage(1)
     setHasMore(true)
     setTotalElements(0)
-    await fetchTotalCount() // 총 개수 다시 가져오기
-    await fetchPhotobooks(newSort, 1, false)
+    setIsSorting(true)
+    
+    try {
+      // 병렬로 실행하여 동시에 완료되도록 함
+      const [totalCountResult, photobooksResult] = await Promise.all([
+        fetchTotalCount(),
+        fetchPhotobooks(newSort, 1, false)
+      ])
+    } catch (error) {
+      console.error('정렬 중 에러:', error)
+    } finally {
+      setIsSorting(false)
+    }
   }
 
   // 포토북 클릭 핸들러 - 포토북 상세 페이지로 이동
@@ -207,8 +243,19 @@ const ArchivePage: React.FC = () => {
     setCurrentPage(1)
     setHasMore(true)
     setTotalElements(0)
-    await fetchTotalCount() // 총 개수 다시 가져오기
-    await fetchPhotobooks(sortOrder, 1, false)
+    setIsSorting(true)
+    
+    try {
+      // 병렬로 실행하여 동시에 완료되도록 함
+      const [totalCountResult, photobooksResult] = await Promise.all([
+        fetchTotalCount(),
+        fetchPhotobooks(sortOrder, 1, false)
+      ])
+    } catch (error) {
+      console.error('검색 중 에러:', error)
+    } finally {
+      setIsSorting(false)
+    }
   }
 
   // 더보기 핸들러
@@ -221,7 +268,7 @@ const ArchivePage: React.FC = () => {
 
   if (isSorting) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] flex items-center justify-center">
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">아카이브를 불러오는 중...</p>
@@ -232,7 +279,7 @@ const ArchivePage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] flex items-center justify-center">
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 mb-4">
             <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -253,15 +300,19 @@ const ArchivePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav">
+    <div className="min-h-screen bg-gray-100 pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* 헤더 섹션 */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 text-left">아카이브</h1>
-          <p className="text-lg text-gray-600 mb-4 text-left">
-            <span className="font-semibold text-purple-600">{totalElements}</span>개의 아카이브
-          </p>
-        </div>
+                 {/* 헤더 섹션 */}
+         <div className="mb-8">
+           <h1 className="text-3xl font-bold text-gray-900 mb-2 text-left">아카이브</h1>
+           <p className="text-lg text-gray-600 mb-4 text-left">
+             {isInitialLoading ? (
+               <span className="text-gray-400">로딩 중...</span>
+             ) : (
+               <span className="font-semibold text-purple-600">{totalElements}</span>
+             )}개의 아카이브
+           </p>
+         </div>
 
         {/* 검색 및 정렬 섹션 */}
         <div className="mb-8 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
@@ -327,9 +378,18 @@ const ArchivePage: React.FC = () => {
           </div>
         </div>
 
-        {/* 포토북 티켓 그리드 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-0">
-          {filteredPhotobooks.map((photobook, index) => {
+                 {/* 포토북 티켓 그리드 */}
+         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-0">
+           {isInitialLoading ? (
+             // 로딩 스피너
+             <div className="col-span-full flex items-center justify-center py-12">
+               <div className="text-center">
+                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+                 <p className="text-gray-600">아카이브를 불러오는 중...</p>
+               </div>
+             </div>
+           ) : (
+             filteredPhotobooks.map((photobook, index) => {
             // 날짜 형식을 yyyy-mm-dd로 변환
             const formattedDate = new Date(photobook.releaseDate).toISOString().split('T')[0]
             // 시간을 hh:mm 형식으로 변환 (기본값 14:00)
@@ -352,7 +412,8 @@ const ArchivePage: React.FC = () => {
                 )}
               </div>
             )
-          })}
+          })
+         )}
         </div>
 
         {/* 더보기 버튼 */}
@@ -385,7 +446,7 @@ const ArchivePage: React.FC = () => {
         )}
 
         {/* 검색 결과가 없을 때 */}
-        {filteredPhotobooks.length === 0 && !isSorting && (
+        {filteredPhotobooks.length === 0 && !isSorting && !isInitialLoading && (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-4">
               <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">

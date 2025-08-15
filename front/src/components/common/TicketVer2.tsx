@@ -48,9 +48,9 @@ const TicketVer2: React.FC<TicketVer2Props> = ({
         }}
       ></div>
       
-      {/* 마스킹된 콘텐츠 레이어 */}
-      <div 
-        className="w-full bg-white relative z-10"
+             {/* 마스킹된 콘텐츠 레이어 */}
+       <div 
+         className="w-full bg-white hover:bg-[#ffe7ff] relative z-10 transition-colors duration-300"
         style={{ 
           maskImage: `
             radial-gradient(circle at 0px 0px, transparent 24px, white 25px),
