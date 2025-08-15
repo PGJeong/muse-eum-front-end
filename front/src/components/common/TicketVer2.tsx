@@ -20,15 +20,56 @@ const TicketVer2: React.FC<TicketVer2Props> = ({
   className = ''
 }) => {
   return (
-             <div 
-      className={`w-64 bg-white relative shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 ${className}`}
+    <div 
+      className={`w-64 relative transition-all duration-300 hover:-translate-y-1 ${className}`}
       onClick={onClick}
       style={{ cursor: onClick ? 'pointer' : 'default' }}
     >
-                                                                                                                                                                                                                                                                                                                                                                                                                                                               {/* Top Holes - 반원으로 변경 */}
-            <div className="absolute top-0 w-12 h-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-b-full z-20" style={{ left: '-24px' }}></div>
-            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-12 h-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-b-full z-20"></div>
-            <div className="absolute top-0 w-12 h-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-b-full z-20" style={{ right: '-24px' }}></div>
+      {/* 그림자용 레이어 */}
+      <div 
+        className="absolute inset-0 bg-white shadow-2xl hover:shadow-xl transition-shadow duration-300"
+        style={{ 
+          maskImage: `
+            radial-gradient(circle at 0px 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 50% 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 100% 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 0px calc(100% - 90px), transparent 24px, white 25px),
+            radial-gradient(circle at 100% calc(100% - 90px), transparent 24px, white 25px)
+          `,
+          maskComposite: 'intersect',
+          WebkitMaskImage: `
+            radial-gradient(circle at 0px 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 50% 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 100% 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 0px calc(100% - 138px), transparent 24px, white 25px),
+            radial-gradient(circle at 100% calc(100% - 138px), transparent 24px, white 25px)
+          `,
+          WebkitMaskComposite: 'source-in'
+        }}
+      ></div>
+      
+      {/* 마스킹된 콘텐츠 레이어 */}
+      <div 
+        className="w-full bg-white relative z-10"
+        style={{ 
+          maskImage: `
+            radial-gradient(circle at 0px 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 50% 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 100% 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 0px calc(100% - 90px), transparent 24px, white 25px),
+            radial-gradient(circle at 100% calc(100% - 90px), transparent 24px, white 25px)
+          `,
+          maskComposite: 'intersect',
+          WebkitMaskImage: `
+            radial-gradient(circle at 0px 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 50% 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 100% 0px, transparent 24px, white 25px),
+            radial-gradient(circle at 0px calc(100% - 138px), transparent 24px, white 25px),
+            radial-gradient(circle at 100% calc(100% - 138px), transparent 24px, white 25px)
+          `,
+          WebkitMaskComposite: 'source-in'
+        }}
+      >
 
               {/* Title Section */}
         <div className="pt-12 px-6 pb-0">
@@ -63,11 +104,8 @@ const TicketVer2: React.FC<TicketVer2Props> = ({
          <div className="text-base text-gray-900">{eventDate} </div>
        </div>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                               {/* Lower Holes */}
-            <div className="relative mx-6 border-t border-dashed border-gray-300">
-              <div className="absolute top-0 w-12 h-12 bg-gradient-to-br from-purple-50 to-pink-50 rounded-full" style={{ left: '-48px', transform: 'translateY(-50%)', zIndex: 1 }}></div>
-              <div className="absolute top-0 w-12 h-12 bg-gradient-to-br from-purple-50 to-pink-50 rounded-full" style={{ right: '-48px', transform: 'translateY(-50%)', zIndex: 1 }}></div>
-            </div>
+      {/* Dashed line separator */}
+      <div className="relative mx-6 border-t border-dashed border-gray-300"></div>
 
       {/* Serial/Barcode Section */}
       <div className="px-6 pt-6 pb-8">
@@ -101,6 +139,7 @@ const TicketVer2: React.FC<TicketVer2Props> = ({
               ))}
             </div>
           </div>
+      </div>
       </div>
     </div>
   )

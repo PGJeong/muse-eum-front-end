@@ -197,7 +197,7 @@ const Navigation: React.FC = () => {
     <nav
       className={`fixed top-0 left-0 right-0 z-50 font-sans transition-all duration-500 ease-in-out ${
         showNav
-          ? 'bg-white/95 backdrop-blur-md shadow-lg translate-y-0'
+          ? 'bg-white/25 backdrop-blur-md shadow-lg translate-y-0'
           : 'bg-transparent -translate-y-full'
       }`}
     >
