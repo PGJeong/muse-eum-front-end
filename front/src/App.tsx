@@ -23,6 +23,10 @@ import ArtistManagementPage from './pages/ArtistManagementPage'
 import ManagerEventsPage from './pages/events/ManagerEventsPage'
 import MyEventsPage from './pages/events/MyEventsPage'
 import ChatPage from './pages/ChatPage'
+import FakeMainPage from './pages/FakeMainPage'
+import FakeTicketPage from './pages/FakeTicketPage'
+import FirstFakePage from './pages/1stFakePage'
+import NewMainSection from './components/NewMainSection'
 import './App.css'
 
 // Router 내부에서 useLocation을 사용하는 컴포넌트
@@ -35,6 +39,10 @@ function AppContent() {
     '/waiting-room/:eventId',
     '/video-room',
     '/artist-video-room/:eventId',
+    '/fake-main',
+    '/fake-ticket',
+    '/1st-fake',
+    '/new-main',
   ]
   const shouldHideNavigation = hideNavigationPaths.includes(location.pathname)
 
@@ -44,6 +52,10 @@ function AppContent() {
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/fake-main" element={<FakeMainPage />} />
+          <Route path="/fake-ticket" element={<FakeTicketPage />} />
+          <Route path="/1st-fake" element={<FirstFakePage />} />
+          <Route path="/new-main" element={<NewMainSection />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/mypage" element={<MyPage />} />
