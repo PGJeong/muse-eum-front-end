@@ -21,7 +21,7 @@ const TicketVer1: React.FC<TicketVer1Props> = ({
 }) => {
   return (
     <div 
-      className={`w-64 filter drop-shadow-md transition-transform duration-200 hover:-translate-y-1 ${className}`}
+      className={`w-64 filter drop-shadow-md transition-transform duration-200 hover:-translate-y-2 ${className}`}
       onClick={onClick}
       style={{ cursor: onClick ? 'pointer' : 'default' }}
     >
