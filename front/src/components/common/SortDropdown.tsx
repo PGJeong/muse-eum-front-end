@@ -55,7 +55,7 @@ const SortDropdown = ({
         type="button"
         onClick={handleToggle}
         disabled={disabled}
-        className={`w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all flex items-center justify-between ${
+        className={`w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#562F54] focus:border-[#562F54] transition-all flex items-center justify-between ${
           disabled
             ? 'bg-gray-100 text-gray-500 cursor-not-allowed opacity-60'
             : 'bg-white text-gray-900 hover:border-gray-400'
@@ -87,10 +87,10 @@ const SortDropdown = ({
               key={option.value}
               type="button"
               onClick={() => handleSelect(option)}
-              className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-50 transition-colors first:rounded-t-lg last:rounded-b-lg ${
+              className={`w-full px-4 py-2 text-left text-sm hover:bg-purple-50 transition-colors first:rounded-t-lg last:rounded-b-lg ${
                 option.value === value
-                  ? 'bg-blue-50 text-blue-600 font-medium'
-                  : 'text-gray-700'
+                  ? 'bg-purple-50 text-[#562F54] font-medium'
+                  : 'text-gray-700 hover:text-[#562F54]'
               }`}
             >
               {option.label}
