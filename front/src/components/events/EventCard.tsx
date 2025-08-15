@@ -11,7 +11,7 @@ export interface EventCardProps {
 const EventCard = ({ id, title, date, imageUrl, status }: EventCardProps) => {
   return (
     <Link to={`/events/${id}`} className="block group">
-      <div className="relative aspect-square overflow-hidden rounded-lg shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-lg shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
         {/* 메인 이미지 */}
         <img
           src={imageUrl}
