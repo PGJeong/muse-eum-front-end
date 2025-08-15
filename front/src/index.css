@@ -39,7 +39,7 @@
 /* Custom base styles */
 @layer base {
   :root {
-    --nav-height: 11vh;
+    --nav-height: 75px;
   }
   
   html {
