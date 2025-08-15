@@ -189,8 +189,26 @@ const NewMainSection: React.FC = () => {
   }
 
   useEffect(() => {
-    // Add event listeners
-    window.addEventListener('mousemove', onMouseMove)
+    // Add event listeners only for this component
+    const handleMouseMove = (e: MouseEvent) => {
+      // Only handle mouse events within this component's bounds
+      const rect = heroRef.current?.getBoundingClientRect()
+      if (rect && e.clientX >= rect.left && e.clientX <= rect.right && 
+          e.clientY >= rect.top && e.clientY <= rect.bottom) {
+        onMouseMove(e)
+        // Show cursor when mouse is in bounds
+        if (cursorRef.current) {
+          cursorRef.current.style.opacity = '1'
+        }
+      } else {
+        // Hide cursor when mouse is out of bounds
+        if (cursorRef.current) {
+          cursorRef.current.style.opacity = '0'
+        }
+      }
+    }
+    
+    window.addEventListener('mousemove', handleMouseMove)
     window.addEventListener('resize', onResize)
     
     // Initialize
@@ -201,7 +219,7 @@ const NewMainSection: React.FC = () => {
 
     // Cleanup
     return () => {
-      window.removeEventListener('mousemove', onMouseMove)
+      window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('resize', onResize)
       
       if (animationFrameId.current) {
@@ -273,18 +291,18 @@ const NewMainSection: React.FC = () => {
       </svg>
 
       <style>{`
-        .s-hero {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background: #ffe7ff;
-          cursor: none;
-          color: #0c0b0e;
-          font-family: "Fira Sans", sans-serif;
-          z-index: 1;
-        }
+                 .s-hero {
+           position: absolute;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           background: #ffe7ff;
+           cursor: none;
+           color: #0c0b0e;
+           font-family: "Fira Sans", sans-serif;
+           z-index: 1;
+         }
 
                  .s__title {
            position: absolute;
@@ -321,18 +339,18 @@ const NewMainSection: React.FC = () => {
           height: 48px;
         }
 
-        .s-scene {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background: #F56386;
-          mask: url(#mask);
-          color: #CCE9FF;
-          pointer-events: none;
-          z-index: 2;
-        }
+                 .s-scene {
+           position: absolute;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           background: #F56386;
+           mask: url(#mask);
+           color: #CCE9FF;
+           pointer-events: none;
+           z-index: 2;
+         }
 
         .s-scene .s__title {
           position: absolute;
@@ -367,28 +385,30 @@ const NewMainSection: React.FC = () => {
           text-transform: uppercase;
         }
 
-        .cursor {
-          position: fixed; 
-          top: -1.5vw;
-          left: -1.5vw;
-          z-index: 2;
-          width: 3vw;
-          height: 3vw;
-          background: #F9F2C9;
-          border-radius: 50%;
-          transform: translate3d(var(--x), var(--y), 0);
-          pointer-events: none;
-        }
+                 .cursor {
+           position: absolute; 
+           top: -1.5vw;
+           left: -1.5vw;
+           z-index: 999;
+           width: 3vw;
+           height: 3vw;
+           background: #F9F2C9;
+           border-radius: 50%;
+           transform: translate3d(var(--x), var(--y), 0);
+           pointer-events: none;
+           opacity: 0;
+           transition: opacity 0.3s ease;
+         }
 
-        .s-svg {
-          position: fixed;
-          top: 0;
-          left: 0;
-          z-index: 3;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-        }
+                 .s-svg {
+           position: absolute;
+           top: 0;
+           left: 0;
+           z-index: 3;
+           width: 100%;
+           height: 100%;
+           pointer-events: none;
+         }
 
         @keyframes char-scale {
           0% {

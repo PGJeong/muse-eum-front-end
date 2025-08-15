@@ -4,6 +4,7 @@ import { Renderer, Program, Mesh, Triangle, Color } from 'ogl'
 import EventCard from '../components/events/EventCard'
 import InfiniteScroll from '@/components/InfiniteScroll'
 import TicketVer2 from '../components/common/TicketVer2'
+import NewMainSection from '../components/NewMainSection'
 import { eventAPI } from '@/api/event'
 import type { Event } from '@/types/event'
 import { useAuthStore } from '@/store/useAuthStore'
@@ -481,74 +482,9 @@ const HomePage: React.FC = () => {
         className="relative z-10 snap-y snap-mandatory h-screen overflow-y-scroll bg-gradient-to-br from-purple-50/20 via-pink-50/20 to-blue-50/20"
         style={{ scrollBehavior: 'smooth' }}
       >
-        {/* Hero Section */}
-        <section className="snap-start relative overflow-hidden h-screen flex items-center">
-          {/* Background Threads Effect - First Section Only */}
-          <div className="absolute inset-0 z-0">
-        <Threads
-          color={[0.4, 0.2, 0.8]} // Purple color
-          amplitude={1.2}
-          distance={0.3}
-          enableMouseInteraction={true}
-        />
-      </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-purple-600/10 to-pink-600/10 z-10"></div>
-          <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            <div className="text-center">
-              <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 animate-fade-in drop-shadow-lg">
-                <span className="text-[#520542]">MUSE:EUM</span>
-              </h1>
-              <p className="text-xl md:text-2xl text-gray-700 mb-8 max-w-3xl mx-auto leading-relaxed drop-shadow-md">
-                팬과 아티스트가 만나는 특별한 영상통화 플랫폼
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                {!isAuthenticated ? (
-                  <>
-                    <button
-                      onClick={() => handleNavigation('/signup')}
-                      className="bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/80 hover:text-[#520542] hover:border-2 hover:border-[#520542] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
-                    >
-                      지금 시작하기
-                    </button>
-                    <button
-                      onClick={() => handleNavigation('/events')}
-                      className="border-2 border-[#520542] text-[#520542] bg-white/80 backdrop-blur-sm px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#520542] hover:text-white transition-all duration-300"
-                    >
-                      이벤트 둘러보기
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      onClick={() => handleNavigation('/events')}
-                      className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform backdrop-blur-sm"
-                    >
-                      이벤트 둘러보기
-                    </button>
-
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-          
-          {/* Scroll indicator at bottom */}
-          <div className="absolute bottom-8 left-0 right-0 flex flex-col items-center gap-2 animate-bounce">
-            <p className="text-lg text-gray-700 font-medium">아래로 스크롤하여 더 많은 내용을 확인하세요</p>
-            <svg 
-              className="w-8 h-8 text-[#520542]" 
-              fill="none" 
-              stroke="currentColor" 
-              viewBox="0 0 24 24"
-            >
-              <path 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-                strokeWidth={2} 
-                d="M19 14l-7 7m0 0l-7-7m7 7V3" 
-              />
-            </svg>
-          </div>
+        {/* New Main Section */}
+        <section className="snap-start relative overflow-hidden h-screen">
+          <NewMainSection />
         </section>
 
                  {/* Photobook Section */}

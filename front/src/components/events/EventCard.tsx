@@ -29,7 +29,7 @@ const EventCard = ({ id, title, date, imageUrl, status }: EventCardProps) => {
         >
           {/* 상단 - 이벤트 타이틀과 상태 */}
           <div className="flex justify-between items-start">
-            <h3 className="text-white text-xl font-bold leading-tight flex-1 truncate pr-2 text-left">
+            <h3 className="text-white text-xl font-bold leading-tight flex-1 pr-2 text-left">
               {title}
             </h3>
             {status && (
