@@ -21,7 +21,7 @@ const TicketVer2: React.FC<TicketVer2Props> = ({
 }) => {
   return (
     <div 
-      className={`w-64 relative transition-all duration-300 hover:-translate-y-1 ${className}`}
+      className={`w-64 relative transition-all duration-300 hover:-translate-y-2 ${className}`}
       onClick={onClick}
       style={{ cursor: onClick ? 'pointer' : 'default' }}
     >
