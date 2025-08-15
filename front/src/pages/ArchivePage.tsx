@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { archiveAPI } from '../api/archive'
 import { useAuthStore } from '../store/useAuthStore'
+import { TicketVer2 } from '../components/common'
 import type { Photobook, PhotobookSearchParams, PaginatedPhotobookListItem } from '../types/photobook'
 
 const ArchivePage: React.FC = () => {
@@ -101,8 +102,7 @@ const ArchivePage: React.FC = () => {
   }
 
   // 포토북 클릭 핸들러 - 포토북 상세 페이지로 이동
-  const handlePhotobookClick = async (photobookId: string, event: React.MouseEvent) => {
-    event.preventDefault()
+  const handlePhotobookClick = async (photobookId: string) => {
     if (isProcessingClick) return
 
     try {
@@ -178,7 +178,7 @@ const ArchivePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 섹션 */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">아카이브</h1>
@@ -189,7 +189,6 @@ const ArchivePage: React.FC = () => {
 
         {/* 검색 및 정렬 섹션 */}
         <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">이벤트 검색</h2>
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1">
               <input
@@ -253,36 +252,32 @@ const ArchivePage: React.FC = () => {
           </div>
         </div>
 
-        {/* 포토북 그리드 */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredPhotobooks.map((photobook) => (
-            <div
-              key={photobook.id}
-              onClick={(e) => handlePhotobookClick(photobook.id, e)}
-              className="group bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-105 cursor-pointer"
-            >
-              <div className="aspect-[3/4] overflow-hidden">
-                <img
-                  src={photobook.coverImage}
-                  alt={photobook.title}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+        {/* 포토북 티켓 그리드 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {filteredPhotobooks.map((photobook) => {
+            // 날짜 형식을 yyyy-mm-dd로 변환
+            const formattedDate = new Date(photobook.releaseDate).toISOString().split('T')[0]
+            // 시간을 hh:mm 형식으로 변환 (기본값 14:00)
+            const eventTime = "14:00"
+            
+            return (
+              <div key={photobook.id} className="relative">
+                <TicketVer2
+                  photobookId={photobook.id}
+                  eventTitle={photobook.eventName}
+                  eventDate={formattedDate}
+                  eventTime={eventTime}
+                  imageUrl={photobook.coverImage}
+                  onClick={() => handlePhotobookClick(photobook.id)}
                 />
+                {isProcessingClick && (
+                  <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-lg">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                  </div>
+                )}
               </div>
-              <div className="p-4">
-                <h3 className="font-semibold text-gray-900 text-sm mb-1 line-clamp-2">
-                  {photobook.title}
-                </h3>
-                <p className="text-gray-600 text-sm mb-2">{photobook.artist}</p>
-                <p className="text-purple-600 text-xs font-medium mb-1">{photobook.eventName}</p>
-                <p className="text-gray-500 text-xs">{photobook.releaseDate}</p>
-              </div>
-              {isProcessingClick && (
-                <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
-                </div>
-              )}
-            </div>
-          ))}
+            )
+          })}
         </div>
 
         {/* 검색 결과가 없을 때 */}

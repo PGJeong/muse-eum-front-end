@@ -386,7 +386,13 @@ const PhotobookDetailPage: React.FC = () => {
     setActiveSection(sectionId)
     const element = document.getElementById(sectionId)
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
+      // 멤버별 콘텐츠 박스의 높이만큼 오프셋을 추가하여 스크롤 위치 조정
+      const offset = 140 // 멤버별 콘텐츠 박스 높이 + 여백
+      const elementPosition = element.offsetTop - offset
+      window.scrollTo({
+        top: elementPosition,
+        behavior: 'smooth'
+      })
     }
   }
 
@@ -511,7 +517,7 @@ const PhotobookDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav">
                             {/* 웃음탐지 네컷사진 선택 모달 */}
         {photobookData && (
           <SmileDetectionModal
@@ -673,9 +679,9 @@ const PhotobookDetailPage: React.FC = () => {
 
         {/* 메인 콘텐츠 영역 */}
         <div className="flex gap-8">
-          {/* 좌측 멤버 인덱스 */}
-          <div className="w-48 flex-shrink-0">
-            <div className="bg-white rounded-lg shadow-lg p-6 sticky top-8">
+                     {/* 좌측 멤버 인덱스 */}
+           <div className="w-48 flex-shrink-0">
+                           <div className="bg-white rounded-lg shadow-lg p-6 sticky top-28">
               <h2 className="text-xl font-semibold text-gray-900 mb-4">
                 멤버별 콘텐츠
               </h2>
