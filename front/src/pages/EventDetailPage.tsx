@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { useState, useEffect, useCallback } from 'react'
+import toast from 'react-hot-toast'
 import { eventAPI } from '../api/event'
 import type { Event } from '../types/event'
 
@@ -227,7 +228,7 @@ const EventDetailPage = () => {
                         <p className="text-gray-600 text-sm">{formatDate(event.endAt)}</p>
                       </div>
                       <div className="bg-orange-50 p-4 rounded-xl">
-                        <h4 className="font-medium text-gray-800 text-sm mb-1">참가자 수</h4>
+                        <h4 className="font-medium text-gray-800 text-sm mb-1">참여 아티스트 수</h4>
                         <p className="text-gray-600 text-sm">{participants.length}명</p>
                       </div>
                       <div className="bg-orange-50 p-4 rounded-xl">
@@ -278,7 +279,15 @@ const EventDetailPage = () => {
 
               {/* 하단 액션 버튼 */}
               <div className="flex gap-3 mt-6">
-                <button className="flex-1 bg-gray-800 text-white py-3 px-6 rounded-xl font-medium hover:bg-gray-900 transition-colors">
+                <button 
+                  onClick={() => toast('입장하기 메뉴를 통해 참여해주세요!', {
+                    icon: '⚠️',
+                    style: {
+                      background: '#F56386',
+                      color: '#fff',
+                    },
+                  })}
+                  className="flex-1 bg-gray-800 text-white py-3 px-6 rounded-xl font-medium hover:bg-gray-900 transition-colors">
                   이벤트 참여하기
                 </button>
                 <button

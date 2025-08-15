@@ -240,14 +240,18 @@ export const useManagerEvents = (): UseManagerEventsReturn => {
       console.log('eventId 타입:', typeof eventId)
       console.log('API 호출 URL:', `/events/${eventId}/waiting-rooms`)
 
+      // 로딩 토스트 시작
+      const toastId = toast.loading('대기실을 생성하는 중...')
+
       const response = await eventAPI.createWaitingRoom(eventId)
 
       if (response.isSuccess) {
         console.log('대기실 생성 성공:', response.result)
 
-        // 성공 알림 (실제 구현에서는 toast나 modal 사용)
-        alert(
+        // 로딩 토스트를 성공 토스트로 변경
+        toast.success(
           `대기실이 성공적으로 생성되었습니다!\n대기실 ID: ${response.result.waitingRoomInfo.waitingRoomId}`,
+          { id: toastId },
         )
 
         // TODO: 실제로는 대기실 관리 페이지로 이동
@@ -262,19 +266,19 @@ export const useManagerEvents = (): UseManagerEventsReturn => {
 
       if (err?.response?.status === 404) {
         // API 엔드포인트가 존재하지 않는 경우
-        alert(`API 경로를 확인해주세요.\n요청 URL: ${err?.config?.url}`)
+        toast.error(`API 경로를 확인해주세요.\n요청 URL: ${err?.config?.url}`)
         console.log(
           'API 경로 확인 필요: POST /api/v1/events/{eventId}/waiting-rooms',
         )
       } else if (err?.response?.status === 409) {
         // 이미 생성된 대기실이 있는 경우
-        alert('이미 만들어진 대기실이 있습니다.')
+        toast.error('이미 만들어진 대기실이 있습니다.')
       } else if (err?.response?.status === 401) {
-        alert('로그인이 필요합니다.')
+        toast.error('로그인이 필요합니다.')
       } else if (err?.response?.status === 403) {
-        alert('매니저 권한이 필요합니다.')
+        toast.error('매니저 권한이 필요합니다.')
       } else {
-        alert('대기실 생성에 실패했습니다. 다시 시도해주세요.')
+        toast.error('대기실 생성에 실패했습니다. 다시 시도해주세요.')
       }
     }
   }, [])
