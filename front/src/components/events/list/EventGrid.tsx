@@ -17,7 +17,7 @@ const defaultGetStatusText = (status: string) => {
     case 'WAITING':
       return '예정'
     case 'ONGOING':
-      return 'ONGOING'
+      return '진행 중'
     case 'ENDED':
       return '완료'
     default:

@@ -19,7 +19,7 @@ const SubmitButton: React.FC<SubmitButtonProps> = ({
     <button
       type="submit"
       disabled={isLoading || disabled}
-      className={`group relative w-full flex justify-center py-4 px-6 border border-transparent text-lg font-semibold rounded-xl text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none ${className}`}
+      className={`group relative w-full flex justify-center py-4 px-8 text-lg font-semibold rounded-xl bg-[#520542] text-white hover:bg-white/80 hover:text-[#520542] hover:border-2 hover:border-[#520542] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none ${className}`}
     >
       {isLoading ? loadingText : children}
     </button>

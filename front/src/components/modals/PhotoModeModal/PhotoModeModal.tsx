@@ -32,6 +32,23 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
   setCurrentPhotoIndex,
   resetPhotoMode,
 }) => {
+  // 공통 버튼 스타일 (ControlBar와 동일)
+  const baseButtonStyle: React.CSSProperties = {
+    border: '1px solid #e5e7eb',
+    borderRadius: '8px',
+    padding: '12px 20px',
+    cursor: 'pointer',
+    fontSize: '13px',
+    fontWeight: '500',
+    transition: 'all 0.15s ease',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px',
+    letterSpacing: '0.3px',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backdropFilter: 'blur(10px)',
+  }
   const location = useLocation()
   const { eventId } = useParams<{ eventId: string }>()
   const artistVideoRef = useRef<HTMLVideoElement>(null)
@@ -40,6 +57,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
   
   // 현재 페이지에 따라 올바른 스토어 사용
   const isFanPage = location.pathname.startsWith('/video-room')
+  const isWaitingRoom = location.pathname.startsWith('/waiting-room')
   const fanStore = useVideoRoomStore()
   const artistStore = useArtistVideoRoomStore()
   const currentStore = isFanPage ? fanStore : artistStore
@@ -210,7 +228,18 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
     
     try {
       // 왼쪽: 아티스트 캠
-      if (isFanPage && otherParticipantSubscriber && artistVideo) {
+      if (isWaitingRoom) {
+        // 대기실에서는 아티스트 자리에 플레이스홀더
+        ctx.fillStyle = '#f0f0f0'
+        ctx.fillRect(0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
+        
+        // 텍스트 표시
+        ctx.fillStyle = '#666'
+        ctx.font = '16px Arial'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText('아티스트와의 영상통화 시작 전', PHOTO_CONFIG.FRAME_WIDTH / 2, PHOTO_CONFIG.FRAME_HEIGHT / 2)
+      } else if (isFanPage && otherParticipantSubscriber && artistVideo) {
         ctx.drawImage(artistVideo, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
       } else if (!isFanPage && fanVideo && stream) {
         ctx.drawImage(fanVideo, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
@@ -228,13 +257,13 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
       }
       
       // 오른쪽: 팬 캠 (좌우반전)
-      if (isFanPage && fanVideo && stream) {
+      if ((isWaitingRoom || isFanPage) && fanVideo && stream) {
         ctx.save()
         ctx.translate(PHOTO_CONFIG.FRAME_WIDTH * 2, 0)
         ctx.scale(-1, 1)
         ctx.drawImage(fanVideo, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
         ctx.restore()
-      } else if (!isFanPage && otherParticipantSubscriber && artistVideo) {
+      } else if (!isFanPage && !isWaitingRoom && otherParticipantSubscriber && artistVideo) {
         ctx.drawImage(artistVideo, PHOTO_CONFIG.FRAME_WIDTH, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
       } else {
         ctx.fillStyle = '#cce5ff'
@@ -295,7 +324,8 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
         left: 0,
         width: '100vw',
         height: '100vh',
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        backgroundColor: 'rgba(0, 0, 0, 0.75)',
+        backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -305,10 +335,10 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
     >
       <div
         style={{
-          backgroundColor: 'white',
-          padding: '40px',
-          borderRadius: '8px',
-          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)',
+          backgroundColor: '#ffffff',
+          padding: '32px',
+          borderRadius: '12px',
+          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)',
           textAlign: 'center',
           minWidth: '700px',
           minHeight: '600px',
@@ -316,8 +346,9 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '20px',
+          gap: '24px',
           position: 'relative',
+          border: '1px solid #e1e4e8',
         }}
         onClick={handleModalClick}
       >
@@ -328,30 +359,50 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
             gap: '0',
             width: '600px',
             height: '400px',
-            border: '3px solid #333',
-            padding: '8px',
-            backgroundColor: '#f5f5f5',
+            border: '2px solid #31003C',
+            padding: '12px',
+            backgroundColor: '#fafbfc',
+            borderRadius: '8px',
             position: 'relative',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
           }}
         >
           {/* 첫 번째 컷 - Artist CAM */}
           <div
             style={{
               flex: 1,
-              backgroundColor: '#d4edda',
-              border: '1px solid #999',
+              backgroundColor: '#f6f8fa',
+              border: '1px solid #e1e4e8',
+              borderRadius: '6px 0 0 6px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '18px',
-              color: '#333',
-              fontWeight: 'bold',
+              fontSize: '16px',
+              color: '#24292f',
+              fontWeight: '500',
               position: 'relative',
               overflow: 'hidden',
             }}
           >
             {/* 실제 아티스트 비디오 또는 정적 이미지 */}
-            {isFanPage && otherParticipantSubscriber ? (
+            {isWaitingRoom ? (
+              // 대기실에서는 아티스트 자리에 플레이스홀더 표시
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#f0f0f0',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '13px', color: '#656d76', fontWeight: '500' }}>
+                  아티스트와의 영상통화 시작 전
+                </p>
+              </div>
+            ) : isFanPage && otherParticipantSubscriber ? (
               <video
                 ref={artistVideoRef}
                 style={{
@@ -405,14 +456,17 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                 position: 'absolute',
                 bottom: '8px',
                 left: '8px',
-                backgroundColor: 'rgba(0,0,0,0.6)',
-                color: 'white',
-                padding: '4px 8px',
-                borderRadius: '4px',
-                fontSize: '12px',
+                backgroundColor: 'rgba(49, 0, 60, 0.9)',
+                color: '#ffffff',
+                padding: '6px 10px',
+                borderRadius: '6px',
+                fontSize: '11px',
+                fontWeight: '500',
+                letterSpacing: '0.5px',
+                textTransform: 'uppercase',
               }}
             >
-              {isFanPage ? 'Artist CAM' : 'My CAM'}
+              {isWaitingRoom ? 'Artist CAM' : (isFanPage ? 'Artist CAM' : 'My CAM')}
             </div>
           </div>
 
@@ -420,20 +474,22 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
           <div
             style={{
               flex: 1,
-              backgroundColor: camOn && stream ? '#000' : '#cce5ff',
-              border: '1px solid #999',
+              backgroundColor: camOn && stream ? '#000' : '#f6f8fa',
+              border: '1px solid #e1e4e8',
+              borderRadius: '0 6px 6px 0',
+              borderLeft: 'none',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '18px',
-              color: '#333',
-              fontWeight: 'bold',
+              fontSize: '16px',
+              color: '#24292f',
+              fontWeight: '500',
               position: 'relative',
               overflow: 'hidden',
             }}
           >
-            {isFanPage && camOn && stream ? (
-              // 팬 페이지: 자신의 비디오를 오른쪽에 (좌우반전)
+            {(isWaitingRoom || isFanPage) && camOn && stream ? (
+              // 대기실 또는 팬 페이지: 자신의 비디오를 오른쪽에 (좌우반전)
               <video
                 ref={(video) => {
                   if (video && stream) {
@@ -454,7 +510,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                 muted
                 playsInline
               />
-            ) : !isFanPage && otherParticipantSubscriber ? (
+            ) : !isFanPage && !isWaitingRoom && otherParticipantSubscriber ? (
               // 아티스트 페이지: 팬 비디오를 오른쪽에
               <video
                 ref={artistVideoRef}
@@ -474,7 +530,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#666',
+                  color: '#656d76',
                 }}
               >
                 <div style={{ fontSize: '16px', marginBottom: '8px' }}>📹</div>
@@ -491,14 +547,17 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                 position: 'absolute',
                 bottom: '8px',
                 right: '8px',
-                backgroundColor: 'rgba(0,0,0,0.6)',
-                color: 'white',
-                padding: '4px 8px',
-                borderRadius: '4px',
-                fontSize: '12px',
+                backgroundColor: 'rgba(49, 0, 60, 0.9)',
+                color: '#ffffff',
+                padding: '6px 10px',
+                borderRadius: '6px',
+                fontSize: '11px',
+                fontWeight: '500',
+                letterSpacing: '0.5px',
+                textTransform: 'uppercase',
               }}
             >
-              {isFanPage ? 'Fan CAM' : 'Fan CAM'} {((isFanPage && camOn && stream) || (!isFanPage && otherParticipantSubscriber)) && '● LIVE'}
+              Fan CAM
             </div>
           </div>
         </div>
@@ -524,25 +583,25 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
           {/* 중앙 촬영 버튼 */}
           <button
             onClick={handleTakePhoto}
-            style={{
-              backgroundColor: 'transparent',
-              color: 'white',
-              border: '2px solid #ddd',
-              padding: '15px 30px',
-              borderRadius: '50px',
-              fontSize: '18px',
-              fontWeight: 'bold',
-              cursor: 'pointer',
-              boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
-              transition: 'all 0.2s ease',
-            }}
             onMouseEnter={(e) => {
               if (currentPhotoIndex <= 5) {
-                e.currentTarget.style.transform = 'scale(1.05)'
+                e.currentTarget.style.transform = 'scale(1.02)'
+                e.currentTarget.style.boxShadow = '0 8px 16px rgba(49, 0, 60, 0.2)'
               }
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = 'scale(1)'
+              e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)'
+            }}
+            style={{
+              ...baseButtonStyle,
+              backgroundColor: currentPhotoIndex <= 5 ? '#ffffff' : '#31003C',
+              color: currentPhotoIndex <= 5 ? '#31003C' : '#ffffff',
+              borderColor: '#31003C',
+              borderRadius: '50px',
+              padding: '12px 24px',
+              minWidth: '120px',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
             }}
           >
             {currentPhotoIndex <= 5 ? (
@@ -550,21 +609,19 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                 src={cameraIcon}
                 alt="촬영"
                 style={{
-                  width: '60px',
-                  height: '60px',
+                  width: '40px',
+                  height: '40px',
                   display: 'block',
                 }}
               />
             ) : (
               <span
                 style={{
-                  color: 'white',
-                  fontSize: '18px',
-                  fontWeight: 'bold',
-                  backgroundColor: '#666',
-                  padding: '15px 30px',
-                  borderRadius: '50px',
-                  display: 'inline-block',
+                  color: '#ffffff',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  letterSpacing: '0.5px',
+                  textTransform: 'uppercase',
                 }}
               >
                 완료
@@ -578,9 +635,10 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
               position: 'absolute',
               right: '0',
               bottom: '0',
-              fontSize: '24px',
-              fontWeight: 'bold',
-              color: '#333',
+              fontSize: '20px',
+              fontWeight: '600',
+              color: '#24292f',
+              letterSpacing: '0.5px',
             }}
           >
             {currentPhotoIndex - 1} / 5
@@ -594,8 +652,9 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
               left: '50%',
               transform: 'translateX(-50%)',
               fontSize: '12px',
-              color: '#666',
+              color: '#656d76',
               whiteSpace: 'nowrap',
+              fontWeight: '500',
             }}
           >
             💡 Tip: 스페이스바를 눌러서 촬영할 수도 있어요!
@@ -683,28 +742,31 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
         {/* 닫기 버튼 */}
         <button
           onClick={handleCloseModal}
-          style={{
-            position: 'absolute',
-            top: '15px',
-            right: '20px',
-            fontSize: '20px',
-            color: '#666',
-            cursor: 'pointer',
-            border: 'none',
-            background: 'none',
-            padding: '5px',
-            borderRadius: '50%',
-            width: '30px',
-            height: '30px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#f0f0f0'
+            e.currentTarget.style.backgroundColor = '#f6f8fa'
+            e.currentTarget.style.color = '#31003C'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundColor = 'transparent'
+            e.currentTarget.style.color = '#656d76'
+          }}
+          style={{
+            position: 'absolute',
+            top: '16px',
+            right: '16px',
+            fontSize: '18px',
+            color: '#656d76',
+            cursor: 'pointer',
+            border: 'none',
+            background: 'transparent',
+            padding: '8px',
+            borderRadius: '6px',
+            width: '32px',
+            height: '32px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'all 0.15s ease',
           }}
         >
           ✕
@@ -887,7 +949,7 @@ export default PhotoModeModal
 //                   flexDirection: 'column',
 //                   alignItems: 'center',
 //                   justifyContent: 'center',
-//                   color: '#666',
+//                   color: '#656d76',
 //                 }}
 //               >
 //                 <div style={{ fontSize: '16px', marginBottom: '8px' }}>📹</div>

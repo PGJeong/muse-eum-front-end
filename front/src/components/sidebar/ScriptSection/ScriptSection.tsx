@@ -240,7 +240,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
           fontSize: '14px',
           color: '#d32f2f',
           marginBottom: '12px',
-          textAlign: 'center',
+          textAlign: 'left',
         }}
       >
         오류: {error}
@@ -284,37 +284,48 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
           <div
             key={script.artistUuid || index}
             style={{ 
-              marginBottom: '16px',
-              padding: '12px',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              backgroundColor: '#f9f9f9'
+              marginBottom: '12px',
+              padding: '16px',
+              border: '1px solid #562F54',
+              borderRadius: '6px',
+              backgroundColor: '#fafbfc'
             }}
           >
             <div
               style={{
-                fontWeight: 'bold',
-                color: '#333',
-                marginBottom: '8px',
-                borderBottom: '1px solid #ddd',
-                paddingBottom: '4px',
+                fontWeight: '600',
+                color: '#24292f',
+                marginBottom: '12px',
+                borderBottom: '1px solid #562F54',
+                paddingBottom: '8px',
                 display: 'flex',
                 justifyContent: 'space-between',
-                alignItems: 'center'
+                alignItems: 'center',
+                fontSize: '13px',
               }}
             >
               <span>{loadingNames.has(script.artistUuid) ? '로딩 중...' : getArtistName(script.artistUuid)}</span>
               {!isEditing && (
                 <button
                   onClick={() => startEditing(script)}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#562F54'
+                    e.currentTarget.style.borderColor = '#562F54'
+                    e.currentTarget.style.color = '#ffffff'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.9)'
+                    e.currentTarget.style.borderColor = '#562F54'
+                    e.currentTarget.style.color = '#562F54'
+                  }}
                   style={{
-                    padding: '4px 8px',
-                    backgroundColor: '#1976d2',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontSize: '12px',
+                    ...baseButtonStyle,
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                    color: '#562F54',
+                    borderColor: '#562F54',
+                    fontSize: '10px',
+                    padding: '6px 12px',
+                    textTransform: 'none',
                   }}
                 >
                   수정
@@ -330,38 +341,57 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
                   style={{
                     width: '100%',
                     minHeight: '100px',
-                    padding: '8px',
-                    border: '1px solid #ccc',
-                    borderRadius: '4px',
-                    fontSize: '14px',
-                    resize: 'vertical'
+                    padding: '12px',
+                    border: '1px solid #562F54',
+                    borderRadius: '6px',
+                    fontSize: '13px',
+                    resize: 'vertical',
+                    backgroundColor: '#ffffff',
+                    outline: 'none',
+                    fontFamily: 'inherit',
                   }}
                 />
                 <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
                   <button
                     onClick={saveEditing}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = '#10b981'
+                      e.currentTarget.style.color = '#ffffff'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.9)'
+                      e.currentTarget.style.color = '#10b981'
+                    }}
                     style={{
-                      padding: '4px 8px',
-                      backgroundColor: '#4caf50',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      fontSize: '12px',
+                      ...baseButtonStyle,
+                      backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                      color: '#10b981',
+                      borderColor: '#10b981',
+                      fontSize: '10px',
+                      padding: '6px 12px',
+                      textTransform: 'none',
                     }}
                   >
                     저장
                   </button>
                   <button
                     onClick={cancelEditing}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = '#ef4444'
+                      e.currentTarget.style.color = '#ffffff'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.9)'
+                      e.currentTarget.style.color = '#ef4444'
+                    }}
                     style={{
-                      padding: '4px 8px',
-                      backgroundColor: '#f44336',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      fontSize: '12px',
+                      ...baseButtonStyle,
+                      backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                      color: '#ef4444',
+                      borderColor: '#ef4444',
+                      fontSize: '10px',
+                      padding: '6px 12px',
+                      textTransform: 'none',
                     }}
                   >
                     취소
@@ -369,7 +399,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
                 </div>
               </div>
             ) : (
-              <div style={{ color: '#666' }}>
+              <div style={{ color: '#656d76', fontSize: '13px', lineHeight: '1.5', textAlign: 'left' }}>
                 {script.content || '대본 내용이 없습니다.'}
               </div>
             )}
@@ -391,10 +421,10 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
         <div
           style={{
             display: 'flex',
-            borderBottom: '1px solid #ddd',
-            backgroundColor: '#f5f5f5',
+            borderBottom: '1px solid #562F54',
+            backgroundColor: '#f6f8fa',
             overflowX: 'auto',
-            minHeight: '40px',
+            minHeight: '44px',
           }}
         >
           {scripts.map((script) => (
@@ -402,17 +432,18 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
               key={script.artistUuid}
               onClick={() => setSelectedArtistUuid(script.artistUuid)}
               style={{
-                padding: '8px 16px',
+                padding: '10px 16px',
                 border: 'none',
-                backgroundColor: selectedArtistUuid === script.artistUuid ? '#1976d2' : 'transparent',
-                color: selectedArtistUuid === script.artistUuid ? 'white' : '#333',
+                backgroundColor: selectedArtistUuid === script.artistUuid ? '#562F54' : 'transparent',
+                color: selectedArtistUuid === script.artistUuid ? '#ffffff' : '#656d76',
                 cursor: 'pointer',
                 fontSize: '12px',
-                fontWeight: selectedArtistUuid === script.artistUuid ? 'bold' : 'normal',
+                fontWeight: selectedArtistUuid === script.artistUuid ? '600' : '500',
                 whiteSpace: 'nowrap',
-                minWidth: '80px',
-                borderRight: '1px solid #ddd',
-                transition: 'all 0.2s ease',
+                minWidth: '90px',
+                borderRight: '1px solid #562F54',
+                transition: 'all 0.15s ease',
+                letterSpacing: '0.2px',
               }}
             >
               {loadingNames.has(script.artistUuid) ? '로딩 중...' : getArtistName(script.artistUuid)}
@@ -424,38 +455,41 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
         <div
           style={{
             flex: 1,
-            padding: '16px',
+            padding: '20px',
             overflowY: 'auto',
-            fontSize: '14px',
+            fontSize: '13px',
             lineHeight: '1.6',
-            backgroundColor: 'white',
+            backgroundColor: '#ffffff',
           }}
         >
           {selectedArtistUuid && (
             <div>
               <div
                 style={{
-                  fontWeight: 'bold',
-                  color: '#333',
-                  marginBottom: '12px',
-                  fontSize: '16px',
-                  borderBottom: '2px solid #1976d2',
-                  paddingBottom: '8px',
+                  fontWeight: '600',
+                  color: '#24292f',
+                  marginBottom: '16px',
+                  fontSize: '14px',
+                  borderBottom: '2px solid #562F54',
+                  paddingBottom: '10px',
+                  letterSpacing: '0.3px',
                 }}
               >
                 {loadingNames.has(selectedArtistUuid) ? '로딩 중...' : getArtistName(selectedArtistUuid)} 대본
               </div>
               <div
                 style={{
-                  color: '#444',
+                  color: '#656d76',
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
                   overflowWrap: 'break-word',
-                  padding: '12px',
-                  backgroundColor: '#fafafa',
+                  padding: '16px',
+                  backgroundColor: '#f6f8fa',
                   borderRadius: '6px',
-                  border: '1px solid #e0e0e0',
-                  minHeight: '100px',
+                  border: '1px solid #562F54',
+                  minHeight: '120px',
+                  lineHeight: '1.6',
+                  textAlign: 'left',
                 }}
               >
                 {scripts.find(s => s.artistUuid === selectedArtistUuid)?.content || '대본 내용이 없습니다.'}
@@ -515,6 +549,7 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
               borderRadius: '6px',
               border: '1px solid #e0e0e0',
               minHeight: '100px',
+              textAlign: 'left',
             }}
           >
             {currentScript.content || '대본 내용이 없습니다.'}
@@ -524,25 +559,47 @@ const ScriptSection: React.FC<ScriptSectionProps> = ({
     )
   }
 
+  // 공통 버튼 스타일 (ControlBar와 동일)
+  const baseButtonStyle: React.CSSProperties = {
+    border: '1px solid #e5e7eb',
+    borderRadius: '4px',
+    padding: '8px 16px',
+    cursor: 'pointer',
+    fontSize: '12px',
+    fontWeight: '500',
+    transition: 'all 0.15s ease',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '6px',
+    letterSpacing: '0.3px',
+    textTransform: 'uppercase',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backdropFilter: 'blur(10px)',
+  }
+
   return (
     <div
       data-tutorial="script-section"
       style={{
-        border: '2px solid #999',
-        backgroundColor: 'white',
+        border: '1px solid #562F54',
+        backgroundColor: '#ffffff',
+        borderRadius: '6px',
         height: '50%',
         display: 'flex',
         flexDirection: 'column',
+        overflow: 'hidden',
       }}
     >
       <div
         style={{
-          backgroundColor: '#e9e9e9',
-          padding: '8px 12px',
-          borderBottom: '1px solid #999',
-          fontWeight: 'bold',
-          fontSize: '16px',
-          textAlign: 'center',
+          backgroundColor: 'rgba(86, 47, 84, 0.15)',
+          padding: '12px 16px',
+          borderBottom: '1px solid #562F54',
+          fontWeight: '600',
+          fontSize: '14px',
+          color: '#24292f',
+          letterSpacing: '0.3px',
         }}
       >
         {isVideoRoom ? '대본' : '대본 관리'}

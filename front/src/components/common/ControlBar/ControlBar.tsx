@@ -40,142 +40,232 @@ const ControlBar: React.FC<ControlBarProps> = ({
     }
   }
 
+  // 공통 버튼 스타일
+  const baseButtonStyle: React.CSSProperties = {
+    border: '1px solid #e5e7eb',
+    borderRadius: '4px',
+    padding: '12px 20px',
+    cursor: 'pointer',
+    fontSize: '12px',
+    fontWeight: '500',
+    transition: 'all 0.15s ease',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px',
+    minWidth: '72px',
+    height: '42px',
+    letterSpacing: '0.3px',
+    textTransform: 'uppercase',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backdropFilter: 'blur(10px)',
+  }
+
+  // 활성화된 버튼 스타일
+  const activeStyle: React.CSSProperties = {
+    transform: 'scale(1)',
+  }
+
   return (
     <div
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '10px 20px',
-        backgroundColor: '#e9e9e9',
-        borderTop: '2px solid #ddd',
+        padding: '12px 24px',
+        backgroundColor: '#fafbfc',
+        borderTop: '1px solid #e1e4e8',
         height: '75px',
         flexShrink: 0,
+        position: 'relative',
       }}
     >
       {/* 좌측 컨트롤 */}
-      <div style={{ display: 'flex', gap: '10px' }}>
+      <div style={{ display: 'flex', gap: '12px', flex: '1 1 0' }}>
         <button
           onClick={() => setMicOn(!micOn)}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.02)'
+            e.currentTarget.style.borderColor = '#31003C'
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)'
+            e.currentTarget.style.borderColor = micOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)'
+          }}
           style={{
-            border: '2px solid #000',
-            padding: '6px 12px',
-            backgroundColor: micOn ? '#4CAF50' : 'white',
-            color: micOn ? 'white' : 'black',
-            cursor: 'pointer',
-            fontSize: '12px',
-            fontWeight: 'bold',
-            minWidth: '60px',
+            ...baseButtonStyle,
+            backgroundColor: micOn ? '#31003C' : 'rgba(255, 255, 255, 0.9)',
+            color: micOn ? '#ffffff' : '#31003C',
+            borderColor: micOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)',
+            ...(micOn ? activeStyle : {}),
           }}
         >
-          MIC
-          <br />
-          {micOn ? 'On' : 'Off'}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+          </svg>
+          <span style={{ fontSize: '11px' }}>
+            MIC
+          </span>
         </button>
 
         <button
           onClick={toggleCamera}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.02)'
+            e.currentTarget.style.borderColor = '#31003C'
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)'
+            e.currentTarget.style.borderColor = camOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)'
+          }}
           style={{
-            border: '2px solid #000',
-            padding: '6px 12px',
-            backgroundColor: camOn ? '#4CAF50' : 'white',
-            color: camOn ? 'white' : 'black',
-            cursor: 'pointer',
-            fontSize: '12px',
-            fontWeight: 'bold',
-            minWidth: '60px',
+            ...baseButtonStyle,
+            backgroundColor: camOn ? '#31003C' : 'rgba(255, 255, 255, 0.9)',
+            color: camOn ? '#ffffff' : '#31003C',
+            borderColor: camOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)',
+            ...(camOn ? activeStyle : {}),
           }}
         >
-          CAM
-          <br />
-          {camOn ? 'On' : 'Off'}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+          </svg>
+          <span style={{ fontSize: '11px' }}>
+            CAM
+          </span>
         </button>
       </div>
 
-      {/* 중앙 번역 컨트롤 */}
-      <div style={{ display: 'flex', gap: '10px' }}>
+      {/* 중앙 번역 컨트롤 - 절대 위치로 뷰포트 가운데 배치 */}
+      <div style={{ 
+        display: 'flex', 
+        gap: '12px',
+        position: 'absolute',
+        left: '50%',
+        transform: 'translateX(-50%)',
+      }}>
         <button
           data-tutorial="translation-toggle"
           onClick={() => setTranslationOn(!translationOn)}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.02)'
+            e.currentTarget.style.borderColor = translationOn ? '#6366f1' : '#9ca3af'
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)'
+            e.currentTarget.style.borderColor = translationOn ? '#6366f1' : '#e5e7eb'
+          }}
           style={{
-            border: '1px solid #666',
-            padding: '8px 12px',
-            backgroundColor: translationOn ? '#2196F3' : 'white',
-            color: translationOn ? 'white' : 'black',
-            cursor: 'pointer',
-            fontSize: '11px',
-            textAlign: 'center',
-            fontWeight: 'bold',
-            minWidth: '70px',
+            ...baseButtonStyle,
+            backgroundColor: translationOn ? '#6366f1' : 'rgba(255, 255, 255, 0.9)',
+            color: translationOn ? '#ffffff' : '#6b7280',
+            borderColor: translationOn ? '#6366f1' : '#e5e7eb',
+            minWidth: '110px',
+            ...(translationOn ? activeStyle : {}),
           }}
         >
-          실시간
-          <br />
-          번역 자막
-          <br />
-          {translationOn ? 'On' : 'Off'}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+          </svg>
+          <span style={{ fontSize: '11px', textTransform: 'none' }}>
+            실시간 번역 자막
+          </span>
         </button>
 
         <button
           data-tutorial="photo-mode"
           onClick={() => setPhotoModeOpen(true)}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.02)'
+            e.currentTarget.style.borderColor = '#31003C'
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)'
+            e.currentTarget.style.borderColor = 'rgba(49, 0, 60, 0.3)'
+          }}
           style={{
-            border: '1px solid #666',
-            padding: '8px 12px',
-            backgroundColor: 'white',
-            cursor: 'pointer',
-            fontSize: '11px',
-            textAlign: 'center',
-            fontWeight: 'bold',
-            minWidth: '70px',
+            ...baseButtonStyle,
+            backgroundColor: '#F8B1EA',
+            color: '#31003C',
+            borderColor: 'rgba(49, 0, 60, 0.3)',
+            minWidth: '110px',
           }}
         >
-          실시간
-          <br />
-          인생네컷
-          <br />
-          촬영 모드
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8.5 13.5L11 16.5L14.5 12L19 18H5M21 19V5C21 3.89 20.1 3 19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19Z"/>
+          </svg>
+          <span style={{ fontSize: '11px', textTransform: 'none' }}>
+            실시간 사진 촬영
+          </span>
         </button>
       </div>
 
       {/* 우측 서비스 */}
-      <div style={{ display: 'flex', gap: '10px' }}>
+      <div style={{ display: 'flex', gap: '12px', flex: '1 1 0', justifyContent: 'flex-end' }}>
         {isArtistVideoRoom && (
           <button
             onClick={handleReport}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'scale(1.02)'
+              e.currentTarget.style.borderColor = '#ef4444'
+              e.currentTarget.style.backgroundColor = '#ef4444'
+              e.currentTarget.style.color = '#ffffff'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'scale(1)'
+              e.currentTarget.style.borderColor = '#ef4444'
+              e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.9)'
+              e.currentTarget.style.color = '#ef4444'
+            }}
             style={{
-              border: '1px solid #666',
-              padding: '8px 12px',
-              backgroundColor: '#f44336',
-              color: 'white',
-              cursor: 'pointer',
-              fontSize: '11px',
-              textAlign: 'center',
-              minWidth: '50px',
-              fontWeight: 'bold',
+              ...baseButtonStyle,
+              backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              color: '#ef4444',
+              borderColor: '#ef4444',
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              minWidth: '80px',
             }}
           >
-            신고
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+              <line x1="4" y1="22" x2="4" y2="15"/>
+            </svg>
+            <span style={{ fontSize: '11px' }}>
+              신고
+            </span>
           </button>
         )}
 
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.02)'
+            e.currentTarget.style.borderColor = sidebarOpen ? '#31003C' : '#1f002a'
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)'
+            e.currentTarget.style.borderColor = sidebarOpen ? '#31003C' : '#31003C'
+          }}
           style={{
-            border: '1px solid #666',
-            padding: '8px 12px',
-            backgroundColor: sidebarOpen ? '#ff9800' : '#4CAF50',
-            color: 'white',
-            cursor: 'pointer',
-            fontSize: '11px',
-            textAlign: 'center',
-            minWidth: '60px',
-            fontWeight: 'bold',
+            ...baseButtonStyle,
+            backgroundColor: sidebarOpen ? '#ffffff' : '#31003C',
+            color: sidebarOpen ? '#31003C' : '#ffffff',
+            borderColor: sidebarOpen ? '#31003C' : '#31003C',
+            minWidth: '80px',
+            ...(sidebarOpen ? activeStyle : {}),
           }}
         >
-          Sidebar
-          <br />
-          {sidebarOpen ? '닫기' : '열기'}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            {sidebarOpen ? (
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            ) : (
+              <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+            )}
+          </svg>
+          <span style={{ fontSize: '11px' }}>
+            {sidebarOpen ? '닫기' : (isArtistVideoRoom ? '팬 정보 / 채팅' : '대본 / 채팅')}
+          </span>
         </button>
       </div>
     </div>
@@ -183,189 +273,3 @@ const ControlBar: React.FC<ControlBarProps> = ({
 }
 
 export default ControlBar
-
-// =====
-
-// import React from 'react'
-// import { useLocation } from 'react-router-dom' // 추가: 현재 경로 확인을 위한 hook
-
-// interface ControlBarProps {
-//   micOn: boolean
-//   camOn: boolean
-//   translationOn: boolean
-//   sidebarOpen: boolean
-//   setMicOn: (value: boolean) => void
-//   // setCamOn: (value: boolean) => void
-//   setTranslationOn: (value: boolean) => void
-//   setSidebarOpen: (value: boolean) => void
-//   setPhotoModeOpen: (value: boolean) => void
-//   toggleCamera: () => Promise<void>
-//   onReport?: () => void // 추가: 신고 버튼 클릭 핸들러 (선택적)
-// }
-
-// const ControlBar: React.FC<ControlBarProps> = ({
-//   micOn,
-//   camOn,
-//   translationOn,
-//   sidebarOpen,
-//   setMicOn,
-//   // setCamOn,
-//   setTranslationOn,
-//   setSidebarOpen,
-//   setPhotoModeOpen,
-//   toggleCamera,
-//   onReport,
-// }) => {
-//   const location = useLocation()
-//   const isArtistVideoRoom = location.pathname === '/artist-video-room'
-
-//   const handleReport = () => {
-//     if (onReport) {
-//       onReport()
-//     } else {
-//       // 기본 신고 처리 로직
-//       alert('신고 기능이 실행됩니다.')
-//     }
-//   }
-
-//   return (
-//     <div
-//       style={{
-//         display: 'flex',
-//         alignItems: 'center',
-//         justifyContent: 'space-between',
-//         padding: '10px 20px',
-//         backgroundColor: '#e9e9e9',
-//         borderTop: '2px solid #ddd',
-//         height: '75px',
-//         flexShrink: 0,
-//       }}
-//     >
-//       {/* 좌측 컨트롤 */}
-//       <div style={{ display: 'flex', gap: '10px' }}>
-//         <button
-//           onClick={() => setMicOn(!micOn)}
-//           style={{
-//             border: '2px solid #000',
-//             padding: '6px 12px',
-//             backgroundColor: micOn ? '#4CAF50' : 'white',
-//             color: micOn ? 'white' : 'black',
-//             cursor: 'pointer',
-//             fontSize: '12px',
-//             fontWeight: 'bold',
-//             minWidth: '60px',
-//           }}
-//         >
-//           MIC
-//           <br />
-//           {micOn ? 'On' : 'Off'}
-//         </button>
-
-//         <button
-//           onClick={toggleCamera}
-//           style={{
-//             border: '2px solid #000',
-//             padding: '6px 12px',
-//             backgroundColor: camOn ? '#4CAF50' : 'white',
-//             color: camOn ? 'white' : 'black',
-//             cursor: 'pointer',
-//             fontSize: '12px',
-//             fontWeight: 'bold',
-//             minWidth: '60px',
-//           }}
-//         >
-//           CAM
-//           <br />
-//           {camOn ? 'On' : 'Off'}
-//         </button>
-//       </div>
-
-//       {/* 중앙 번역 컨트롤 */}
-//       <div style={{ display: 'flex', gap: '10px' }}>
-//         <button
-//           onClick={() => setTranslationOn(!translationOn)}
-//           style={{
-//             border: '1px solid #666',
-//             padding: '8px 12px',
-//             backgroundColor: translationOn ? '#2196F3' : 'white',
-//             color: translationOn ? 'white' : 'black',
-//             cursor: 'pointer',
-//             fontSize: '11px',
-//             textAlign: 'center',
-//             fontWeight: 'bold',
-//             minWidth: '70px',
-//           }}
-//         >
-//           실시간
-//           <br />
-//           번역 자막
-//           <br />
-//           {translationOn ? 'On' : 'Off'}
-//         </button>
-
-//         <button
-//           onClick={() => setPhotoModeOpen(true)}
-//           style={{
-//             border: '1px solid #666',
-//             padding: '8px 12px',
-//             backgroundColor: 'white',
-//             cursor: 'pointer',
-//             fontSize: '11px',
-//             textAlign: 'center',
-//             fontWeight: 'bold',
-//             minWidth: '70px',
-//           }}
-//         >
-//           실시간
-//           <br />
-//           기념사진
-//           <br />
-//           촬영 모드
-//         </button>
-//       </div>
-
-//       {/* 우측 서비스 */}
-//       <div style={{ display: 'flex', gap: '10px' }}>
-//         {isArtistVideoRoom && (
-//           <button
-//             onClick={handleReport}
-//             style={{
-//               border: '1px solid #666',
-//               padding: '8px 12px',
-//               backgroundColor: '#f44336',
-//               color: 'white',
-//               cursor: 'pointer',
-//               fontSize: '11px',
-//               textAlign: 'center',
-//               minWidth: '50px',
-//               fontWeight: 'bold',
-//             }}
-//           >
-//             신고
-//           </button>
-//         )}
-
-//         <button
-//           onClick={() => setSidebarOpen(!sidebarOpen)}
-//           style={{
-//             border: '1px solid #666',
-//             padding: '8px 12px',
-//             backgroundColor: sidebarOpen ? '#ff9800' : '#4CAF50',
-//             color: 'white',
-//             cursor: 'pointer',
-//             fontSize: '11px',
-//             textAlign: 'center',
-//             minWidth: '60px',
-//             fontWeight: 'bold',
-//           }}
-//         >
-//           Sidebar
-//           <br />
-//           {sidebarOpen ? '닫기' : '열기'}
-//         </button>
-//       </div>
-//     </div>
-//   )
-// }
-
-// export default ControlBar

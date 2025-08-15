@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Renderer, Program, Mesh, Triangle, Color } from 'ogl'
-import CircularGallery from '../components/CircularGallery'
-import CardSwap, { Card } from '@/components/CardSwap'
+import EventCard from '../components/events/EventCard'
 import InfiniteScroll from '@/components/InfiniteScroll'
+import { eventAPI } from '@/api/event'
+import type { Event } from '@/types/event'
+import { useAuthStore } from '@/store/useAuthStore'
 
 interface ThreadsProps {
   color?: [number, number, number]
@@ -244,28 +247,124 @@ const Threads: React.FC<ThreadsProps> = ({
   )
 }
 
-interface Event {
-  id: number
-  name: string
-  imageUrl: string
-  startAt: string
-  endAt: string
-  status: string
-}
+// Event 타입은 이제 @/types/event에서 import하므로 제거
 
-interface ApiResponse {
-  result: {
-    content: Event[]
-    nextCursor: number
-    hasNext: boolean
-    pageSize: number
-    pageNo: number
+// EventCardScroll 컴포넌트
+const EventCardScroll: React.FC<{ events: Event[] }> = ({ events }) => {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const [startX, setStartX] = useState(0)
+  const [scrollLeft, setScrollLeft] = useState(0)
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!containerRef.current) return
+    setIsDragging(true)
+    setStartX(e.pageX - containerRef.current.offsetLeft)
+    setScrollLeft(containerRef.current.scrollLeft)
+    containerRef.current.style.cursor = 'grabbing'
   }
+
+  const handleMouseLeave = () => {
+    setIsDragging(false)
+    if (containerRef.current) {
+      containerRef.current.style.cursor = 'grab'
+    }
+  }
+
+  const handleMouseUp = () => {
+    setIsDragging(false)
+    if (containerRef.current) {
+      containerRef.current.style.cursor = 'grab'
+    }
+  }
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging || !containerRef.current) return
+    e.preventDefault()
+    const x = e.pageX - containerRef.current.offsetLeft
+    const walk = (x - startX) * 2 // 스크롤 속도 조절
+    containerRef.current.scrollLeft = scrollLeft - walk
+  }
+
+  // 터치 이벤트 핸들러
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!containerRef.current) return
+    setIsDragging(true)
+    setStartX(e.touches[0].pageX - containerRef.current.offsetLeft)
+    setScrollLeft(containerRef.current.scrollLeft)
+  }
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging || !containerRef.current) return
+    const x = e.touches[0].pageX - containerRef.current.offsetLeft
+    const walk = (x - startX) * 2
+    containerRef.current.scrollLeft = scrollLeft - walk
+  }
+
+  const handleTouchEnd = () => {
+    setIsDragging(false)
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full h-full overflow-x-auto overflow-y-hidden px-8 py-4 cursor-grab select-none"
+      style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+      onMouseDown={handleMouseDown}
+      onMouseLeave={handleMouseLeave}
+      onMouseUp={handleMouseUp}
+      onMouseMove={handleMouseMove}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      <style>{`
+        div::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
+      <div className="flex gap-6 items-center h-full" style={{ minWidth: 'max-content' }}>
+        {events.map((event) => (
+          <div 
+            key={event.id} 
+            className="flex-shrink-0" 
+            style={{ width: '320px', height: '320px' }}
+            onMouseDown={(e) => e.preventDefault()} // 이미지 드래그 방지
+          >
+            <EventCard
+              id={event.id.toString()}
+              title={event.name}
+              date={event.startAt}
+              imageUrl={event.imageUrl || ''}
+              status={event.status}
+            />
+          </div>
+        ))}
+        {/* 더 많은 이벤트를 위한 중복 표시 */}
+        {events.map((event) => (
+          <div 
+            key={`dup-${event.id}`} 
+            className="flex-shrink-0" 
+            style={{ width: '320px', height: '320px' }}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            <EventCard
+              id={event.id.toString()}
+              title={event.name}
+              date={event.startAt}
+              imageUrl={event.imageUrl || ''}
+              status={event.status}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 const HomePage: React.FC = () => {
-  const [isAuthenticated] = useState(false)
-  const [user] = useState<{ role: string } | null>(null)
+  const navigate = useNavigate()
+  const { isAuthenticated } = useAuthStore()
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -276,72 +375,15 @@ const HomePage: React.FC = () => {
       setLoading(true)
       setError(null)
 
-      // Mock API call - 실제 환경에서는 실제 API 엔드포인트로 교체
-      // const response = await fetch('/api/v1/events')
-
-      // Mock 데이터로 시뮬레이션 (실제 환경에서는 위 주석 해제하고 아래 삭제)
-      await new Promise((resolve) => setTimeout(resolve, 1000)) // 로딩 시뮬레이션
-
-      const mockData: ApiResponse = {
-        result: {
-          content: [
-            {
-              id: 1,
-              name: 'K-Pop 팬미팅 with BLACKPINK',
-              imageUrl: 'https://picsum.photos/seed/event1/800/600',
-              startAt: '2025-03-15T10:00:00Z',
-              endAt: '2025-03-15T12:00:00Z',
-              status: 'WAITING',
-            },
-            {
-              id: 2,
-              name: 'BTS 특별 영상통화',
-              imageUrl: 'https://picsum.photos/seed/event2/800/600',
-              startAt: '2025-03-20T14:00:00Z',
-              endAt: '2025-03-20T16:00:00Z',
-              status: 'IN_PROGRESS',
-            },
-            {
-              id: 3,
-              name: 'IU 미니콘서트',
-              imageUrl: 'https://picsum.photos/seed/event3/800/600',
-              startAt: '2025-03-25T19:00:00Z',
-              endAt: '2025-03-25T21:00:00Z',
-              status: 'WAITING',
-            },
-            {
-              id: 4,
-              name: 'NewJeans 팬사인회',
-              imageUrl: 'https://picsum.photos/seed/event4/800/600',
-              startAt: '2025-03-30T15:00:00Z',
-              endAt: '2025-03-30T17:00:00Z',
-              status: 'COMPLETED',
-            },
-            {
-              id: 5,
-              name: 'TWICE 온라인 만남',
-              imageUrl: 'https://picsum.photos/seed/event5/800/600',
-              startAt: '2025-04-05T13:00:00Z',
-              endAt: '2025-04-05T15:00:00Z',
-              status: 'WAITING',
-            },
-            {
-              id: 6,
-              name: 'STRAY KIDS 특별 이벤트',
-              imageUrl: 'https://picsum.photos/seed/event6/800/600',
-              startAt: '2025-04-10T16:00:00Z',
-              endAt: '2025-04-10T18:00:00Z',
-              status: 'WAITING',
-            },
-          ],
-          nextCursor: 0,
-          hasNext: false,
-          pageSize: 10,
-          pageNo: 0,
-        },
+      // API 호출 - eventAPI 사용
+      const response = await eventAPI.getEvents()
+      
+      // 응답 데이터 처리
+      if (response.isSuccess && response.result?.content) {
+        setEvents(response.result.content)
+      } else {
+        setError('이벤트 데이터를 불러올 수 없습니다.')
       }
-
-      setEvents(mockData.result.content)
     } catch (err) {
       console.error('이벤트 데이터를 가져오는 중 오류 발생:', err)
       setError('이벤트 데이터를 불러올 수 없습니다.')
@@ -356,15 +398,13 @@ const HomePage: React.FC = () => {
   }, [])
 
 
-  // CircularGallery용 데이터 변환
-  const galleryItems = events.map((event) => ({
-    image: event.imageUrl,
-    text: event.name,
-  }))
-
   const handleNavigation = (path: string) => {
-    console.log(`Navigate to: ${path}`)
-    // 실제 환경에서는 react-router의 navigate 사용
+    // 비로그인 상태에서 /enter 접근 시 로그인 페이지로 리다이렉트
+    if (path === '/enter' && !isAuthenticated) {
+      navigate('/login')
+      return
+    }
+    navigate(path)
   }
 
   return (
@@ -399,8 +439,8 @@ const HomePage: React.FC = () => {
                 {!isAuthenticated ? (
                   <>
                     <button
-                      onClick={() => handleNavigation('/login')}
-                      className="bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#420335] transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform backdrop-blur-sm"
+                      onClick={() => handleNavigation('/signup')}
+                      className="bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/80 hover:text-[#520542] hover:border-2 hover:border-[#520542] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
                     >
                       지금 시작하기
                     </button>
@@ -413,113 +453,157 @@ const HomePage: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    <button className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform backdrop-blur-sm">
+                    <button
+                      onClick={() => handleNavigation('/events')}
+                      className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform backdrop-blur-sm"
+                    >
                       이벤트 둘러보기
                     </button>
-                    {user?.role === 'MANAGER' ? (
-                      <button className="border-2 border-purple-600 text-purple-700 bg-white/80 backdrop-blur-sm px-8 py-4 rounded-xl text-lg font-semibold hover:bg-purple-600 hover:text-white transition-all duration-300">
-                        1:1 채팅
-                      </button>
-                    ) : (
-                      <button className="border-2 border-purple-600 text-purple-700 bg-white/80 backdrop-blur-sm px-8 py-4 rounded-xl text-lg font-semibold hover:bg-purple-600 hover:text-white transition-all duration-300">
-                        입장하기
-                      </button>
-                    )}
+
                   </>
                 )}
               </div>
             </div>
           </div>
+          
+          {/* Scroll indicator at bottom */}
+          <div className="absolute bottom-8 left-0 right-0 flex flex-col items-center gap-2 animate-bounce">
+            <p className="text-lg text-gray-700 font-medium">아래로 스크롤하여 더 많은 내용을 확인하세요</p>
+            <svg 
+              className="w-8 h-8 text-[#520542]" 
+              fill="none" 
+              stroke="currentColor" 
+              viewBox="0 0 24 24"
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={2} 
+                d="M19 14l-7 7m0 0l-7-7m7 7V3" 
+              />
+            </svg>
+          </div>
         </section>
 
-        {/* Features Section */}
+        {/* Feature 1 - 영통팬싸 혁신 */}
         <section className="snap-start h-screen flex items-center bg-white/30 backdrop-blur-sm relative overflow-hidden pt-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full flex items-center">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 w-full">
               {/* Left side - Text */}
               <div className="flex flex-col justify-center px-4 lg:px-8">
-                <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6 drop-shadow-md">
-                  특별한 경험을 만나보세요
+                <div className="mb-4">
+                  <span className="inline-block px-3 py-1 bg-[#520542]/10 text-[#520542] text-sm font-semibold rounded-full mb-4">
+                    기능 01
+                  </span>
+                </div>
+                <h2 className="text-3xl lg:text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md leading-tight whitespace-nowrap">
+                  기기 전달 없는 새로운 팬미팅
                 </h2>
-                <p className="text-xl lg:text-2xl text-gray-700 leading-relaxed drop-shadow-sm">
-                  MUSE:EUM만의 독특한 기능들로 잊을 수 없는 추억을 만들어보세요
+                <h3 className="text-xl lg:text-2xl font-semibold text-[#520542] mb-6 drop-shadow-sm">
+                  영통팬싸 혁신
+                </h3>
+                <p className="text-lg lg:text-xl text-gray-700 leading-relaxed drop-shadow-sm">
+                  기존의 불편한 기기 전달 방식은 이제 그만!<br />
+                  MUSE:EUM과 함께 더욱 자연스럽고 편안한 팬미팅을 경험하세요.<br />
+                  각자의 공간에서 아티스트와 1:1로 소통할 수 있는 새로운 방식을 제공합니다.
                 </p>
-                {/* <div className="mt-8 space-y-4">
-                  <div className="flex items-start gap-3">
-                    <span className="text-2xl">🎥</span>
-                    <div>
-                      <h4 className="font-semibold text-gray-900">실시간 영상통화</h4>
-                      <p className="text-gray-600 text-sm">아티스트와 1:1로 소통하세요</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <span className="text-2xl">📸</span>
-                    <div>
-                      <h4 className="font-semibold text-gray-900">포토북</h4>
-                      <p className="text-gray-600 text-sm">특별한 순간을 영원히 간직하세요</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <span className="text-2xl">🎪</span>
-                    <div>
-                      <h4 className="font-semibold text-gray-900">이벤트</h4>
-                      <p className="text-gray-600 text-sm">다양한 팬미팅과 공연을 즐기세요</p>
-                    </div>
-                  </div>
-                </div> */}
               </div>
 
-              {/* Right side - Cards */}
+              {/* Right side - Visual */}
               <div className="relative h-[400px] lg:h-[600px] flex items-center justify-center">
-                <CardSwap
-                  width="min(500px, 80vw)"
-                  height="min(400px, 65vw)"
-                  cardDistance={60}
-                  verticalDistance={70}
-                  delay={4000}
-                  pauseOnHover={true}
-                  skewAmount={5}
-                  easing="elastic"
-                >
-                  <Card className="bg-white/95 backdrop-blur-md shadow-2xl border-2 border-purple-100">
-                    <div className="p-8 lg:p-10 h-full flex flex-col items-center justify-center">
-                      <div className="w-16 h-16 lg:w-20 lg:h-20 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mb-6">
-                        <span className="text-white text-2xl lg:text-3xl">🎥</span>
-                      </div>
-                      <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 text-center">실시간 영상통화</h3>
-                      <p className="text-gray-700 text-center leading-relaxed text-sm lg:text-base">
-                        좋아하는 아티스트와 1:1 영상통화를 즐겨보세요. 
-                        실시간 번역과 채팅 기능으로 더욱 특별한 소통을 경험하세요.
-                      </p>
-                    </div>
-                  </Card>
-                  
-                  <Card className="bg-white/95 backdrop-blur-md shadow-2xl border-2 border-pink-100">
-                    <div className="p-8 lg:p-10 h-full flex flex-col items-center justify-center">
-                      <div className="w-16 h-16 lg:w-20 lg:h-20 bg-gradient-to-r from-pink-500 to-red-500 rounded-2xl flex items-center justify-center mb-6">
-                        <span className="text-white text-2xl lg:text-3xl">📸</span>
-                      </div>
-                      <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 text-center">포토북</h3>
-                      <p className="text-gray-700 text-center leading-relaxed text-sm lg:text-base">
-                        특별한 순간을 포토북으로 영원히 간직하세요. 
-                        아티스트와의 추억을 아름다운 사진으로 남겨보세요.
-                      </p>
-                    </div>
-                  </Card>
-                  
-                  <Card className="bg-white/95 backdrop-blur-md shadow-2xl border-2 border-blue-100">
-                    <div className="p-8 lg:p-10 h-full flex flex-col items-center justify-center">
-                      <div className="w-16 h-16 lg:w-20 lg:h-20 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mb-6">
-                        <span className="text-white text-2xl lg:text-3xl">🎪</span>
-                      </div>
-                      <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 text-center">이벤트</h3>
-                      <p className="text-gray-700 text-center leading-relaxed text-sm lg:text-base">
-                        다양한 아티스트 이벤트에 참여해보세요. 
-                        팬미팅부터 특별한 공연까지, 다양한 경험을 만나보세요.
-                      </p>
-                    </div>
-                  </Card>
-                </CardSwap>
+                <div className="bg-white/95 backdrop-blur-md shadow-2xl rounded-2xl border-2 border-purple-100 p-8 lg:p-10 h-full flex flex-col items-center justify-center max-w-md">
+                  <div className="w-20 h-20 lg:w-24 lg:h-24 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center mb-6">
+                    <span className="text-white text-3xl lg:text-4xl">📱</span>
+                  </div>
+                  <h4 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 text-center">
+                    혁신적인 방식
+                  </h4>
+                  <p className="text-gray-700 text-center leading-relaxed text-base lg:text-lg">
+                    기기를 직접 넘기며 진행하던 기존 방식에서 벗어나, 각자의 편안한 공간에서 자연스럽게 소통할 수 있습니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Feature 2 - 실시간 사진 촬영 */}
+        <section className="snap-start h-screen flex items-center bg-gradient-to-br from-pink-50/60 to-purple-50/60 backdrop-blur-sm relative overflow-hidden pt-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full flex items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 w-full">
+              {/* Left side - Visual */}
+              <div className="relative h-[400px] lg:h-[600px] flex items-center justify-center">
+                <div className="bg-white/95 backdrop-blur-md shadow-2xl rounded-2xl border-2 border-pink-100 p-8 lg:p-10 h-full flex flex-col items-center justify-center max-w-md">
+                  <div className="w-20 h-20 lg:w-24 lg:h-24 bg-gradient-to-r from-pink-500 to-red-500 rounded-3xl flex items-center justify-center mb-6">
+                    <span className="text-white text-3xl lg:text-4xl">📸</span>
+                  </div>
+                  <h4 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 text-center">
+                    완벽한 타이밍
+                  </h4>
+                  <p className="text-gray-700 text-center leading-relaxed text-base lg:text-lg">
+                    영통팬싸 중 원하는 순간에 언제든 사진을 촬영하고 저장할 수 있어, 소중한 추억을 놓칠 걱정이 없습니다.
+                  </p>
+                </div>
+              </div>
+
+              {/* Right side - Text */}
+              <div className="flex flex-col justify-center px-4 lg:px-8">
+                <div className="mb-4">
+                  <span className="inline-block px-3 py-1 bg-[#520542]/10 text-[#520542] text-sm font-semibold rounded-full mb-4">
+                    기능 02
+                  </span>
+                </div>
+                <h2 className="text-3xl lg:text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md leading-tight whitespace-nowrap">
+                  순간을 놓치지 않는 촬영
+                </h2>
+                <h3 className="text-xl lg:text-2xl font-semibold text-[#520542] mb-6 drop-shadow-sm">
+                  실시간 사진 촬영
+                </h3>
+                <p className="text-lg lg:text-xl text-gray-700 leading-relaxed drop-shadow-sm">
+                  영통팬싸 중 아티스트와의 소중한 순간을 실시간으로 촬영하고 저장하세요.<br />
+                  완벽한 타이밍을 놓칠 걱정 없이, 언제든 원하는 순간에 아름다운 추억을 남길 수 있습니다.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Feature 3 - 웃음 탐지 네컷 사진 */}
+        <section className="snap-start h-screen flex items-center bg-white/30 backdrop-blur-sm relative overflow-hidden pt-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full flex items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 w-full">
+              {/* Left side - Text */}
+              <div className="flex flex-col justify-center px-4 lg:px-8">
+                <div className="mb-4">
+                  <span className="inline-block px-3 py-1 bg-[#520542]/10 text-[#520542] text-sm font-semibold rounded-full mb-4">
+                    기능 03
+                  </span>
+                </div>
+                <h2 className="text-3xl lg:text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md leading-tight whitespace-nowrap">
+                  AI가 잡아내는 완벽한 미소
+                </h2>
+                <h3 className="text-xl lg:text-2xl font-semibold text-[#520542] mb-6 drop-shadow-sm">
+                  웃음 탐지 네컷 사진
+                </h3>
+                <p className="text-lg lg:text-xl text-gray-700 leading-relaxed drop-shadow-sm">
+                  AI 기술이 아티스트의 자연스러운 웃음을 자동으로 감지하여 완벽한 타이밍에 사진을 촬영합니다.<br />
+                  팬과 아티스트 모두의 가장 행복한 표정을 담은 네컷 사진으로 평생 간직할 추억을 만들어보세요.
+                </p>
+              </div>
+
+              {/* Right side - Visual */}
+              <div className="relative h-[400px] lg:h-[600px] flex items-center justify-center">
+                <div className="bg-white/95 backdrop-blur-md shadow-2xl rounded-2xl border-2 border-blue-100 p-8 lg:p-10 h-full flex flex-col items-center justify-center max-w-md">
+                  <div className="w-20 h-20 lg:w-24 lg:h-24 bg-gradient-to-r from-blue-500 to-purple-500 rounded-3xl flex items-center justify-center mb-6">
+                    <span className="text-white text-3xl lg:text-4xl">🤖</span>
+                  </div>
+                  <h4 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4 text-center">
+                    AI 스마트 감지
+                  </h4>
+                  <p className="text-gray-700 text-center leading-relaxed text-base lg:text-lg">
+                    인공지능이 아티스트의 웃음을 실시간으로 감지하여, 가장 자연스럽고 행복한 순간을 자동으로 포착합니다.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -603,41 +687,12 @@ const HomePage: React.FC = () => {
 
               {/* Right side - Text */}
               <div className="flex flex-col justify-center px-4 lg:px-8">
-                <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6 drop-shadow-md">
+                <h2 className="text-4xl lg:text-5xl font-bold text-[#31003C] mb-6 drop-shadow-md">
                   특별한 순간을 포토북으로
                 </h2>
-                <p className="text-xl lg:text-2xl text-gray-700 leading-relaxed drop-shadow-sm mb-8">
+                <p className="text-xl lg:text-2xl text-[#31003C] leading-relaxed drop-shadow-sm mb-8">
                   아티스트와의 소중한 추억을 아름다운 포토북으로 영원히 간직하세요
                 </p>
-                {/* <div className="space-y-6">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <span className="text-white text-xl">📸</span>
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-900 text-lg mb-1">고품질 인쇄</h4>
-                      <p className="text-gray-600">프리미엄 용지와 생생한 컬러로 제작되는 포토북</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <span className="text-white text-xl">🎨</span>
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-900 text-lg mb-1">맞춤 디자인</h4>
-                      <p className="text-gray-600">나만의 스타일로 꾸밀 수 있는 다양한 템플릿</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-green-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <span className="text-white text-xl">💝</span>
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-900 text-lg mb-1">선물 포장</h4>
-                      <p className="text-gray-600">소중한 사람에게 선물할 수 있는 특별한 패키징</p>
-                    </div>
-                  </div>
-                </div> */}
               </div>
             </div>
           </div>
@@ -647,16 +702,16 @@ const HomePage: React.FC = () => {
         <section className="snap-start h-screen bg-white/40 backdrop-blur-sm relative overflow-hidden pt-20">
           {/* Header - Absolute positioned to not interfere with gallery */}
           <div className="absolute top-32 left-0 right-0 z-20 text-center">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4 drop-shadow-md">
+            <h2 className="text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md">
               전체 이벤트 목록
             </h2>
-            <p className="text-xl text-gray-700 max-w-2xl mx-auto drop-shadow-sm">
-              마우스로 드래그하거나 휠을 사용해서 이벤트들을 둘러보세요
+            <p className="text-xl text-[#31003C] max-w-2xl mx-auto drop-shadow-sm">
+              마우스로 드래그하여 이벤트들을 둘러보세요
             </p>
           </div>
 
           {/* Gallery container - Respects header and button space */}
-          <div className="absolute top-44 bottom-24 left-0 right-0 w-full">
+          <div className="absolute top-48 bottom-32 left-0 right-0 w-full flex items-center">
             {loading ? (
               <div className="flex items-center justify-center h-full">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
@@ -682,15 +737,7 @@ const HomePage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <CircularGallery
-                items={galleryItems}
-                bend={2.5}
-                textColor="#520542"
-                borderRadius={0.08}
-                font="bold 28px Figtree"
-                scrollSpeed={1.5}
-                scrollEase={0.08}
-              />
+              <EventCardScroll events={events} />
             )}
           </div>
 
@@ -698,9 +745,9 @@ const HomePage: React.FC = () => {
           <div className="absolute bottom-8 left-0 right-0 z-20 text-center">
             <button
               onClick={() => handleNavigation('/events')}
-              className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm"
+              className="inline-flex items-center bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/80 hover:text-[#520542] hover:border-2 hover:border-[#520542] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
             >
-              더 많은 이벤트 보기
+              더 많은 이벤트 보러가기
               <svg
                 className="ml-2 w-5 h-5"
                 fill="none"
@@ -734,7 +781,7 @@ const HomePage: React.FC = () => {
                     onClick={() => handleNavigation('/signup')}
                     className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm"
                   >
-                    회원가입
+                    무료 회원가입
                   </button>
                   <button
                     onClick={() => handleNavigation('/login')}
@@ -751,15 +798,7 @@ const HomePage: React.FC = () => {
                   >
                     이벤트 둘러보기
                   </button>
-                  {user?.role === 'MANAGER' ? (
-                    <button className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm">
-                      1:1 채팅
-                    </button>
-                  ) : (
-                    <button className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm">
-                      입장하기
-                    </button>
-                  )}
+
                 </>
               )}
             </div>

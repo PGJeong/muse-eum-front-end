@@ -10,7 +10,23 @@ class SSEManager {
 
   connect(eventId: number): Promise<void> {
     return new Promise((resolve, reject) => {
+      // 멱등성 체크: 이미 같은 eventId로 연결되어 있으면 즉시 resolve
+      if (this.eventSource && this.eventId === eventId && this.connectionStatus === 'connected') {
+        console.log(`이미 이벤트 ${eventId}에 연결되어 있음`)
+        resolve()
+        return
+      }
+      
+      // 연결 중이면 기다리지 않고 즉시 resolve (중복 연결 시도 방지)
+      if (this.connectionStatus === 'connecting') {
+        console.log('이미 연결 시도 중임')
+        resolve()
+        return
+      }
+
+      // 다른 eventId로 연결되어 있거나 에러 상태면 기존 연결 해제
       if (this.eventSource) {
+        console.log(`기존 연결 해제 (현재: ${this.eventId}, 새로운: ${eventId})`)
         this.disconnect()
       }
 

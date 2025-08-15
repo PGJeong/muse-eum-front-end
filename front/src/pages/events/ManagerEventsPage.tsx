@@ -33,6 +33,8 @@ const ManagerEventsPage: React.FC = () => {
     handleCreateVideoSession,
     handleCreateWaitingRoom,
     handleStartFanEntry,
+    handleEndWaitingRoom,
+    handleEndVideoSession,
   } = useManagerEvents()
 
   // 권한이 없는 경우
@@ -158,6 +160,8 @@ const ManagerEventsPage: React.FC = () => {
                       onJoinVideoCall={handleCreateVideoSession}
                       onSecondAction={handleCreateWaitingRoom}
                       onStartFanEntry={handleStartFanEntry}
+                      onEndWaitingRoom={handleEndWaitingRoom}
+                      onEndVideoSession={handleEndVideoSession}
                       secondActionText="대기실 생성하기"
                       isManager={true}
                     />

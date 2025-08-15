@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import logoImage from '../../../assets/muse-eum-black.png'
 import { useTimer } from '../../../hooks/useTimer'
+import { eventAPI } from '../../../api/event'
 
 interface HeaderProps {
   rightTopElement?: React.ReactNode
@@ -8,6 +9,27 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
   const currentTime = useTimer()
+  const [eventName, setEventName] = useState<string>('')
+
+  useEffect(() => {
+    const fetchEventName = async () => {
+      try {
+        const response = await eventAPI.getMyEvents()
+        if (response.result.content && response.result.content.length > 0) {
+          // ONGOING 상태인 첫 번째 이벤트를 찾고, 없으면 첫 번째 이벤트 사용
+          const ongoingEvent = response.result.content.find(
+            event => event.status === 'ONGOING'
+          )
+          const selectedEvent = ongoingEvent || response.result.content[0]
+          setEventName(selectedEvent.name)
+        }
+      } catch (error) {
+        console.error('Failed to fetch event name:', error)
+      }
+    }
+
+    fetchEventName()
+  }, [])
 
   return (
     <div
@@ -59,14 +81,15 @@ const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
             marginBottom: '3px',
             fontSize: '11px',
             whiteSpace: 'nowrap',
+            color: '#31003C'
           }}
         >
-          (250726) 운유 (ONEW) 2ND ALBUM [PERCENT] 발매기념 팬싸인회
+          {eventName || 'Loading...'}
         </div>
         <div
           data-tutorial="timer"
           style={{
-            border: '2px solid #000',
+            border: '2px solid #31003C',
             padding: '6px 16px',
             fontSize: '20px',
             fontWeight: 'bold',
