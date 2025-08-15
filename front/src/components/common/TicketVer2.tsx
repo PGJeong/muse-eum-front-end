@@ -11,10 +11,10 @@ interface TicketVer2Props {
 }
 
 const TicketVer2: React.FC<TicketVer2Props> = ({
-  photobookId,
+  photobookId: _photobookId,
   eventTitle,
   eventDate,
-  eventTime,
+  eventTime: _eventTime,
   imageUrl,
   onClick,
   className = ''

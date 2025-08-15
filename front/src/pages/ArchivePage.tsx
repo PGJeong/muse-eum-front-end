@@ -139,9 +139,6 @@ const ArchivePage: React.FC = () => {
     // 검색 로직은 이미 useEffect에서 처리됨
   }
 
-  const handleReset = () => {
-    setSearchParams({ eventName: '' })
-  }
 
   if (isSorting) {
     return (
@@ -234,7 +231,7 @@ const ArchivePage: React.FC = () => {
 
         {/* 포토북 티켓 그리드 */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-0">
-          {filteredPhotobooks.map((photobook, index) => {
+          {filteredPhotobooks.map((photobook) => {
             // 날짜 형식을 yyyy-mm-dd로 변환
             const formattedDate = new Date(photobook.releaseDate).toISOString().split('T')[0]
             // 시간을 hh:mm 형식으로 변환 (기본값 14:00)
