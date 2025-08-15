@@ -7,7 +7,7 @@ import type { EventFilterTab, SortOption } from '@/types/common'
 import { useEventFilters } from './useEventFilters'
 
 interface UseEventListProps {
-  apiCall: () => Promise<{ result: { content: Event[] } }>
+  apiCall: (nextCursor?: number) => Promise<{ result: { content: Event[]; nextCursor?: number; hasNext: boolean } }>
   requireAuth?: boolean // 인증이 필요한 API인지 여부
 }
 
@@ -15,14 +15,17 @@ interface UseEventListReturn {
   events: Event[]
   filteredEvents: Event[]
   loading: boolean
+  loadingMore: boolean
   error: string | null
   activeTab: EventFilterTab
   searchQuery: string
   sortBy: SortOption
+  hasNext: boolean
   setActiveTab: (tab: EventFilterTab) => void
   handleSearch: (query: string) => void
   handleSortChange: (sort: SortOption) => void
   handleRetry: () => void
+  handleLoadMore: () => void
   getStatusText: (status: string) => string
 }
 
@@ -41,7 +44,10 @@ export const useEventList = ({
 }: UseEventListProps): UseEventListReturn => {
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [nextCursor, setNextCursor] = useState<number | undefined>(undefined)
+  const [hasNext, setHasNext] = useState(false)
   const navigate = useNavigate()
 
   // 필터링 훅 사용
@@ -63,7 +69,7 @@ export const useEventList = ({
     }
   }
 
-  // 이벤트 데이터 로드
+  // 이벤트 데이터 로드 (초기 로드)
   const loadEvents = useCallback(async () => {
     try {
       setLoading(true)
@@ -71,6 +77,8 @@ export const useEventList = ({
 
       const response = await apiCall()
       setEvents(response.result.content || [])
+      setNextCursor(response.result.nextCursor)
+      setHasNext(response.result.hasNext || false)
     } catch (err) {
       console.error('이벤트 로드 실패:', err)
 
@@ -89,6 +97,29 @@ export const useEventList = ({
     }
   }, [apiCall, requireAuth, navigate])
 
+  // 더 많은 이벤트 로드 (페이지네이션)
+  const loadMoreEvents = useCallback(async () => {
+    if (!hasNext || loadingMore) return
+
+    try {
+      setLoadingMore(true)
+      setError(null)
+
+      const response = await apiCall(nextCursor)
+      setEvents(prev => [...prev, ...(response.result.content || [])])
+      setNextCursor(response.result.nextCursor)
+      setHasNext(response.result.hasNext || false)
+    } catch (err) {
+      console.error('추가 이벤트 로드 실패:', err)
+
+      const apiError = err as ApiError
+      const errorMessage = getErrorMessage(apiError)
+      setError(errorMessage)
+    } finally {
+      setLoadingMore(false)
+    }
+  }, [apiCall, nextCursor, hasNext, loadingMore])
+
   // 컴포넌트 마운트 시 이벤트 로드
   useEffect(() => {
     loadEvents()
@@ -98,6 +129,11 @@ export const useEventList = ({
   const handleRetry = useCallback(() => {
     loadEvents()
   }, [loadEvents])
+
+  // 더 보기 핸들러
+  const handleLoadMore = useCallback(() => {
+    loadMoreEvents()
+  }, [loadMoreEvents])
 
   // 상태 텍스트 변환
   const getStatusText = (status: string) => {
@@ -117,14 +153,17 @@ export const useEventList = ({
     events,
     filteredEvents,
     loading,
+    loadingMore,
     error,
     activeTab,
     searchQuery,
     sortBy,
+    hasNext,
     setActiveTab,
     handleSearch,
     handleSortChange,
     handleRetry,
+    handleLoadMore,
     getStatusText,
   }
 }

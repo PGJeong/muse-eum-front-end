@@ -97,7 +97,7 @@ const MyEventsPage: React.FC = () => {
   )
 
   return (
-    <div className="pt-nav">
+    <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 */}
         <EventListHeader
@@ -141,7 +141,24 @@ const MyEventsPage: React.FC = () => {
                 </div>
 
                 {/* 더보기 버튼 - 필터링된 결과가 전체 데이터와 같을 때만 표시 */}
-                {filteredEvents.length === events.length && <LoadMoreButton />}
+                {filteredEvents.length === events.length && hasNext && (
+                  <div className="flex justify-center mt-8">
+                    <button
+                      onClick={handleLoadMore}
+                      disabled={loadingMore}
+                      className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                    >
+                      {loadingMore ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                          <span>로딩 중...</span>
+                        </>
+                      ) : (
+                        <span>더 보기</span>
+                      )}
+                    </button>
+                  </div>
+                )}
               </>
             )}
 

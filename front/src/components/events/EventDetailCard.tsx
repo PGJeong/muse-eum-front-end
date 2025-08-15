@@ -31,7 +31,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
   // event가 없는 경우 방어 처리
   if (!event) {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6 shadow-sm hover:shadow-md transition-all duration-300 hover:border-purple-300 group">
+      <div className="bg-transparent rounded-lg mb-6 transition-all duration-300 group">
         <div className="text-center py-8 text-gray-500">
           이벤트 정보를 불러올 수 없습니다.
         </div>
@@ -126,11 +126,11 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6 shadow-sm hover:shadow-md transition-all duration-300 hover:border-purple-300 group">
+    <div className="bg-transparent rounded-lg mb-6 transition-all duration-300 group">
       <div className="flex flex-col lg:flex-row gap-8">
         {/* 왼쪽: 이벤트 이미지 */}
         <div className="flex-shrink-0">
-          <div className="w-full lg:w-64 aspect-[4/5] bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg overflow-hidden border border-gray-200 group-hover:border-purple-300 transition-colors">
+          <div className="w-full lg:w-64 aspect-[4/5] bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg overflow-hidden transition-colors">
             {event.imageUrl ? (
               <img
                 src={event.imageUrl}
