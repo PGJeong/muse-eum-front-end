@@ -59,6 +59,7 @@ const ControlBar: React.FC<ControlBarProps> = ({
     textTransform: 'uppercase',
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     backdropFilter: 'blur(10px)',
+    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
   }
 
   // 활성화된 버튼 스타일
@@ -90,13 +91,13 @@ const ControlBar: React.FC<ControlBarProps> = ({
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.borderColor = micOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)'
+            e.currentTarget.style.borderColor = micOn ? '#F9F2C9' : 'rgba(49, 0, 60, 0.3)'
           }}
           style={{
             ...baseButtonStyle,
-            backgroundColor: micOn ? '#31003C' : 'rgba(255, 255, 255, 0.9)',
-            color: micOn ? '#ffffff' : '#31003C',
-            borderColor: micOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)',
+            backgroundColor: micOn ? '#F9F2C9' : 'rgba(255, 255, 255, 0.9)',
+            color: micOn ? '#31003C' : '#31003C',
+            borderColor: micOn ? '#F9F2C9' : 'rgba(49, 0, 60, 0.3)',
             ...(micOn ? activeStyle : {}),
           }}
         >
@@ -117,13 +118,13 @@ const ControlBar: React.FC<ControlBarProps> = ({
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.borderColor = camOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)'
+            e.currentTarget.style.borderColor = camOn ? '#F9F2C9' : 'rgba(49, 0, 60, 0.3)'
           }}
           style={{
             ...baseButtonStyle,
-            backgroundColor: camOn ? '#31003C' : 'rgba(255, 255, 255, 0.9)',
-            color: camOn ? '#ffffff' : '#31003C',
-            borderColor: camOn ? '#31003C' : 'rgba(49, 0, 60, 0.3)',
+            backgroundColor: camOn ? '#F9F2C9' : 'rgba(255, 255, 255, 0.9)',
+            color: camOn ? '#31003C' : '#31003C',
+            borderColor: camOn ? '#F9F2C9' : 'rgba(49, 0, 60, 0.3)',
             ...(camOn ? activeStyle : {}),
           }}
         >
@@ -149,17 +150,17 @@ const ControlBar: React.FC<ControlBarProps> = ({
           onClick={() => setTranslationOn(!translationOn)}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'scale(1.02)'
-            e.currentTarget.style.borderColor = translationOn ? '#6366f1' : '#9ca3af'
+            e.currentTarget.style.borderColor = '#31003C'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.borderColor = translationOn ? '#6366f1' : '#e5e7eb'
+            e.currentTarget.style.borderColor = translationOn ? '#FFAEC9' : 'rgba(49, 0, 60, 0.3)'
           }}
           style={{
             ...baseButtonStyle,
-            backgroundColor: translationOn ? '#6366f1' : 'rgba(255, 255, 255, 0.9)',
-            color: translationOn ? '#ffffff' : '#6b7280',
-            borderColor: translationOn ? '#6366f1' : '#e5e7eb',
+            backgroundColor: translationOn ? '#FFAEC9' : 'rgba(255, 255, 255, 0.9)',
+            color: translationOn ? '#31003C' : '#31003C',
+            borderColor: translationOn ? '#FFAEC9' : 'rgba(49, 0, 60, 0.3)',
             minWidth: '110px',
             ...(translationOn ? activeStyle : {}),
           }}
@@ -181,13 +182,13 @@ const ControlBar: React.FC<ControlBarProps> = ({
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.borderColor = 'rgba(49, 0, 60, 0.3)'
+            e.currentTarget.style.borderColor = '#FFDEF5'
           }}
           style={{
             ...baseButtonStyle,
-            backgroundColor: '#F8B1EA',
+            backgroundColor: '#FFDEF5',
             color: '#31003C',
-            borderColor: 'rgba(49, 0, 60, 0.3)',
+            borderColor: '#FFDEF5',
             minWidth: '110px',
           }}
         >
@@ -241,17 +242,17 @@ const ControlBar: React.FC<ControlBarProps> = ({
           onClick={() => setSidebarOpen(!sidebarOpen)}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'scale(1.02)'
-            e.currentTarget.style.borderColor = sidebarOpen ? '#31003C' : '#1f002a'
+            e.currentTarget.style.borderColor = '#31003C'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.borderColor = sidebarOpen ? '#31003C' : '#31003C'
+            e.currentTarget.style.borderColor = sidebarOpen ? '#F9F2C9' : '#CCE9FF'
           }}
           style={{
             ...baseButtonStyle,
-            backgroundColor: sidebarOpen ? '#ffffff' : '#31003C',
-            color: sidebarOpen ? '#31003C' : '#ffffff',
-            borderColor: sidebarOpen ? '#31003C' : '#31003C',
+            backgroundColor: sidebarOpen ? '#F9F2C9' : '#CCE9FF',
+            color: sidebarOpen ? '#31003C' : '#31003C',
+            borderColor: sidebarOpen ? '#F9F2C9' : '#CCE9FF',
             minWidth: '80px',
             ...(sidebarOpen ? activeStyle : {}),
           }}

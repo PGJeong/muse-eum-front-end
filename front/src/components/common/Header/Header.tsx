@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import logoImage from '../../../assets/muse-eum-black.png'
 import { useTimer } from '../../../hooks/useTimer'
 import { eventAPI } from '../../../api/event'
@@ -10,26 +11,25 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
   const currentTime = useTimer()
   const [eventName, setEventName] = useState<string>('')
+  const { eventId } = useParams<{ eventId: string }>()
 
   useEffect(() => {
     const fetchEventName = async () => {
+      if (!eventId) {
+        console.error('eventId is not available')
+        return
+      }
+
       try {
-        const response = await eventAPI.getMyEvents()
-        if (response.result.content && response.result.content.length > 0) {
-          // ONGOING 상태인 첫 번째 이벤트를 찾고, 없으면 첫 번째 이벤트 사용
-          const ongoingEvent = response.result.content.find(
-            event => event.status === 'ONGOING'
-          )
-          const selectedEvent = ongoingEvent || response.result.content[0]
-          setEventName(selectedEvent.name)
-        }
+        const response = await eventAPI.getEvent(eventId)
+        setEventName(response.result.name)
       } catch (error) {
         console.error('Failed to fetch event name:', error)
       }
     }
 
     fetchEventName()
-  }, [])
+  }, [eventId])
 
   return (
     <div
@@ -90,10 +90,12 @@ const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
           data-tutorial="timer"
           style={{
             border: '2px solid #31003C',
-            padding: '6px 16px',
+            padding: '6px 8px !important',
             fontSize: '20px',
             fontWeight: 'bold',
+            width: '100px',
             backgroundColor: 'white',
+            display: 'inline-block',
           }}
         >
           {currentTime}

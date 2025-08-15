@@ -463,4 +463,24 @@ export const eventAPI = {
       throw error
     }
   },
+
+  /**
+   * 이벤트 그룹 이미지 조회
+   * 대기실에서 아티스트캠에 표시할 그룹 이미지를 가져옴
+   */
+  getGroupImage: async (eventId: number): Promise<{
+    httpStatus: string
+    isSuccess: boolean
+    message: string
+    code: number
+    result: string
+  }> => {
+    try {
+      const response = await apiClient.get(`/events/${eventId}/group-image`)
+      return response.data
+    } catch (error) {
+      console.error('그룹 이미지 조회 실패:', error)
+      throw error
+    }
+  },
 }
