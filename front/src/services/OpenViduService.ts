@@ -20,6 +20,14 @@ export class OpenViduService {
 
   constructor() {
     this.OV = new OpenVidu()
+    
+    // 🆕 자동 재연결 비활성화 (Race Condition 방지)
+    this.OV.enableProdMode()
+    // 재연결 시도 비활성화
+    this.OV.setAdvancedConfiguration({
+      iceConnectionDisconnectedExceptionTimeout: 0, // 재연결 시도 안함
+      reconnectionTimeoutMs: 0, // 재연결 타임아웃 비활성화
+    })
   }
 
   /**
@@ -132,6 +140,49 @@ export class OpenViduService {
       this.session = null
       this.publisher = null
     }
+  }
+
+  /**
+   * 비동기 연결 해제 - 실제 세션 해제 완료까지 대기
+   */
+  async disconnectAsync(): Promise<void> {
+    return new Promise((resolve) => {
+      console.log('🔴 비동기 disconnect 시작')
+      
+      if (!this.session) {
+        console.log('세션이 없어 즉시 완료')
+        resolve()
+        return
+      }
+
+      // sessionDisconnected 이벤트 리스너 등록
+      const handleDisconnect = () => {
+        console.log('세션 정리 완료')
+        this.session = null
+        this.publisher = null
+        resolve()
+      }
+
+      this.session.once('sessionDisconnected', handleDisconnect)
+      
+      try {
+        this.session.disconnect()
+        console.log('OpenVidu 세션 비동기 연결 해제 시작')
+      } catch (error) {
+        console.error('세션 해제 중 오류:', error)
+        this.session = null
+        this.publisher = null
+        resolve() // 에러가 발생해도 resolve
+      }
+
+      // 5초 타임아웃 설정
+      setTimeout(() => {
+        console.warn('세션 해제 타임아웃 - 강제 완료')
+        this.session = null
+        this.publisher = null
+        resolve()
+      }, 5000)
+    })
   }
 
   /**

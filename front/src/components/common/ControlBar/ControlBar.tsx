@@ -186,7 +186,7 @@ const ControlBar: React.FC<ControlBarProps> = ({
           }}
           style={{
             ...baseButtonStyle,
-            backgroundColor: '#FFDEF5',
+            backgroundColor: '#F56386',
             color: '#31003C',
             borderColor: '#FFDEF5',
             minWidth: '110px',
