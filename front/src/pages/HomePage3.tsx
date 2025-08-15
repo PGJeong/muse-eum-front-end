@@ -436,6 +436,8 @@ const HomePage: React.FC = () => {
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [isCTAVisible, setIsCTAVisible] = useState(false)
+  const ctaSectionRef = useRef<HTMLElement>(null)
 
   // API 호출 함수
   const fetchEvents = async () => {
@@ -463,6 +465,30 @@ const HomePage: React.FC = () => {
   // 컴포넌트 마운트 시 API 호출
   useEffect(() => {
     fetchEvents()
+  }, [])
+
+  // CTA 섹션 가시성 감지
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsCTAVisible(true)
+        }
+      },
+      {
+        threshold: 0.3 // 30% 이상 보일 때 트리거
+      }
+    )
+
+    if (ctaSectionRef.current) {
+      observer.observe(ctaSectionRef.current)
+    }
+
+    return () => {
+      if (ctaSectionRef.current) {
+        observer.unobserve(ctaSectionRef.current)
+      }
+    }
   }, [])
 
 
@@ -569,10 +595,10 @@ const HomePage: React.FC = () => {
           {/* Header - Absolute positioned to not interfere with gallery */}
           <div className="absolute top-32 left-0 right-0 z-20 text-center">
             <h2 className="text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md">
-              전체 이벤트
+              MUSE:EUM과 함께 특별한 추억을 만들어 보세요
             </h2>
             <p className="text-xl text-[#31003C] max-w-2xl mx-auto drop-shadow-sm">
-              마우스로 드래그하여 이벤트들을 둘러보세요
+              이벤트를 좌우로 드래그하여 구경할 수 있어요
             </p>
           </div>
 
@@ -631,45 +657,27 @@ const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* CTA Section */}
-        <section className="snap-start h-screen flex items-center bg-gradient-to-r from-purple-600/60 to-pink-600/60 backdrop-blur-sm pt-nav">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center w-full">
-            <h2 className="text-4xl font-bold text-white mb-6 drop-shadow-lg">
-              지금 바로 시작하세요
-            </h2>
-            <p className="text-xl text-purple-100 mb-8 drop-shadow-md">
-              MUSE:EUM과 함께 특별한 추억을 만들어보세요
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              {!isAuthenticated ? (
-                <>
-                  <button
-                    onClick={() => handleNavigation('/signup')}
-                    className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm"
-                  >
-                    무료 회원가입
-                  </button>
-                  <button
-                    onClick={() => handleNavigation('/login')}
-                    className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm"
-                  >
-                    로그인
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    onClick={() => handleNavigation('/events')}
-                    className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm"
-                  >
-                    이벤트 둘러보기
-                  </button>
-
-                </>
-              )}
+        {/* CTA Section - Only show when not authenticated */}
+        {!isAuthenticated && (
+          <section ref={ctaSectionRef} className="snap-start h-screen flex items-center pt-nav animated-gradient">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center w-full">
+              <h2 className={`text-4xl font-bold text-white mb-6 drop-shadow-lg ${isCTAVisible ? 'animate-slide-up' : 'opacity-0 translate-y-12'}`}>
+                지금 바로 시작하세요
+              </h2>
+              <p className="text-xl text-purple-100 mb-8 drop-shadow-md">
+                뮤즈이음(MUSE:EUM)
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <button
+                  onClick={() => handleNavigation('/login')}
+                  className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm"
+                >
+                  로그인
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </div>
     </div>
   )
