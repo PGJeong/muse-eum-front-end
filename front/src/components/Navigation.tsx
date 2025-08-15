@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useAuthStore } from '@/store/useAuthStore'
-import { isManager } from '@/utils/role'
+import { isManager, isFan } from '@/utils/role'
 import { useNavigate, useLocation } from 'react-router-dom'
 import AuthButtons from '@/components/common/AuthButtons'
 import MobileMenuButton from '@/components/common/MobileMenuButton'
@@ -126,6 +126,19 @@ const Navigation: React.FC = () => {
   }
 
   const isManagerUser = user ? isManager(user) : false
+  const isFanUser = user ? isFan(user) : false
+
+  // 디버깅을 위한 로그 (개발 환경에서만)
+  if (process.env.NODE_ENV === 'development') {
+    console.log('Navigation Debug:', {
+      user,
+      isAuthenticated,
+      userRole: user?.role,
+      userType: user?.userType,
+      isManagerUser,
+      isFanUser,
+    })
+  }
 
   // 드롭다운 메뉴 외부 클릭 감지
   useEffect(() => {
@@ -258,7 +271,10 @@ const Navigation: React.FC = () => {
               </>
             )}
 
-            <NavLink to="/archive">아카이브</NavLink>
+            {/* 팬 전용 아카이브 메뉴 */}
+            {isAuthenticated && isFanUser && (
+              <NavLink to="/archive">아카이브</NavLink>
+            )}
           </div>
 
           {/* Desktop Auth Section */}
@@ -333,13 +349,16 @@ const Navigation: React.FC = () => {
                 </>
               )}
 
-              <NavLink
-                to="/archive"
-                isMobile
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                아카이브
-              </NavLink>
+              {/* 모바일 팬 전용 아카이브 메뉴 */}
+              {isAuthenticated && isFanUser && (
+                <NavLink
+                  to="/archive"
+                  isMobile
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  아카이브
+                </NavLink>
+              )}
 
               <div className="border-t border-gray-100 pt-2 mt-2">
                 <AuthButtons

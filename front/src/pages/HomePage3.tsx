@@ -4,6 +4,7 @@ import { Renderer, Program, Mesh, Triangle, Color } from 'ogl'
 import CircularGallery from '../components/CircularGallery'
 import CardSwap, { Card } from '@/components/CardSwap'
 import InfiniteScroll from '@/components/InfiniteScroll'
+import { useAuthStore } from '@/store/useAuthStore'
 
 interface ThreadsProps {
   color?: [number, number, number]
@@ -266,8 +267,7 @@ interface ApiResponse {
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate()
-  const [isAuthenticated] = useState(false)
-  const [user] = useState<{ role: string } | null>(null)
+  const { isAuthenticated } = useAuthStore()
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -366,7 +366,7 @@ const HomePage: React.FC = () => {
 
   const handleNavigation = (path: string) => {
     // 비로그인 상태에서 /enter 접근 시 로그인 페이지로 리다이렉트
-    if (path === '/enter' && !localStorage.getItem('accessToken')) {
+    if (path === '/enter' && !isAuthenticated) {
       navigate('/login')
       return
     }
@@ -405,10 +405,10 @@ const HomePage: React.FC = () => {
                 {!isAuthenticated ? (
                   <>
                     <button
-                      onClick={() => handleNavigation('/enter')}
+                      onClick={() => handleNavigation('/signup')}
                       className="bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/80 hover:text-[#520542] hover:border-2 hover:border-[#520542] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
                     >
-                      지금 입장하기
+                      지금 시작하기
                     </button>
                     <button
                       onClick={() => handleNavigation('/events')}
@@ -419,18 +419,13 @@ const HomePage: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    <button className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform backdrop-blur-sm">
+                    <button
+                      onClick={() => handleNavigation('/events')}
+                      className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform backdrop-blur-sm"
+                    >
                       이벤트 둘러보기
                     </button>
-                    {user?.role === 'MANAGER' ? (
-                      <button className="border-2 border-purple-600 text-purple-700 bg-white/80 backdrop-blur-sm px-8 py-4 rounded-xl text-lg font-semibold hover:bg-purple-600 hover:text-white transition-all duration-300">
-                        1:1 채팅
-                      </button>
-                    ) : (
-                      <button className="border-2 border-purple-600 text-purple-700 bg-white/80 backdrop-blur-sm px-8 py-4 rounded-xl text-lg font-semibold hover:bg-purple-600 hover:text-white transition-all duration-300">
-                        입장하기
-                      </button>
-                    )}
+
                   </>
                 )}
               </div>
@@ -758,7 +753,7 @@ const HomePage: React.FC = () => {
                     onClick={() => handleNavigation('/signup')}
                     className="bg-white text-purple-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl backdrop-blur-sm"
                   >
-                    회원가입
+                    무료 회원가입
                   </button>
                   <button
                     onClick={() => handleNavigation('/login')}
@@ -775,15 +770,7 @@ const HomePage: React.FC = () => {
                   >
                     이벤트 둘러보기
                   </button>
-                  {user?.role === 'MANAGER' ? (
-                    <button className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm">
-                      1:1 채팅
-                    </button>
-                  ) : (
-                    <button className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm">
-                      입장하기
-                    </button>
-                  )}
+
                 </>
               )}
             </div>
