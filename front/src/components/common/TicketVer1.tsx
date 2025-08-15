@@ -28,7 +28,7 @@ const TicketVer1: React.FC<TicketVer1Props> = ({
       {/* Top Section */}
       <div className="bg-white rounded-t-lg">
         <div className="px-4 pt-4">
-          <div className="font-bold text-base mb-1">{eventTitle}</div>
+          <div className="font-bold text-base mb-1 h-12 flex items-end leading-tight">{eventTitle}</div>
           <div className="text-xs text-gray-500 mb-1">{eventDate}</div>
         </div>
         

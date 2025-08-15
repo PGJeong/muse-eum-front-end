@@ -73,7 +73,7 @@ const TicketVer2: React.FC<TicketVer2Props> = ({
 
               {/* Title Section */}
         <div className="pt-12 px-6 pb-0">
-          <p className="text-lg font-bold text-gray-900 leading-tight">{eventTitle}</p>
+          <p className="text-lg font-bold text-gray-900 leading-tight h-16 flex items-end">{eventTitle}</p>
         </div>
 
              {/* Poster/Image Section */}
