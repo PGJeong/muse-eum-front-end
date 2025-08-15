@@ -187,10 +187,9 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
             {/* 이벤트 설명 또는 추가 정보 */}
             <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-4 border border-purple-100">
               <p className="text-gray-700 text-sm leading-relaxed">
-                아티스트와의 특별한 만남을 경험해보세요! 
-                {event.status === 'WAITING' && ' 곧 시작될 이벤트에 참여하여 잊을 수 없는 추억을 만들어보세요.'}
-                {event.status === 'ONGOING' && ' 지금 바로 참여하여 실시간으로 아티스트와 소통해보세요!'}
-                {event.status === 'ENDED' && ' 완료된 이벤트입니다. 다음 기회를 기대해주세요!'}
+                {event.status === 'WAITING' && ' 곧 시작될 이벤트에 참여해 잊을 수 없는 추억을 만들어 보세요!'}
+                {event.status === 'ONGOING' && ' 지금 바로 참여해 실시간으로 아티스트와 소통해 보세요!'}
+                {event.status === 'ENDED' && ' 완료된 이벤트입니다. 다음에 꼭 만나요!'}
               </p>
             </div>
           </div>

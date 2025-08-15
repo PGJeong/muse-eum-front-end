@@ -496,13 +496,13 @@ const HomePage: React.FC = () => {
                     기능 01
                   </span>
                 </div>
-                <h2 className="text-3xl lg:text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md leading-tight whitespace-nowrap">
+                <h2 className="text-3xl lg:text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md leading-tight text-left">
                   기기 전달 없는 새로운 팬미팅
                 </h2>
-                <h3 className="text-xl lg:text-2xl font-semibold text-[#520542] mb-6 drop-shadow-sm">
-                  영통팬싸 혁신
+                <h3 className="text-xl lg:text-2xl font-semibold text-[#520542] mb-6 drop-shadow-sm text-left">
+                  영상통화 팬사인회의 혁신
                 </h3>
-                <p className="text-lg lg:text-xl text-gray-700 leading-relaxed drop-shadow-sm">
+                <p className="text-lg lg:text-xl text-gray-700 leading-relaxed drop-shadow-sm text-left">
                   기존의 불편한 기기 전달 방식은 이제 그만!<br />
                   MUSE:EUM과 함께 더욱 자연스럽고 편안한 팬미팅을 경험하세요.<br />
                   각자의 공간에서 아티스트와 1:1로 소통할 수 있는 새로운 방식을 제공합니다.
@@ -541,7 +541,7 @@ const HomePage: React.FC = () => {
                     완벽한 타이밍
                   </h4>
                   <p className="text-gray-700 text-center leading-relaxed text-base lg:text-lg">
-                    영통팬싸 중 원하는 순간에 언제든 사진을 촬영하고 저장할 수 있어, 소중한 추억을 놓칠 걱정이 없습니다.
+                    아티스트와의 영상통화 중 원하는 순간에 언제든 사진을 촬영하고 저장할 수 있어, 소중한 추억을 놓칠 걱정이 없습니다.
                   </p>
                 </div>
               </div>
@@ -553,14 +553,14 @@ const HomePage: React.FC = () => {
                     기능 02
                   </span>
                 </div>
-                <h2 className="text-3xl lg:text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md leading-tight whitespace-nowrap">
+                <h2 className="text-3xl lg:text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md leading-tight text-left">
                   순간을 놓치지 않는 촬영
                 </h2>
-                <h3 className="text-xl lg:text-2xl font-semibold text-[#520542] mb-6 drop-shadow-sm">
+                <h3 className="text-xl lg:text-2xl font-semibold text-[#520542] mb-6 drop-shadow-sm text-left">
                   실시간 사진 촬영
                 </h3>
-                <p className="text-lg lg:text-xl text-gray-700 leading-relaxed drop-shadow-sm">
-                  영통팬싸 중 아티스트와의 소중한 순간을 실시간으로 촬영하고 저장하세요.<br />
+                <p className="text-lg lg:text-xl text-gray-700 leading-relaxed drop-shadow-sm text-left">
+                  영상통화 팬사인회 중 아티스트와의 소중한 순간을 실시간으로 촬영하고 저장하세요.<br />
                   완벽한 타이밍을 놓칠 걱정 없이, 언제든 원하는 순간에 아름다운 추억을 남길 수 있습니다.
                 </p>
               </div>
@@ -579,13 +579,13 @@ const HomePage: React.FC = () => {
                     기능 03
                   </span>
                 </div>
-                <h2 className="text-3xl lg:text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md leading-tight whitespace-nowrap">
+                <h2 className="text-3xl lg:text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md leading-tight text-left">
                   AI가 잡아내는 완벽한 미소
                 </h2>
-                <h3 className="text-xl lg:text-2xl font-semibold text-[#520542] mb-6 drop-shadow-sm">
+                <h3 className="text-xl lg:text-2xl font-semibold text-[#520542] mb-6 drop-shadow-sm text-left">
                   웃음 탐지 네컷 사진
                 </h3>
-                <p className="text-lg lg:text-xl text-gray-700 leading-relaxed drop-shadow-sm">
+                <p className="text-lg lg:text-xl text-gray-700 leading-relaxed drop-shadow-sm text-left">
                   AI 기술이 아티스트의 자연스러운 웃음을 자동으로 감지하여 완벽한 타이밍에 사진을 촬영합니다.<br />
                   팬과 아티스트 모두의 가장 행복한 표정을 담은 네컷 사진으로 평생 간직할 추억을 만들어보세요.
                 </p>

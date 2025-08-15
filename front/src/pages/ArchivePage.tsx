@@ -178,55 +178,74 @@ const ArchivePage: React.FC = () => {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 섹션 */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2 text-left">아카이브</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 text-left">아카이브</h1>
           <p className="text-lg text-gray-600 mb-4 text-left">
             <span className="font-semibold text-purple-600">{filteredPhotobooks.length}</span>개의 아카이브
           </p>
         </div>
 
-        {/* 검색 섹션 */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-4 relative z-10">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <input
-                type="text"
-                id="eventName"
-                value={searchParams.eventName}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder="어떤 추억을 찾으시나요?"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
-              />
-            </div>
-            <div className="flex items-end">
+        {/* 검색 및 정렬 섹션 */}
+        <div className="mb-8 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+          {/* 정렬 드롭다운 */}
+          <div className="w-40">
+            <div className="relative">
               <button
-                onClick={handleSearch}
-                className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl"
+                type="button"
+                onClick={() => handleSortChange(sortOrder === 'latest' ? 'oldest' : 'latest')}
+                disabled={isSorting}
+                className={`w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#562F54] focus:border-[#562F54] transition-all flex items-center justify-between ${
+                  isSorting
+                    ? 'bg-gray-100 text-gray-500 cursor-not-allowed opacity-60'
+                    : 'bg-white text-gray-900 hover:border-gray-400'
+                }`}
               >
-                검색
+                <span className="text-sm font-medium">
+                  {sortOrder === 'latest' ? '최신순' : '오래된 순'}
+                </span>
+                <svg
+                  className="w-4 h-4 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
               </button>
             </div>
+            {isSorting && (
+              <div className="mt-2 text-sm text-[#562F54] flex items-center">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#562F54] mr-2"></div>
+                정렬 중...
+              </div>
+            )}
           </div>
-        </div>
 
-        {/* 정렬 섹션 */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-8 relative z-10">
-          <div className="flex items-center">
-            <select
-              value={sortOrder}
-              onChange={(e) => handleSortChange(e.target.value as 'latest' | 'oldest')}
-              disabled={isSorting}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 bg-white"
-            >
-              <option value="latest">최신순</option>
-              <option value="oldest">오래된 순</option>
-            </select>
+          {/* 검색창 */}
+          <div className="w-full sm:w-80">
+            <form onSubmit={(e) => { e.preventDefault(); handleSearch(); }}>
+              <div className="relative">
+                <input
+                  type="text"
+                  id="eventName"
+                  value={searchParams.eventName}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  placeholder="어떤 추억을 찾으시나요?"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#562F54] focus:border-[#562F54] transition-all bg-white text-gray-900 hover:border-gray-400"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 px-4 py-1 rounded-md transition-colors bg-[#562F54] text-white hover:bg-[#462444] active:bg-[#361934]"
+                >
+                  검색
+                </button>
+              </div>
+            </form>
           </div>
-          {isSorting && (
-            <div className="mt-2 text-sm text-purple-600 flex items-center">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600 mr-2"></div>
-              정렬 중...
-            </div>
-          )}
         </div>
 
         {/* 포토북 티켓 그리드 */}
