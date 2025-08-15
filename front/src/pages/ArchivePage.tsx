@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { archiveAPI } from '../api/archive'
 import { useAuthStore } from '../store/useAuthStore'
 import { TicketVer2 } from '../components/common'
-import type { Photobook, PhotobookSearchParams, PaginatedPhotobookListItem } from '../types/photobook'
+import type { Photobook, PhotobookSearchParams } from '../types/photobook'
 
 const ArchivePage: React.FC = () => {
-  const [photobooks, setPhotobooks] = useState<Photobook[]>([])
   const [filteredPhotobooks, setFilteredPhotobooks] = useState<Photobook[]>([])
   const [searchParams, setSearchParams] = useState<PhotobookSearchParams>({
     eventName: ''
@@ -138,11 +136,6 @@ const ArchivePage: React.FC = () => {
 
         if (append) {
           // 더보기: 기존 데이터에 추가 (중복 제거)
-          setPhotobooks(prev => {
-            const existingIds = new Set(prev.map(p => p.id))
-            const newPhotobooks = convertedPhotobooks.filter(p => !existingIds.has(p.id))
-            return [...prev, ...newPhotobooks]
-          })
           setFilteredPhotobooks(prev => {
             const existingIds = new Set(prev.map(p => p.id))
             const newPhotobooks = convertedPhotobooks.filter(p => !existingIds.has(p.id))
@@ -150,7 +143,6 @@ const ArchivePage: React.FC = () => {
           })
         } else {
           // 새로고침: 기존 데이터 교체
-          setPhotobooks(convertedPhotobooks)
           setFilteredPhotobooks(convertedPhotobooks)
         }
         
