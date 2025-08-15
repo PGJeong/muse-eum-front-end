@@ -2,6 +2,7 @@
 
 import React from 'react'
 import type { Event } from '@/types/event'
+import { isArtist } from '@/utils/auth'
 
 interface EventDetailCardProps {
   event: Event
@@ -274,8 +275,29 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
               </>
             ) : (
               <>
-                {/* 일반 사용자용 레이아웃 (팬 관점) */}
-                {/* 영상통화 관련 버튼 */}
+                {/* 일반 사용자용 레이아웃 (팬/아티스트 관점) */}
+                
+                {/* 대본 작성하기 버튼 - 팬일 때만 표시 */}
+                {!isArtist() && (
+                  <button
+                    onClick={handleSecondAction}
+                    disabled={event.status === 'ENDED'}
+                    className={`w-full py-3 px-6 rounded-lg font-medium border transition-all duration-200 ${
+                      event.status === 'ENDED'
+                        ? 'border-gray-300 text-gray-400 cursor-not-allowed'
+                        : 'border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 hover:shadow-sm'
+                    }`}
+                  >
+                    <div className="flex items-center justify-center space-x-2">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                      <span>{secondActionText}</span>
+                    </div>
+                  </button>
+                )}
+
+                {/* 영상통화/대기실 입장 버튼 */}
                 <button
                   onClick={() => onJoinVideoCall(event.id)}
                   disabled={event.status === 'ENDED'}
@@ -300,27 +322,9 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span>대기실 입장하기</span>
+                        <span>{isArtist() ? '영통팬싸 입장하기' : '대기실 입장하기'}</span>
                       </>
                     )}
-                  </div>
-                </button>
-
-                {/* 두 번째 액션 버튼 */}
-                <button
-                  onClick={handleSecondAction}
-                  disabled={event.status === 'ENDED'}
-                  className={`w-full py-3 px-6 rounded-lg font-medium border transition-all duration-200 ${
-                    event.status === 'ENDED'
-                      ? 'border-gray-300 text-gray-400 cursor-not-allowed'
-                      : 'border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 hover:shadow-sm'
-                  }`}
-                >
-                  <div className="flex items-center justify-center space-x-2">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                    <span>{secondActionText}</span>
                   </div>
                 </button>
               </>

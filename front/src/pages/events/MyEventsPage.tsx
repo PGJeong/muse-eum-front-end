@@ -105,14 +105,18 @@ const MyEventsPage: React.FC = () => {
             {/* 이벤트 목록 */}
             {!loading && filteredEvents.length > 0 && (
               <>
-                <div className="space-y-4">
-                  {filteredEvents.map((event) => (
-                    <EventDetailCard
-                      key={event.id}
-                      event={event}
-                      onJoinVideoCall={handleJoinVideoCall}
-                      onWriteScript={handleWriteScript}
-                    />
+                <div className="space-y-8">
+                  {filteredEvents.map((event, index) => (
+                    <div key={event.id}>
+                      <EventDetailCard
+                        event={event}
+                        onJoinVideoCall={handleJoinVideoCall}
+                        onWriteScript={handleWriteScript}
+                      />
+                      {index < filteredEvents.length - 1 && (
+                        <div className="mt-8 border-b border-gray-200"></div>
+                      )}
+                    </div>
                   ))}
                 </div>
 
