@@ -73,7 +73,7 @@ const MyEventsPage: React.FC = () => {
   // 더보기 버튼 컴포넌트
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav">
+    <div className="min-h-screen bg-gradient-to-br from-[#fffafb] to-[#fff0f3] pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 */}
         <EventListHeader

@@ -400,7 +400,7 @@ const ArchivePage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#eaf6ff] to-[#dce8fe] flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#f8fcff] to-[#dce8fe] flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 mb-4">
             <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -421,7 +421,7 @@ const ArchivePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#eaf6ff] to-[#dce8fe] pt-nav">
+    <div className="min-h-screen bg-gradient-to-br from-[#f8fcff] to-[#dce8fe] pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
                                   {/* 헤더 섹션 */}
          <div className="mb-8">
@@ -432,13 +432,15 @@ const ArchivePage: React.FC = () => {
          <div className="mb-8 flex flex-col sm:flex-row gap-4 sm:items-center">
            {/* 총 개수 */}
            <div className="text-lg text-gray-600">
-             총{' '}
              {isInitialLoading || isSorting ? (
                <span className="text-gray-400">로딩 중...</span>
              ) : (
-               <span className="font-semibold text-[#F56386]">{totalElements}</span>
+               <>
+                 총{' '}
+                 <span className="font-semibold text-[#F56386]">{totalElements}</span>
+                 개의 아카이브
+               </>
              )}
-             개의 아카이브
            </div>
            
            {/* 간격 */}

@@ -133,7 +133,7 @@ const EventDetailPage = () => {
 
   if (!event) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-[#fefdf9] to-[#fffad0]">
+      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-[#fffee6] to-[#fffad0]">
         <div className="text-center">
           <svg className="w-12 h-12 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.02-5.324-2.709" />
