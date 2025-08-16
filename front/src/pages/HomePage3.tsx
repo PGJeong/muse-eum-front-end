@@ -361,14 +361,14 @@ const HomePage: React.FC = () => {
           </div>
         </section>
 
-                  {/* Recent Events Section with Circular Gallery */}
-          <section className="snap-start h-screen bg-gradient-to-br from-[#fefdf9] to-[#fffad0] relative overflow-hidden pt-20">
+        {/* Recent Events Section with Circular Gallery */}
+          <section className="snap-start h-screen bg-gradient-to-br from-[#fffad0] to-[#ffe3ec] relative overflow-hidden pt-20">
           {/* Header - Absolute positioned to not interfere with gallery */}
           <div className="absolute top-32 left-0 right-0 z-20 text-center">
-            <h2 className="text-4xl font-bold text-[#F56386] mb-4 drop-shadow-md">
-              뮤즈이음과 함께 특별한 추억을 만들어 보세요
+             <h2 className="text-4xl font-bold text-[#F56386] mb-4 drop-shadow-lg">
+               뮤즈이음에서 특별한 추억을 간직하세요
             </h2>
-            <p className="text-xl text-[#FFAEC9] max-w-2xl mx-auto drop-shadow-sm">
+            <p className="text-lg text-[#7aacff] max-w-2xl mx-auto drop-shadow-sm">
               이벤트를 좌우로 드래그 할 수 있어요
             </p>
           </div>
@@ -408,7 +408,7 @@ const HomePage: React.FC = () => {
           <div className="absolute bottom-8 left-0 right-0 z-20 text-center">
             <button
               onClick={() => handleNavigation('/events')}
-              className="inline-flex items-center bg-[#7aacff] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#F56386] hover:text-white hover:border-2 hover:border-[#F56386] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
+              className="inline-flex items-center bg-[#F56386] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#ff8eb4] hover:text-white hover:border-2 hover:border-[#ff8eb4] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
             >
               더 많은 이벤트 보러가기
               <svg
@@ -432,9 +432,9 @@ const HomePage: React.FC = () => {
         {!isAuthenticated && (
           <section ref={ctaSectionRef} className="snap-start h-screen flex items-center pt-nav animated-gradient">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center w-full">
-                           <h2 className="text-4xl font-bold text-white mb-6 drop-shadow-lg">
-               지금 바로 시작하세요
-             </h2>
+            <h2 className="text-4xl font-bold text-white mb-6 drop-shadow-lg">
+              지금 바로 시작하세요
+            </h2>
                            <div className={`mb-8 ${isCTAVisible ? 'animate-fade-in' : 'opacity-0'}`} style={{ transitionDelay: '0.3s' }}>
                 <img 
                   src={museEumWhiteLogo} 
@@ -445,7 +445,7 @@ const HomePage: React.FC = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <button
                     onClick={() => handleNavigation('/login')}
-                    className="bg-[#F56386] border-2 border-[#F56386] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#7aacff] hover:border-2 hover:border-[#7aacff] hover:text-white transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
+                    className="bg-[#F56386] border-2 border-[#F56386] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-[#ff84ad] hover:border-2 hover:border-[#ff84ad] hover:text-white transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
                   >
                     로그인
                   </button>

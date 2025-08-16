@@ -77,7 +77,7 @@ const MyEventsPage: React.FC = () => {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 */}
         <EventListHeader
-          title="내가 참여하는 이벤트"
+          title="나의 참여 이벤트"
           showCreateButton={false}
         />
 
@@ -105,32 +105,42 @@ const MyEventsPage: React.FC = () => {
             {/* 이벤트 목록 */}
             {!loading && filteredEvents.length > 0 && (
               <>
-                <div className="space-y-4">
+                <div className="space-y-6">
                   {filteredEvents.map((event) => (
-                    <EventDetailCard
-                      key={event.id}
-                      event={event}
-                      onJoinVideoCall={handleJoinVideoCall}
-                      onWriteScript={handleWriteScript}
-                    />
+                    <div key={event.id} className="bg-white rounded-xl shadow-lg border border-gray-100 p-6 hover:shadow-xl transition-all duration-300">
+                      <EventDetailCard
+                        event={event}
+                        onJoinVideoCall={handleJoinVideoCall}
+                        onWriteScript={handleWriteScript}
+                      />
+                    </div>
                   ))}
                 </div>
 
                 {/* 더보기 버튼 - 필터링된 결과가 전체 데이터와 같을 때만 표시 */}
                 {filteredEvents.length === events.length && hasNext && (
-                  <div className="flex justify-center mt-8">
+                  <div className="text-center mt-8">
                     <button
                       onClick={handleLoadMore}
                       disabled={loadingMore}
-                      className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                      className={`inline-flex items-center px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
+                        loadingMore
+                          ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                          : 'bg-[#F56386] text-white hover:bg-[#e54b6b] hover:scale-105 transform'
+                      }`}
                     >
                       {loadingMore ? (
                         <>
-                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                          <span>로딩 중...</span>
+                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                          로딩 중...
                         </>
                       ) : (
-                        <span>더 보기</span>
+                        <>
+                          더보기
+                          <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </>
                       )}
                     </button>
                   </div>

@@ -62,7 +62,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
       case 'ONGOING':
         return 'bg-red-100 text-red-800 border-red-200'
       case 'WAITING':
-        return 'bg-purple-100 text-purple-800 border-purple-200'
+        return 'bg-[#ffd1e1] text-[#F56386] border-[#F56386]'
       case 'ENDED':
         return 'bg-gray-100 text-gray-800 border-gray-200'
       default:
@@ -162,7 +162,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
           {/* 이벤트 정보 */}
           <div className="mb-8">
             <div className="flex items-start justify-between mb-4">
-              <h2 className="text-2xl font-bold text-gray-900 leading-tight group-hover:text-purple-900 transition-colors">
+              <h2 className="text-2xl font-bold text-gray-900 leading-tight group-hover:text-[#F56386] transition-colors">
                 {event.name}
               </h2>
               <span
@@ -176,7 +176,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
 
             {/* 날짜 */}
             <div className="flex items-center space-x-2 mb-6">
-              <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 text-[#F56386]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <p className="text-gray-600 text-lg font-medium">
@@ -284,7 +284,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                       ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                       : event.status === 'ONGOING'
                         ? 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 hover:shadow-lg transform hover:-translate-y-0.5'
-                        : 'bg-gradient-to-r from-purple-500 to-purple-600 text-white hover:from-purple-600 hover:to-purple-700 hover:shadow-lg transform hover:-translate-y-0.5'
+                        : 'bg-gradient-to-r from-[#F56386] to-[#F56386] text-white hover:from-[#e54b6b] hover:to-[#e54b6b] hover:shadow-lg transform hover:-translate-y-0.5'
                   }`}
                 >
                   <div className="flex items-center justify-center space-x-2">
@@ -313,7 +313,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                   className={`w-full py-3 px-6 rounded-lg font-medium border transition-all duration-200 ${
                     event.status === 'ENDED'
                       ? 'border-gray-300 text-gray-400 cursor-not-allowed'
-                      : 'border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 hover:shadow-sm'
+                      : 'border-[#F56386] text-[#F56386] hover:bg-[#feedf2] hover:border-[#F56386] hover:shadow-sm'
                   }`}
                 >
                   <div className="flex items-center justify-center space-x-2">

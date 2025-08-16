@@ -70,9 +70,9 @@ const SortDropdown: React.FC<{
                 onSortChange('latest')
                 setIsDropdownOpen(false)
               }}
-              className={`w-full px-4 py-2 text-left text-sm hover:bg-purple-50 transition-colors first:rounded-t-lg last:rounded-b-lg ${
+              className={`w-full px-4 py-2 text-left text-sm hover:bg-[#feedf2] transition-colors first:rounded-t-lg last:rounded-b-lg ${
                 sortOrder === 'latest'
-                  ? 'bg-purple-50 text-[#F56386] font-medium'
+                  ? 'bg-[#feedf2] text-[#F56386] font-medium'
                   : 'text-gray-700 hover:text-[#F56386]'
               }`}
             >
@@ -84,9 +84,9 @@ const SortDropdown: React.FC<{
                 onSortChange('oldest')
                 setIsDropdownOpen(false)
               }}
-              className={`w-full px-4 py-2 text-left text-sm hover:bg-purple-50 transition-colors first:rounded-t-lg last:rounded-b-lg ${
+              className={`w-full px-4 py-2 text-left text-sm hover:bg-[#feedf2] transition-colors first:rounded-t-lg last:rounded-b-lg ${
                 sortOrder === 'oldest'
-                  ? 'bg-purple-50 text-[#F56386] font-medium'
+                  ? 'bg-[#feedf2] text-[#F56386] font-medium'
                   : 'text-gray-700 hover:text-[#F56386]'
               }`}
             >

@@ -60,7 +60,7 @@ const FilterDropdown: React.FC<{
         type="button"
         onClick={handleToggle}
         disabled={disabled}
-        className={`w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#562F54] focus:border-[#562F54] transition-all flex items-center justify-between ${
+        className={`w-full h-[42px] px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F56386] focus:border-[#F56386] transition-all flex items-center justify-between ${
           disabled
             ? 'bg-gray-100 text-gray-500 cursor-not-allowed opacity-60'
             : 'bg-white text-gray-900 hover:border-gray-400'
@@ -91,10 +91,10 @@ const FilterDropdown: React.FC<{
               key={tab.key}
               type="button"
               onClick={() => handleSelect(tab)}
-              className={`w-full px-4 py-2 text-left text-sm hover:bg-purple-50 transition-colors first:rounded-t-lg last:rounded-b-lg ${
+              className={`w-full px-4 py-2 text-left text-sm hover:bg-[#feedf2] hover:text-[#F56386] transition-colors first:rounded-t-lg last:rounded-b-lg ${
                 tab.key === value
-                  ? 'bg-purple-50 text-[#562F54] font-medium'
-                  : 'text-gray-700 hover:text-[#562F54]'
+                  ? 'bg-[#feedf2] text-[#F56386] font-medium'
+                  : 'text-gray-700'
               }`}
             >
               {tab.label}
@@ -118,18 +118,20 @@ const EventListControls: React.FC<EventListControlsProps> = ({
 }) => {
   return (
     <div className="flex flex-col sm:flex-row gap-4 mb-8 sm:items-center sm:justify-between">
-      {/* 왼쪽: 필터 드롭다운 + 정렬 드롭다운 */}
-      <div className="flex gap-3">
-        {/* 필터 드롭다운 (SortDropdown과 동일한 스타일) */}
+      {/* 왼쪽: 전체 필터 드롭다운 */}
+      <div className="flex-shrink-0">
         <FilterDropdown
           value={activeTab}
           tabs={tabs}
           onChange={onTabChange}
           disabled={disabled}
         />
+      </div>
 
+      {/* 오른쪽: 정렬 드롭다운 + 검색바 */}
+      <div className="flex gap-4 items-center">
         {/* 정렬 드롭다운 */}
-        <div className="w-40">
+        <div className="flex-shrink-0 w-40">
           <SortDropdown
             value={sortBy}
             options={SORT_OPTIONS}
@@ -137,15 +139,15 @@ const EventListControls: React.FC<EventListControlsProps> = ({
             disabled={disabled}
           />
         </div>
-      </div>
 
-      {/* 오른쪽: 검색바 */}
-      <div className="w-full sm:w-80">
-        <SearchBar
-          onSearch={onSearch}
-          disabled={disabled}
-          placeholder="이벤트 검색..."
-        />
+        {/* 검색바 */}
+        <div className="w-80">
+          <SearchBar
+            onSearch={onSearch}
+            disabled={disabled}
+            placeholder="어떤 아티스트를 만나러 갈까요?"
+          />
+        </div>
       </div>
     </div>
   )
