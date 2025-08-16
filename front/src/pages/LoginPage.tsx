@@ -6,7 +6,7 @@ import { useFormValidation } from '@/hooks/useFormValidation'
 import FormField from '@/components/forms/FormField'
 import ErrorMessage from '@/components/forms/ErrorMessage'
 import SubmitButton from '@/components/forms/SubmitButton'
-import museeumLogo from '@/assets/museeum-logo-bk.png'
+import museeumLogo from '@/assets/muse-eum-black.png'
 
 interface LoginFormData {
   email: string
@@ -333,7 +333,7 @@ const LoginPage: React.FC = () => {
       {/* Background Threads Effect */}
       <div className="fixed inset-0 z-0">
         <Threads
-          color={[0.4, 0.2, 0.8]} // 홈페이지와 동일한 보라색
+          color={[0.96, 0.39, 0.53]} // #F56386 색상으로 변경
           amplitude={1.2}
           distance={0.3}
           enableMouseInteraction={true}
@@ -347,21 +347,21 @@ const LoginPage: React.FC = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-purple-600/10 to-pink-600/10"></div>
 
           <div className="relative text-center">
-            <div
-              className="mx-auto h-16 w-64 cursor-pointer hover:opacity-80 transition-opacity duration-200"
-              onClick={() => navigate('/')}
-            >
-              <img
-                src={museeumLogo}
-                alt="Museeum Logo"
-                className="h-full w-full object-contain drop-shadow-lg"
-              />
-            </div>
+                         <div
+               className="mx-auto h-20 w-80 cursor-pointer hover:opacity-80 transition-opacity duration-200"
+               onClick={() => navigate('/')}
+             >
+               <img
+                 src={museeumLogo}
+                 alt="Museeum Logo"
+                 className="h-full w-full object-contain drop-shadow-lg"
+               />
+             </div>
             <h2 className="mt-6 text-center text-4xl font-extrabold text-gray-900 drop-shadow-lg">
               로그인
             </h2>
             <p className="mt-2 text-center text-lg text-gray-700 drop-shadow-md leading-relaxed">
-              MUSE:EUM에 오신 것을 환영합니다
+              뮤즈이음에 오신 것을 환영합니다
             </p>
           </div>
 
@@ -432,7 +432,7 @@ const LoginPage: React.FC = () => {
                 <div className="text-lg">
                   <a
                     href="#"
-                    className="font-semibold text-[#5D3067] hover:text-[#420335] transition-colors duration-200"
+                    className="font-semibold text-[#F56386] hover:text-[#e54b6b] transition-colors duration-200"
                   >
                     비밀번호 찾기
                   </a>
@@ -448,12 +448,12 @@ const LoginPage: React.FC = () => {
 
             <div className="text-center">
               <p className="text-lg text-gray-700 drop-shadow-sm">
-                계정이 없으신가요?{' '}
-                <Link
+                  계정이 없으신가요?&nbsp;&nbsp;
+                  <Link
                   to="/signup"
-                  className="font-semibold text-[#5D3067] hover:text-[#420335] transition-colors duration-200"
+                  className="font-semibold text-[#F56386] hover:text-[#e54b6b] transition-colors duration-200"
                 >
-                  회원가입하기
+                  회원가입 하기
                 </Link>
               </p>
             </div>

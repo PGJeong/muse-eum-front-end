@@ -13,9 +13,9 @@ interface CircleProps {
 }
 
 class Circle {
-  x: number
-  y: number
-  r: number
+  x: number = 0
+  y: number = 0
+  r: number = 0
   fill?: string
   stroke?: {
     width: number
@@ -66,7 +66,7 @@ const colorPicker = (() => {
 
 const FirstFakePage: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const animationRef = useRef<number>()
+  const animationRef = useRef<number | null>(null)
   const bgColorRef = useRef<string>("#F9F2C9")
   const animationsRef = useRef<any[]>([])
   const cWRef = useRef<number>(0)

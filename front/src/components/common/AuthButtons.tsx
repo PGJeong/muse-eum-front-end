@@ -18,7 +18,7 @@ const AuthButtons: React.FC<AuthButtonsProps> = ({
         <>
           <Link
             to="/login"
-            className="block px-3 py-2 rounded-lg text-base font-medium border-2 border-[#520542] text-[#520542] bg-white/80 backdrop-blur-sm hover:bg-[#520542] hover:text-white transition-all duration-200"
+            className="block px-3 py-2 rounded-lg text-base font-medium border-2 border-[#F56386] text-[#F56386] bg-white/80 backdrop-blur-sm hover:bg-[#F56386] hover:text-white transition-all duration-200"
           >
             로그인
           </Link>
@@ -30,7 +30,7 @@ const AuthButtons: React.FC<AuthButtonsProps> = ({
       <>
         <Link
           to="/login"
-          className="border-2 border-[#520542] text-[#520542] bg-white/80 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#520542] hover:text-white transition-all duration-200"
+          className="border-2 border-[#F56386] text-[#F56386] bg-white/80 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#F56386] hover:text-white transition-all duration-200"
         >
           로그인
         </Link>
@@ -43,13 +43,13 @@ const AuthButtons: React.FC<AuthButtonsProps> = ({
       <>
         <Link
           to="/mypage"
-          className="block w-full text-left px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:text-purple-600 hover:bg-purple-50 transition-all duration-200"
+          className="block w-full text-left px-3 py-2 rounded-lg text-base font-medium text-gray-700 hover:text-[#F56386] hover:bg-[#feedf2] transition-all duration-200"
         >
           마이페이지
         </Link>
         <button
           onClick={onLogout}
-          className="block w-full text-left px-3 py-2 rounded-lg text-base font-medium border-2 border-[#520542] text-[#520542] bg-white/80 backdrop-blur-sm hover:bg-[#520542] hover:text-white transition-all duration-200"
+          className="block w-full text-left px-3 py-2 rounded-lg text-base font-medium border-2 border-[#F56386] text-[#F56386] bg-white/80 backdrop-blur-sm hover:bg-[#F56386] hover:text-white transition-all duration-200"
         >
           로그아웃
         </button>
@@ -61,13 +61,14 @@ const AuthButtons: React.FC<AuthButtonsProps> = ({
     <>
       <Link
         to="/mypage"
-        className="text-gray-700 hover:text-purple-600 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-purple-50"
+        className="text-gray-700 hover:text-[#F56386] px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:bg-[#feedf2]"
       >
         마이페이지
       </Link>
+      <div className="w-2"></div>
       <button
         onClick={onLogout}
-        className="border-2 border-[#520542] text-[#520542] bg-white/80 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#520542] hover:text-white transition-all duration-200"
+        className="border-2 border-[#F56386] text-[#F56386] bg-white/80 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#F56386] hover:text-white transition-all duration-200"
       >
         로그아웃
       </button>

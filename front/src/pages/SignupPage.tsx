@@ -12,7 +12,7 @@ import UserTypeSelector from '@/components/forms/UserTypeSelector'
 import EmailVerification from '@/components/forms/EmailVerification'
 import PasswordConfirmField from '@/components/forms/PasswordConfirmField'
 import EmailDuplicateCheck from '@/components/forms/EmailDuplicateCheck'
-import museeumLogo from '@/assets/museeum-logo-bk.png'
+import museeumLogo from '@/assets/muse-eum-black.png'
 
 type UserType = 'fan' | 'manager'
 
@@ -556,7 +556,7 @@ const SignupPage: React.FC = () => {
       {/* Background Threads Effect */}
       <div className="fixed inset-0 z-0">
         <Threads
-          color={[0.4, 0.2, 0.8]} // 홈페이지와 동일한 보라색
+          color={[0.96, 0.39, 0.53]} // #F56386 색상으로 변경
           amplitude={1.2}
           distance={0.3}
           enableMouseInteraction={true}
@@ -564,15 +564,15 @@ const SignupPage: React.FC = () => {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 min-h-screen bg-gradient-to-br from-purple-50/20 via-pink-50/20 to-blue-50/20 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 min-h-screen bg-gradient-to-br from-[#fcc6e8]/20 via-[#fcc6e8]/20 to-[#fcc6e8]/20 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full space-y-8">
           {/* Hero Section과 동일한 스타일링 */}
-          <div className="absolute inset-0 bg-gradient-to-r from-purple-600/10 to-pink-600/10"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F56386]/10 to-[#F56386]/10"></div>
 
           {/* Logo */}
           <div className="relative flex justify-center">
             <div
-              className="mx-auto h-16 w-64 cursor-pointer hover:opacity-80 transition-opacity duration-200"
+               className="mx-auto h-20 w-80 cursor-pointer hover:opacity-80 transition-opacity duration-200"
               onClick={() => navigate('/')}
             >
               <img
@@ -590,7 +590,7 @@ const SignupPage: React.FC = () => {
                 회원가입
               </h2>
               <p className="text-gray-700 drop-shadow-sm">
-                계정을 생성하고 서비스를 이용해보세요
+                계정을 생성하고 뮤즈이음을 경험하세요
               </p>
             </div>
 
@@ -733,7 +733,7 @@ const SignupPage: React.FC = () => {
                       type="file"
                       accept="image/*"
                       onChange={handleFileChange}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent backdrop-blur-sm bg-white/50"
+                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#F56386] focus:border-transparent backdrop-blur-sm bg-white/50"
                     />
                   </div>
                 </>
@@ -759,12 +759,12 @@ const SignupPage: React.FC = () => {
             {/* 로그인 링크 */}
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-700 drop-shadow-sm">
-                이미 계정이 있으신가요?{' '}
+                이미 계정이 있으신가요?&nbsp;&nbsp;
                 <Link
                   to="/login"
-                  className="font-medium text-purple-600 hover:text-purple-500 transition-colors"
+                  className="font-medium text-[#F56386] hover:text-[#e54b6b] transition-colors"
                 >
-                  로그인하기
+                  로그인 하기
                 </Link>
               </p>
             </div>

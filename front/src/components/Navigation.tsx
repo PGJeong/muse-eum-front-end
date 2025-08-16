@@ -4,6 +4,7 @@ import { isManager, isFan } from '@/utils/role'
 import { useNavigate, useLocation } from 'react-router-dom'
 import AuthButtons from '@/components/common/AuthButtons'
 import MobileMenuButton from '@/components/common/MobileMenuButton'
+import museEumBlackLogo from '@/assets/muse-eum-black.png'
 
 const Navigation: React.FC = () => {
   const navigate = useNavigate()
@@ -11,6 +12,7 @@ const Navigation: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isManagerMenuOpen, setIsManagerMenuOpen] = useState(false)
   const [showNav, setShowNav] = useState(false)
+  const [logoError, setLogoError] = useState(false)
   const { user, isAuthenticated, logout } = useAuthStore()
   const managerMenuRef = useRef<HTMLDivElement>(null)
 
@@ -206,11 +208,18 @@ const Navigation: React.FC = () => {
           {/* Logo */}
           <div className="flex-shrink-0">
             <button onClick={() => navigate('/')} className="flex items-center">
-              <img
-                src="/src/assets/muse-eum-black.png"
-                alt="MUSE:EUM"
-                className="h-8 w-auto"
-              />
+              {!logoError ? (
+                <img
+                  src={museEumBlackLogo}
+                  alt="MUSE:EUM"
+                  className="h-8 w-auto"
+                  onError={() => setLogoError(true)}
+                />
+              ) : (
+                <div className="text-black text-xl font-bold">
+                  MUSE:EUM
+                </div>
+              )}
             </button>
           </div>
 

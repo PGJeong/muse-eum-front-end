@@ -10,7 +10,7 @@ const EventListPage: React.FC = () => {
   const navigate = useNavigate()
 
   const config: EventListConfig = {
-    title: '모든 이벤트',
+    title: '이벤트',
     showCreateButton: true,
     createButtonText: '생성',
     createButtonPath: '/events/create',
@@ -26,7 +26,7 @@ const EventListPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white to-[#F9F2C9] pt-nav">
+    <div className="min-h-screen bg-gradient-to-br from-[#fefdf9] to-[#fefde7] pt-nav">
       <EventList apiCall={(nextCursor, pageSize) => eventAPI.getEvents(nextCursor, pageSize)} config={config} />
     </div>
   )

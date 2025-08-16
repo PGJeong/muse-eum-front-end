@@ -28,8 +28,8 @@ export interface SortConfig {
 
 // 정렬 옵션 상수
 export const SORT_OPTIONS: SortConfig[] = [
-  { value: 'latest', label: '최신순' },
-  { value: 'oldest', label: '오래된순' },
+  { value: 'latest', label: '최신 순' },
+  { value: 'oldest', label: '오래된 순' },
 ]
 
 // 🆕 페이지네이션 관련 타입 추가

@@ -27,7 +27,7 @@ const FormField: React.FC<FormFieldProps> = ({
 }) => {
   return (
     <div>
-      <label htmlFor={id} className="block text-lg font-semibold text-gray-700 mb-2">
+      <label htmlFor={id} className="block text-lg font-semibold text-gray-700 mb-2 text-left">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
@@ -41,7 +41,7 @@ const FormField: React.FC<FormFieldProps> = ({
         className={`w-full px-4 py-3 border rounded-xl shadow-sm focus:outline-none focus:ring-2 transition-all duration-200 ${
           error
             ? 'border-red-300 focus:ring-red-500 focus:border-red-500'
-            : 'border-gray-300 focus:ring-purple-500 focus:border-purple-500'
+            : 'border-gray-300 focus:ring-[#F56386] focus:border-[#F56386]'
         } ${disabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
         placeholder={placeholder}
       />
