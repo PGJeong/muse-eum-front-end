@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
+import museEumLogo from '../assets/muse-eum-black.png'
+import museEumWhiteLogo from '../assets/muse-eum-white.png'
 
 interface Particle {
   size: number
@@ -239,7 +241,11 @@ const NewMainSection: React.FC = () => {
         </h1>
         
         <div className="s__catcher">
-          MUSE:EUM
+          <img 
+            src={museEumLogo} 
+            alt="MUSE:EUM" 
+            className="s__catcher__logo"
+          />
         </div>
         
         <div className="s__burger">
@@ -254,8 +260,16 @@ const NewMainSection: React.FC = () => {
             순간을 영원하게,
           </div>
           <div className="s__title__line">
-            MUSE:EUM
+            뮤즈이음
           </div>
+        </div>
+        
+        <div className="s__catcher">
+          <img 
+            src={museEumWhiteLogo} 
+            alt="MUSE:EUM" 
+            className="s__catcher__logo"
+          />
         </div>
         
         <div ref={wordRef} className="s__word js-word">
@@ -320,11 +334,16 @@ const NewMainSection: React.FC = () => {
           left: 0;
           bottom: 0;
           width: 100%;
-          font-weight: 700;
-          font-size: 13vw;
-          letter-spacing: -0.025em;
           text-align: center;
-          white-space: nowrap;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .s__catcher__logo {
+          max-width: 67.5vw;
+          height: auto;
+          object-fit: contain;
         }
 
         .s__burger {

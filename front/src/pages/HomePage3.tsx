@@ -597,7 +597,7 @@ const HomePage: React.FC = () => {
             <h2 className="text-4xl font-bold text-[#F56386] mb-4 drop-shadow-md">
               MUSE:EUM과 함께 특별한 추억을 만들어 보세요
             </h2>
-            <p className="text-xl text-[#F56386] max-w-2xl mx-auto drop-shadow-sm">
+            <p className="text-xl text-[#7aacff] max-w-2xl mx-auto drop-shadow-sm">
               이벤트를 좌우로 드래그하여 구경할 수 있어요
             </p>
           </div>
@@ -637,7 +637,7 @@ const HomePage: React.FC = () => {
           <div className="absolute bottom-8 left-0 right-0 z-20 text-center">
             <button
               onClick={() => handleNavigation('/events')}
-              className="inline-flex items-center bg-[#7aacff] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/80 hover:text-[#7aacff] hover:border-2 hover:border-[#7aacff] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
+              className="inline-flex items-center bg-[#F56386] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/80 hover:text-[#7aacff] hover:border-2 hover:border-[#7aacff] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
             >
               더 많은 이벤트 보러가기
               <svg
@@ -670,7 +670,7 @@ const HomePage: React.FC = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <button
                     onClick={() => handleNavigation('/login')}
-                    className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm"
+                    className="bg-[#bbd5ff] border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm"
                   >
                     로그인
                   </button>
