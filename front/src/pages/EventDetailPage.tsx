@@ -105,7 +105,7 @@ const EventDetailPage = () => {
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF]">
+      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-[#fefdf9] to-[#fffad0]">
         <div className="text-center">
           <div className="w-8 h-8 border-4 border-orange-300 border-t-orange-600 rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">로딩 중...</p>
@@ -116,7 +116,7 @@ const EventDetailPage = () => {
 
   if (error) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF]">
+      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-[#fefdf9] to-[#fffad0]">
         <div className="text-center">
           <svg className="w-12 h-12 mx-auto text-red-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -133,7 +133,7 @@ const EventDetailPage = () => {
 
   if (!event) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF]">
+      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-[#fefdf9] to-[#fffad0]">
         <div className="text-center">
           <svg className="w-12 h-12 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.02-5.324-2.709" />
@@ -149,7 +149,7 @@ const EventDetailPage = () => {
   }
 
   return (
-    <div className="h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav flex items-center justify-center p-8">
+    <div className="h-screen bg-gradient-to-br from-[#fefdf9] to-[#fffad0] pt-nav flex items-center justify-center p-8">
       <div className="max-w-5xl w-full relative">
         {/* 겹침 레이아웃 컨테이너 */}
         <div className="relative flex items-center">

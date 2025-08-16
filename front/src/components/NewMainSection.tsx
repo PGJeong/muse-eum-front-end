@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import museEumLogo from '../assets/muse-eum-black.png'
 import museEumWhiteLogo from '../assets/muse-eum-white.png'
@@ -68,7 +68,7 @@ const NewMainSection: React.FC = () => {
     }
     
     if (wordRef.current) {
-      const wordHeight = wordRef.current.clientHeight
+
       const maxScale = viewport.current.height / (wordRef.current.clientHeight * 0.75)
       wordRef.current.style.setProperty('--max-scale', maxScale.toString())
     }
@@ -137,7 +137,7 @@ const NewMainSection: React.FC = () => {
       self.el.remove()
     }
     
-    render(time: number) {
+    render(_time: number) {
       this.el.setAttribute('cy', this.y.toString())
       this.el.setAttribute('cx', this.x.toString())
       this.el.setAttribute('r', this.size.toString())
@@ -324,7 +324,7 @@ const NewMainSection: React.FC = () => {
            left: 2vw;
            margin: 0;
            padding: 0;
-           font-size: 1.25vw;
+           font-size: 1.8vw;
            font-weight: 600;
            text-align: left;
          }

@@ -149,9 +149,11 @@ const FakeTicketPage: React.FC = () => {
                  <div key={event.id} className="relative text-center pb-12 group">
                    <div className="w-[90%] translate-x-[30%] transition-all duration-1000 ease-[cubic-bezier(0.19,1,0.22,1)] delay-200 group-hover:translate-x-0">
                      <TicketVer2
+                       photobookId={event.id.toString()}
                        eventTitle={event.name}
                        eventDate={formatDate(event.startAt)}
-                       imageUrl={event.imageUrl}
+                       eventTime=""
+                       imageUrl={event.imageUrl || undefined}
                        className="w-full"
                      />
                    </div>
@@ -167,9 +169,11 @@ const FakeTicketPage: React.FC = () => {
                  <div key={event.id} className="relative text-center pb-12 group">
                    <div className="w-[90%] translate-x-[30%] transition-all duration-1000 ease-[cubic-bezier(0.19,1,0.22,1)] delay-200 group-hover:translate-x-0">
                      <TicketVer2
+                       photobookId={event.id.toString()}
                        eventTitle={event.name}
                        eventDate={formatDate(event.startAt)}
-                       imageUrl={event.imageUrl}
+                       eventTime=""
+                       imageUrl={event.imageUrl || undefined}
                        className="w-full"
                      />
                    </div>
@@ -185,9 +189,11 @@ const FakeTicketPage: React.FC = () => {
                  <div key={event.id} className="relative text-center pb-12 group">
                    <div className="w-[90%] translate-x-[30%] transition-all duration-1000 ease-[cubic-bezier(0.19,1,0.22,1)] delay-200 group-hover:translate-x-0">
                      <TicketVer2
+                       photobookId={event.id.toString()}
                        eventTitle={event.name}
                        eventDate={formatDate(event.startAt)}
-                       imageUrl={event.imageUrl}
+                       eventTime=""
+                       imageUrl={event.imageUrl || undefined}
                        className="w-full"
                      />
                    </div>
@@ -203,9 +209,11 @@ const FakeTicketPage: React.FC = () => {
                  <div key={event.id} className="relative text-center pb-12 group">
                    <div className="w-[90%] translate-x-[30%] transition-all duration-1000 ease-[cubic-bezier(0.19,1,0.22,1)] delay-200 group-hover:translate-x-0">
                      <TicketVer2
+                       photobookId={event.id.toString()}
                        eventTitle={event.name}
                        eventDate={formatDate(event.startAt)}
-                       imageUrl={event.imageUrl}
+                       eventTime=""
+                       imageUrl={event.imageUrl || undefined}
                        className="w-full"
                      />
                    </div>
