@@ -590,14 +590,14 @@ const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Recent Events Section with Circular Gallery */}
-        <section className="snap-start h-screen bg-white/40 backdrop-blur-sm relative overflow-hidden pt-20">
+                  {/* Recent Events Section with Circular Gallery */}
+          <section className="snap-start h-screen bg-gradient-to-br from-[#fffee3] to-[#fff391] relative overflow-hidden pt-20">
           {/* Header - Absolute positioned to not interfere with gallery */}
           <div className="absolute top-32 left-0 right-0 z-20 text-center">
-            <h2 className="text-4xl font-bold text-[#31003C] mb-4 drop-shadow-md">
+            <h2 className="text-4xl font-bold text-[#F56386] mb-4 drop-shadow-md">
               MUSE:EUM과 함께 특별한 추억을 만들어 보세요
             </h2>
-            <p className="text-xl text-[#31003C] max-w-2xl mx-auto drop-shadow-sm">
+            <p className="text-xl text-[#F56386] max-w-2xl mx-auto drop-shadow-sm">
               이벤트를 좌우로 드래그하여 구경할 수 있어요
             </p>
           </div>
@@ -637,7 +637,7 @@ const HomePage: React.FC = () => {
           <div className="absolute bottom-8 left-0 right-0 z-20 text-center">
             <button
               onClick={() => handleNavigation('/events')}
-              className="inline-flex items-center bg-[#520542] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/80 hover:text-[#520542] hover:border-2 hover:border-[#520542] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
+              className="inline-flex items-center bg-[#7aacff] text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white/80 hover:text-[#7aacff] hover:border-2 hover:border-[#7aacff] transition-all duration-300 shadow-lg hover:shadow-xl transform backdrop-blur-sm"
             >
               더 많은 이벤트 보러가기
               <svg
@@ -660,23 +660,23 @@ const HomePage: React.FC = () => {
         {/* CTA Section - Only show when not authenticated */}
         {!isAuthenticated && (
           <section ref={ctaSectionRef} className="snap-start h-screen flex items-center pt-nav animated-gradient">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center w-full">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center w-full">
               <h2 className={`text-4xl font-bold text-white mb-6 drop-shadow-lg ${isCTAVisible ? 'animate-slide-up' : 'opacity-0 translate-y-12'}`}>
-                지금 바로 시작하세요
-              </h2>
-              <p className="text-xl text-purple-100 mb-8 drop-shadow-md">
+              지금 바로 시작하세요
+            </h2>
+            <p className="text-xl text-purple-100 mb-8 drop-shadow-md">
                 뮤즈이음(MUSE:EUM)
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <button
-                  onClick={() => handleNavigation('/login')}
-                  className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm"
-                >
-                  로그인
-                </button>
-              </div>
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button
+                    onClick={() => handleNavigation('/login')}
+                    className="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-white hover:text-purple-600 transition-all duration-300 backdrop-blur-sm"
+                  >
+                    로그인
+                  </button>
             </div>
-          </section>
+          </div>
+        </section>
         )}
       </div>
     </div>
