@@ -1,6 +1,7 @@
 // src/components/events/EventDetailCard.tsx
 
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Event } from '@/types/event'
 import { isArtist } from '@/utils/auth'
 
@@ -29,6 +30,12 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
   secondActionText = '대본 작성하기',
   isManager = false,
 }) => {
+  const navigate = useNavigate()
+  
+  // 상세 페이지로 이동
+  const handleNavigateToDetail = () => {
+    navigate(`/events/${event.id}`)
+  }
   // event가 없는 경우 방어 처리
   if (!event) {
     return (
@@ -131,15 +138,18 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
       <div className="flex flex-col lg:flex-row gap-8">
         {/* 왼쪽: 이벤트 이미지 */}
         <div className="flex-shrink-0">
-          <div className="w-full lg:w-64 aspect-[4/5] bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg overflow-hidden transition-colors">
+          <div 
+            className="w-full lg:w-64 aspect-[4/5] bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg overflow-hidden transition-colors cursor-pointer"
+            onClick={handleNavigateToDetail}
+          >
             {event.imageUrl ? (
               <img
                 src={event.imageUrl}
                 alt={event.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400">
+              <div className="w-full h-full flex items-center justify-center text-gray-400 group-hover:text-gray-500 transition-colors">
                 <svg
                   className="w-20 h-20"
                   fill="none"
@@ -163,7 +173,10 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
           {/* 이벤트 정보 */}
           <div className="mb-8">
             <div className="flex items-start justify-between mb-4">
-              <h2 className="text-2xl font-bold text-gray-900 leading-tight group-hover:text-[#F56386] transition-colors">
+              <h2 
+                className="text-2xl font-bold text-gray-900 leading-tight group-hover:text-[#F56386] transition-colors cursor-pointer hover:underline"
+                onClick={handleNavigateToDetail}
+              >
                 {event.name}
               </h2>
               <span
