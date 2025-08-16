@@ -489,7 +489,7 @@ const ArchivePage: React.FC = () => {
                </div>
              </div>
            ) : (
-             filteredPhotobooks.map((photobook, index) => (
+             filteredPhotobooks.map((photobook) => (
               <PhotobookItem
                 key={`photobook-${photobook.id}`}
                 photobook={photobook}
