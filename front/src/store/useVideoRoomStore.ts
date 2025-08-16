@@ -287,23 +287,12 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
           const payload = JSON.parse(event.data) // {"type":"CALL_END"}
           console.log('모든 영통팬싸 종료:', payload.type)
 
-          // 아티스트에게 종료 signal 전송
-          try {
-            await openViduService.sendSignal('event-ended', 'true')
-            console.log('아티스트에게 종료 signal 전송 완료')
-          } catch (signalError) {
-            console.error('종료 signal 전송 실패:', signalError)
-          }
+          // OpenVidu 세션만 정리 (SSE 연결 유지) - 완료까지 대기
+          await get().disconnectOpenViduSession()
 
-          // 잠시 대기 후 세션 정리 (signal이 전송될 시간 확보)
-          setTimeout(async () => {
-            // OpenVidu 세션만 정리 (SSE 연결 유지) - 완료까지 대기
-            await get().disconnectOpenViduSession()
-
-            // 아카이브 페이지로 이동
-            console.log('아카이브 페이지로 이동')
-            window.location.href = '/archive'
-          }, 500)
+          // 아카이브 페이지로 이동
+          console.log('아카이브 페이지로 이동')
+          window.location.href = '/archive'
         } catch (error) {
           console.error('CALL_END 파싱 오류:', error)
         }
@@ -347,6 +336,8 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
           console.error('영상통화에서 세션 제어 파싱 오류:', error)
         }
       })
+      
+      // EVENT_END는 ArtistVideoRoomStore에서 처리 (아티스트는 ArtistVideoRoomPage 사용)
     }
   },
 
@@ -561,20 +552,7 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
       // 다음 아티스트 토큰 수신 시 connectToSSE 내부에서 disconnectFromVideoRoom 후 재연결
       // 재연결 경로에서 sessionId 파싱 또는 API로 받은 artistUuid로 setChatPeerUuid를 갱신함
 
-      // 7. 아티스트인 경우 종료 signal 리스너 등록
-      if (useAuthStore.getState().user?.role === 'ARTIST' && session) {
-        session.on('signal:event-ended', async (event: any) => {
-          console.log('아티스트 - 종료 signal 수신:', event)
-          
-          // 전체 세션 정리 (비동기 대기)
-          await get().disconnectFromVideoRoom()
-          
-          // 홈페이지로 이동
-          console.log('홈페이지로 이동')
-          window.location.href = '/'
-        })
-        console.log('아티스트 종료 signal 리스너 등록 완료')
-      }
+      // 7. SSE를 통한 EVENT_END 처리로 변경됨 (signal 방식 제거)
 
       console.log('팬 영상통화 및 SSE 연결 완료')
     } catch (error) {

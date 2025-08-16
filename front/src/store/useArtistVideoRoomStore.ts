@@ -156,6 +156,25 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
           console.error('[ArtistVideoRoom] 세션 제어 파싱 오류:', error)
         }
       })
+
+      // EVENT_END SSE 이벤트 리스너 (서버 → 아티스트)
+      sseManager.addEventListener('EVENT_END', async (event) => {
+        try {
+          console.log('[ARTIST] EVENT_END SSE 수신:', event.data)
+          
+          // 전체 세션 정리
+          get().disconnectFromVideoRoom()
+          
+          // SSE 연결도 해제
+          useSSEStore.getState().disconnect()
+          
+          // 메인 페이지로 이동
+          console.log('[ARTIST] 메인 페이지로 이동 (EVENT_END)')
+          window.location.href = '/'
+        } catch (error) {
+          console.error('[ARTIST] EVENT_END 처리 오류:', error)
+        }
+      })
     }
   },
 
