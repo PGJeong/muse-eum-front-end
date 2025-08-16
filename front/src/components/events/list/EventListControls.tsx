@@ -145,7 +145,7 @@ const EventListControls: React.FC<EventListControlsProps> = ({
           <SearchBar
             onSearch={onSearch}
             disabled={disabled}
-            placeholder="어떤 아티스트를 만나러 갈까요?"
+            placeholder="원하는 이벤트를 찾아 보세요!"
           />
         </div>
       </div>

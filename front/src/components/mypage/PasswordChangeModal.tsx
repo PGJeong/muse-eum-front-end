@@ -57,13 +57,13 @@ const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
         {/* 헤더 */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center">
-            <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mr-4">
+            <div className="w-10 h-10 bg-[#e3d78c] rounded-xl flex items-center justify-center mr-4">
               <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
               </svg>
             </div>
             <div>
-              <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+              <h2 className="text-2xl font-bold text-black">
                 비밀번호 변경
               </h2>
               <p className="text-sm text-gray-600">계정 보안을 위해 비밀번호를 변경하세요</p>
@@ -178,7 +178,7 @@ const PasswordChangeModal: React.FC<PasswordChangeModalProps> = ({
             <SubmitButton
               isLoading={isLoading}
               loadingText="변경 중..."
-              className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl text-sm font-semibold hover:from-blue-600 hover:to-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+                                                                                                                       className="flex-1 px-6 py-3 bg-[#e3d78c] text-gray-800 rounded-xl text-sm font-semibold hover:bg-[#d4c77d] transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
             >
               변경하기
             </SubmitButton>

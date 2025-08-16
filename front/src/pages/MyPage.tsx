@@ -284,12 +284,12 @@ const MyPage: React.FC = () => {
         {/* 보안 섹션 */}
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-8 mb-8 hover:shadow-2xl transition-all duration-300">
           <div className="flex items-center mb-6">
-            <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-600 rounded-xl flex items-center justify-center mr-4">
+            <div className="w-10 h-10 bg-[#e3d78c] rounded-xl flex items-center justify-center mr-4">
               <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+            <h2 className="text-2xl font-bold text-black">
               보안 설정
             </h2>
           </div>
@@ -298,7 +298,7 @@ const MyPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsPasswordModalOpen(true)}
-              className="px-6 py-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl text-sm font-semibold hover:from-blue-600 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center justify-center group"
+                                                                                                                       className="px-6 py-4 bg-[#e3d78c] text-gray-800 rounded-xl text-sm font-semibold hover:bg-[#d4c77d] transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center justify-center group"
             >
               <div className="flex items-center">
                 <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center mr-3 group-hover:bg-white/30 transition-colors">
@@ -308,7 +308,7 @@ const MyPage: React.FC = () => {
                 </div>
                 <div className="text-left">
                   <div className="font-semibold">비밀번호 변경</div>
-                  <div className="text-xs text-blue-100">계정 보안 강화</div>
+                  <div className="text-xs text-gray-50">계정 보안 강화</div>
                 </div>
               </div>
             </button>
@@ -316,7 +316,7 @@ const MyPage: React.FC = () => {
             <button
               type="button"
               onClick={handleDeleteAccount}
-              className="px-6 py-4 bg-gradient-to-r from-red-500 to-pink-600 text-white rounded-xl text-sm font-semibold hover:from-red-600 hover:to-pink-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center justify-center group"
+                             className="px-6 py-4 bg-gray-500 text-white rounded-xl text-sm font-semibold hover:bg-gray-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center justify-center group"
             >
               <div className="flex items-center">
                 <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center mr-3 group-hover:bg-white/30 transition-colors">
@@ -326,7 +326,7 @@ const MyPage: React.FC = () => {
                 </div>
                 <div className="text-left">
                   <div className="font-semibold">회원 탈퇴</div>
-                  <div className="text-xs text-red-100">계정 삭제</div>
+                  <div className="text-xs text-gray-200">계정 삭제</div>
                 </div>
               </div>
             </button>
@@ -378,7 +378,7 @@ const MyPage: React.FC = () => {
                 <SubmitButton
                   isLoading={isLoading}
                   loadingText="저장 중..."
-                  className="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl text-sm font-semibold hover:from-green-600 hover:to-emerald-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap"
+                                     className="px-8 py-3 bg-[#F56386] text-white rounded-xl text-sm font-semibold hover:bg-[#e54b6b] transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap"
                   disabled={!!(nicknameCheckResult && !nicknameCheckResult.available)}
                 >
                   저장하기

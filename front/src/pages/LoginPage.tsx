@@ -333,7 +333,7 @@ const LoginPage: React.FC = () => {
       {/* Background Threads Effect */}
       <div className="fixed inset-0 z-0">
         <Threads
-          color={[1.0, 0.59, 0.73]} // #ff97ba 색상으로 변경
+          color={[0.96, 0.39, 0.53]} // #F56386 색상으로 변경
           amplitude={1.2}
           distance={0.3}
           enableMouseInteraction={true}
@@ -344,7 +344,7 @@ const LoginPage: React.FC = () => {
       <div className="relative z-10 min-h-screen bg-gradient-to-br from-purple-50/20 via-pink-50/20 to-blue-50/20 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full space-y-8">
           {/* Hero Section과 동일한 스타일링 */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F56386]/10 to-pink-600/10"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-purple-600/10 to-pink-600/10"></div>
 
           <div className="relative text-center">
                          <div
@@ -448,8 +448,8 @@ const LoginPage: React.FC = () => {
 
             <div className="text-center">
               <p className="text-lg text-gray-700 drop-shadow-sm">
-                계정이 없으신가요?{' '}
-                <Link
+                  계정이 없으신가요?&nbsp;&nbsp;
+                  <Link
                   to="/signup"
                   className="font-semibold text-[#F56386] hover:text-[#e54b6b] transition-colors duration-200"
                 >
