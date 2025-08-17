@@ -298,7 +298,7 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                     className={`w-full py-3 px-6 rounded-lg font-medium border transition-all duration-200 ${
                       event.status === 'ENDED'
                         ? 'border-gray-300 text-gray-400 cursor-not-allowed'
-                        : 'border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 hover:shadow-sm'
+                        : 'border-[#F56386] text-[#F56386] hover:bg-[#feedf2] hover:border-[#F56386] hover:shadow-sm'
                     }`}
                   >
                     <div className="flex items-center justify-center space-x-2">
@@ -341,23 +341,6 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                   </div>
                 </button>
 
-                {/* 두 번째 액션 버튼 */}
-                <button
-                  onClick={handleSecondAction}
-                  disabled={event.status === 'ENDED'}
-                  className={`w-full py-3 px-6 rounded-lg font-medium border transition-all duration-200 ${
-                    event.status === 'ENDED'
-                      ? 'border-gray-300 text-gray-400 cursor-not-allowed'
-                      : 'border-[#F56386] text-[#F56386] hover:bg-[#feedf2] hover:border-[#F56386] hover:shadow-sm'
-                  }`}
-                >
-                  <div className="flex items-center justify-center space-x-2">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                    <span>{secondActionText}</span>
-                  </div>
-                </button>
               </>
             )}
           </div>

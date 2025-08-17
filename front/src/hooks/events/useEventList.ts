@@ -46,8 +46,8 @@ export const useEventList = ({
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [nextCursor, setNextCursor] = useState<number | undefined>(undefined)
-  const [hasNext, setHasNext] = useState(false)
+  // const [nextCursor, setNextCursor] = useState<number | undefined>(undefined)
+  // const [hasNext, setHasNext] = useState(false)
   const [displayCount, setDisplayCount] = useState(16) // 16개씩 표시
   const navigate = useNavigate()
 
@@ -102,8 +102,8 @@ export const useEventList = ({
       console.log(`총 ${allEvents.length}개의 이벤트 로드 완료`)
       
       setEvents(allEvents)
-      setHasNext(false) // 모든 데이터를 이미 가져왔으므로 false
-      setNextCursor(undefined)
+      // setHasNext(false) // 모든 데이터를 이미 가져왔으므로 false
+      // setNextCursor(undefined)
     } catch (err) {
       console.error('이벤트 로드 실패:', err)
 

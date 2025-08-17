@@ -26,7 +26,7 @@ export class OpenViduService {
     // 재연결 시도 비활성화
     this.OV.setAdvancedConfiguration({
       iceConnectionDisconnectedExceptionTimeout: 0, // 재연결 시도 안함
-      reconnectionTimeoutMs: 0, // 재연결 타임아웃 비활성화
+      // reconnectionTimeoutMs: 0, // 재연결 타임아웃 비활성화 - 지원되지 않는 속성
     })
   }
 

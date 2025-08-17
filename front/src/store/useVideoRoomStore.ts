@@ -577,7 +577,11 @@ export const useVideoRoomStore = create<VideoRoomState>((set, get) => ({
         }
       }
 
-      const { session, publisher } = await connectWithRetry()
+      const result = await connectWithRetry()
+      if (!result) {
+        throw new Error('연결 실패')
+      }
+      const { session, publisher } = result
 
       // 3. 상태 업데이트
       setSession(session)

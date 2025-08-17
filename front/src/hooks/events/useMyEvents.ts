@@ -47,8 +47,8 @@ export const useMyEvents = (): UseMyEventsReturn => {
 
   // 페이지네이션 상태
   const [loadingMore, setLoadingMore] = useState(false)
-  const [nextCursor, setNextCursor] = useState<number | undefined>(undefined)
-  const [hasNext, setHasNext] = useState(false)
+  // const [nextCursor, setNextCursor] = useState<number | undefined>(undefined)
+  // const [hasNext, setHasNext] = useState(false)
   
   // 표시할 이벤트 개수 관리
   const [displayCount, setDisplayCount] = useState(10)
@@ -106,8 +106,8 @@ export const useMyEvents = (): UseMyEventsReturn => {
       console.log(`총 ${allEvents.length}개의 이벤트 로드 완료`)
       
       setEvents(allEvents)
-      setHasNext(false) // 모든 데이터를 이미 가져왔으므로 false
-      setNextCursor(undefined)
+      // setHasNext(false) // 모든 데이터를 이미 가져왔으므로 false
+      // setNextCursor(undefined)
     } catch (err) {
       console.error('내 이벤트 로드 실패:', err)
 
