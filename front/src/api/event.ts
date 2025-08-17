@@ -64,8 +64,9 @@ export const eventAPI = {
    * 전체 이벤트 목록 조회
    * 페이지네이션 파라미터 추가
    */
-  getEvents: async (): Promise<EventListResponse> => {
-    const response = await apiClient.get(EVENT_ENDPOINTS.EVENTS)
+  getEvents: async (nextCursor?: number, pageSize: number = 16): Promise<EventListResponse> => {
+    const params = nextCursor ? { nextCursor, pageSize } : { pageSize }
+    const response = await apiClient.get(EVENT_ENDPOINTS.EVENTS, { params })
     return response.data
   },
 
@@ -186,7 +187,7 @@ export const eventAPI = {
    * 인증된 사용자만 호출 가능
    * 🆕 페이지네이션 및 정렬 파라미터 추가
    */
-  getMyEvents: async (_params?: {
+  getMyEvents: async (params?: {
     keyword?: string
     sortBy?: string
     status?: string
@@ -195,7 +196,7 @@ export const eventAPI = {
     pageNo?: number
   }): Promise<EventListResponse> => {
     try {
-      const response = await apiClient.get(EVENT_ENDPOINTS.MY_EVENTS)
+      const response = await apiClient.get(EVENT_ENDPOINTS.MY_EVENTS, { params })
       return response.data
     } catch (error) {
       console.error('내 이벤트 조회 실패:', error)
@@ -459,6 +460,26 @@ export const eventAPI = {
       return response.data
     } catch (error) {
       console.error('웃음 탐지 사진 업로드 실패:', error)
+      throw error
+    }
+  },
+
+  /**
+   * 이벤트 그룹 이미지 조회
+   * 대기실에서 아티스트캠에 표시할 그룹 이미지를 가져옴
+   */
+  getGroupImage: async (eventId: number): Promise<{
+    httpStatus: string
+    isSuccess: boolean
+    message: string
+    code: number
+    result: string
+  }> => {
+    try {
+      const response = await apiClient.get(`/events/${eventId}/group-image`)
+      return response.data
+    } catch (error) {
+      console.error('그룹 이미지 조회 실패:', error)
       throw error
     }
   },

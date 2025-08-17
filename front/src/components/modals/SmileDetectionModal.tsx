@@ -885,7 +885,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                </p>
                <button
                  onClick={handleFinalComplete}
-                 className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold"
+                 className="px-4 py-2 bg-[#F56386] text-white rounded-lg hover:bg-[#e54b6b] transition-colors font-semibold"
                >
                  완료
                </button>
@@ -940,7 +940,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
               {loading ? (
                 <div className="flex-1 flex items-center justify-center">
                   <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#F56386] mx-auto mb-4"></div>
                     <p className="text-gray-600">사진을 불러오는 중...</p>
                   </div>
                 </div>
@@ -963,8 +963,8 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                           
                           {/* 선택 표시 */}
                           {currentMemberSelected.includes(imageUrl) && (
-                            <div className="absolute inset-0 bg-purple-600 bg-opacity-30 flex items-center justify-center">
-                              <div className="bg-purple-600 text-white rounded-full p-2">
+                                            <div className="absolute inset-0 bg-[#F56386] bg-opacity-30 flex items-center justify-center">
+                  <div className="bg-[#F56386] text-white rounded-full p-2">
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                 </svg>
@@ -1381,7 +1381,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                   <button
                     onClick={() => setCurrentStep('frame-selection')}
                     disabled={currentMemberSelected.length !== 4}
-                    className="px-6 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="px-6 py-2 bg-[#F56386] text-white rounded-lg font-medium hover:bg-[#e54b6b] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     다음
                   </button>
@@ -1397,7 +1397,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
               <button
                 onClick={handleSave}
                     disabled={isSaving}
-                className="px-6 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-6 py-2 bg-[#F56386] text-white rounded-lg font-medium hover:bg-[#e54b6b] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {isSaving ? (
                   <div className="flex items-center">

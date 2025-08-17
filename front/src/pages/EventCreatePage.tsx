@@ -28,18 +28,25 @@ const EventCreatePage = () => {
   // 매니저가 아닌 경우 접근 권한 없음 페이지 표시
   if (!canCreateEvent) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center pt-nav">
-        <div className="bg-white p-8 rounded-lg shadow-md">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
-            접근 권한 없음
-          </h2>
-          <p className="text-gray-600 mb-4">이벤트 생성은 매니저 권한이 필요합니다.</p>
-          <Link
-            to="/events"
-            className="inline-block px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
-          >
-            이벤트 목록으로 돌아가기
-          </Link>
+      <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] flex items-center justify-center pt-nav">
+        <div className="bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-xl border border-white/20">
+          <div className="text-center">
+            <div className="w-16 h-16 bg-gradient-to-r from-red-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              접근 권한 없음
+            </h2>
+            <p className="text-gray-600 mb-6 text-lg">이벤트 생성은 매니저 권한이 필요합니다.</p>
+            <Link
+              to="/events"
+              className="inline-block px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 transform"
+            >
+              이벤트 목록으로 돌아가기
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -271,294 +278,421 @@ const EventCreatePage = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold">이벤트 생성</h1>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-[#F9F2C9] via-[#FFDEF5] to-[#CCE9FF] pt-nav">
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-4xl mx-auto">
+          {/* 현대적인 헤더 섹션 */}
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 via-blue-800 to-indigo-900 bg-clip-text text-transparent mb-4">
+              이벤트 생성
+            </h1>
+            <p className="text-gray-600 text-lg">
+              새로운 이벤트를 만들어보세요
+            </p>
+          </div>
 
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <h2 className="text-xl font-semibold mb-4 text-gray-800">기본 정보</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                    이벤트 이름 *
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      errors.name ? 'border-red-500' : 'border-gray-300'
-                    }`}
-                    placeholder="이벤트 이름을 입력하세요"
-                  />
-                  {errors.name && (
-                    <p className="mt-1 text-sm text-red-600">{errors.name}</p>
-                  )}
-                </div>
+          {/* 뒤로가기 버튼 */}
+          <div className="flex justify-end mb-6">
+            <Link
+              to="/events"
+              className="px-4 py-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors duration-200 flex items-center gap-2"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              이벤트 목록으로
+            </Link>
+          </div>
 
-                <div>
-                  <label htmlFor="imageFile" className="block text-sm font-medium text-gray-700 mb-2">
-                    이벤트 이미지 *
-                  </label>
-                  <input
-                    type="file"
-                    id="imageFile"
-                    accept=".jpg,.jpeg,.png,.gif,.webp"
-                    onChange={handleImageChange}
-                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      errors.imageUrl ? 'border-red-500' : 'border-gray-300'
-                    }`}
-                  />
-                  <p className="mt-1 text-sm text-gray-500">
-                    이미지 파일(.jpg, .jpeg, .png, .gif, .webp)만 업로드 가능합니다.
-                  </p>
-                  {imageFile && (
-                    <p className="mt-2 text-sm text-green-600">
-                      선택된 이미지: {imageFile.name}
-                    </p>
-                  )}
-                  {errors.imageUrl && (
-                    <p className="mt-1 text-sm text-red-600">{errors.imageUrl}</p>
-                  )}
+          {/* Main Content */}
+          <main>
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <form onSubmit={handleSubmit} className="p-8">
+              {/* 기본 정보 섹션 */}
+              <div className="mb-10">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <h2 className="text-lg font-semibold text-slate-900">기본 정보</h2>
                 </div>
-              </div>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold mb-4 text-gray-800">시간 정보</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="startAt" className="block text-sm font-medium text-gray-700 mb-2">
-                    시작 시간 *
-                  </label>
-                  <input
-                    type="datetime-local"
-                    id="startAt"
-                    name="startAt"
-                    value={formData.startAt}
-                    onChange={handleInputChange}
-                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      errors.startAt ? 'border-red-500' : 'border-gray-300'
-                    }`}
-                  />
-                  {errors.startAt && (
-                    <p className="mt-1 text-sm text-red-600">{errors.startAt}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="endAt" className="block text-sm font-medium text-gray-700 mb-2">
-                    종료 시간 *
-                  </label>
-                  <input
-                    type="datetime-local"
-                    id="endAt"
-                    name="endAt"
-                    value={formData.endAt}
-                    onChange={handleInputChange}
-                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      errors.endAt ? 'border-red-500' : 'border-gray-300'
-                    }`}
-                  />
-                  {errors.endAt && (
-                    <p className="mt-1 text-sm text-red-600">{errors.endAt}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold mb-4 text-gray-800">통화 설정</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="calltime" className="block text-sm font-medium text-gray-700 mb-2">
-                    총 통화시간 (초) *
-                  </label>
-                  <input
-                    type="number"
-                    id="calltime"
-                    name="calltime"
-                    value={formData.calltime.toString()}
-                    onChange={handleNumberChange}
-                    min="1"
-                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      errors.calltime ? 'border-red-500' : 'border-gray-300'
-                    }`}
-                    placeholder="300"
-                  />
-                  {errors.calltime && (
-                    <p className="mt-1 text-sm text-red-600">{errors.calltime}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="breaktime" className="block text-sm font-medium text-gray-700 mb-2">
-                    쉬는 시간 (초)
-                  </label>
-                  <input
-                    type="number"
-                    id="breaktime"
-                    name="breaktime"
-                    value={formData.breaktime.toString()}
-                    onChange={handleNumberChange}
-                    min="0"
-                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      errors.breaktime ? 'border-red-500' : 'border-gray-300'
-                    }`}
-                    placeholder="60"
-                  />
-                  {errors.breaktime && (
-                    <p className="mt-1 text-sm text-red-600">{errors.breaktime}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold mb-4 text-gray-800">공지사항 및 설명</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="notice" className="block text-sm font-medium text-gray-700 mb-2">
-                    공지사항
-                  </label>
-                  <textarea
-                    id="notice"
-                    name="notice"
-                    value={formData.notice}
-                    onChange={handleInputChange}
-                    rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="이벤트에 대한 공지사항을 입력하세요"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
-                    이벤트 설명
-                  </label>
-                  <textarea
-                    id="description"
-                    name="description"
-                    value={formData.description}
-                    onChange={handleInputChange}
-                    rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="이벤트에 대한 설명을 입력하세요"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold mb-4 text-gray-800">팬 목록 업로드</h2>
-              <div>
-                <label htmlFor="fanList" className="block text-sm font-medium text-gray-700 mb-2">
-                  팬 목록 엑셀 파일 *
-                </label>
-                <input
-                  type="file"
-                  id="fanList"
-                  accept=".xlsx,.xls"
-                  onChange={handleFileChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <p className="mt-1 text-sm text-gray-500">
-                  엑셀 파일(.xlsx, .xls)만 업로드 가능합니다.
-                </p>
-                {excelFile && (
-                  <p className="mt-2 text-sm text-green-600">
-                    선택된 파일: {excelFile.name}
-                  </p>
-                )}
-              </div>
-            </div>
-            
-            {/* 아티스트 선택 */}
-            <div>
-              <h2 className="text-xl font-semibold mb-4 text-gray-800">참여 아티스트 선택</h2>
-              {isLoadingArtists ? (
-                <div className="text-gray-500">아티스트 목록을 불러오는 중...</div>
-              ) : artists.length === 0 ? (
-                <div className="text-gray-500">표시할 아티스트가 없습니다.</div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                  {artists.map((artist) => {
-                    const checked = selectedArtistUuids.includes(artist.uuid);
-                    return (
-                      <label
-                        key={artist.uuid}
-                        className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
-                          checked ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:bg-gray-50'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 text-blue-600"
-                          checked={checked}
-                          onChange={(e) => {
-                            setSelectedArtistUuids((prev) => {
-                              if (e.target.checked) {
-                                return [...prev, artist.uuid];
-                              }
-                              return prev.filter((id) => id !== artist.uuid);
-                            });
-                            if (artistError) setArtistError(null);
-                          }}
-                        />
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            {artist.profileImg ? (
-                              <img src={artist.profileImg} alt={artist.name} className="w-full h-full object-cover" />
-                            ) : (
-                              <svg className="w-6 h-6 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5.121 17.804A13.937 13.937 0 0112 15c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z" />
-                              </svg>
-                            )}
-                          </div>
-                          <div className="text-sm font-medium text-gray-800">{artist.name}</div>
-                        </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="name" className="block text-sm font-medium text-slate-700 mb-2">
+                        이벤트 이름 *
                       </label>
-                    );
-                  })}
-                </div>
-              )}
-              {artistError && (
-                <p className="mt-2 text-sm text-red-600">{artistError}</p>
-              )}
-              {selectedArtistUuids.length > 0 && (
-                <p className="mt-2 text-sm text-gray-600">선택된 아티스트: {selectedArtistUuids.length}명</p>
-              )}
-            </div>
+                      <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleInputChange}
+                        className={`w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                          errors.name ? 'border-red-300 bg-red-50' : 'border-slate-300 hover:border-slate-400'
+                        }`}
+                        placeholder="이벤트 이름을 입력하세요"
+                      />
+                      {errors.name && (
+                        <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1.5">
+                          <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                          {errors.name}
+                        </p>
+                      )}
+                    </div>
 
-            <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
-              <Link
-                to="/events"
-                className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                취소
-              </Link>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
-              >
-                {isSubmitting ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    생성 중...
-                  </>
+                    <div>
+                      <label htmlFor="imageFile" className="block text-sm font-medium text-slate-700 mb-2">
+                        이벤트 이미지 *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="file"
+                          id="imageFile"
+                          accept=".jpg,.jpeg,.png,.gif,.webp"
+                          onChange={handleImageChange}
+                          className="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 hover:border-slate-400 transition-all duration-200 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                        />
+                        {imageFile && (
+                          <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-md">
+                            <p className="text-sm text-emerald-700 flex items-center gap-1.5">
+                              <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                              </svg>
+                              선택된 이미지: {imageFile.name}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                      <p className="mt-1.5 text-sm text-slate-500">
+                        이미지 파일(.jpg, .jpeg, .png, .gif, .webp)만 업로드 가능합니다.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="startAt" className="block text-sm font-medium text-slate-700 mb-2">
+                        시작 시간 *
+                      </label>
+                      <input
+                        type="datetime-local"
+                        id="startAt"
+                        name="startAt"
+                        value={formData.startAt}
+                        onChange={handleInputChange}
+                        className={`w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                          errors.startAt ? 'border-red-300 bg-red-50' : 'border-slate-300 hover:border-slate-400'
+                        }`}
+                      />
+                      {errors.startAt && (
+                        <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1.5">
+                          <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                          {errors.startAt}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label htmlFor="endAt" className="block text-sm font-medium text-slate-700 mb-2">
+                        종료 시간 *
+                      </label>
+                      <input
+                        type="datetime-local"
+                        id="endAt"
+                        name="endAt"
+                        value={formData.endAt}
+                        onChange={handleInputChange}
+                        className={`w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                          errors.endAt ? 'border-red-300 bg-red-50' : 'border-slate-300 hover:border-slate-400'
+                        }`}
+                      />
+                      {errors.endAt && (
+                        <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1.5">
+                          <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                          {errors.endAt}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 통화 설정 섹션 */}
+              <div className="mb-10">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <h2 className="text-lg font-semibold text-slate-900">통화 설정</h2>
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div>
+                    <label htmlFor="calltime" className="block text-sm font-medium text-slate-700 mb-2">
+                      총 통화시간 (초) *
+                    </label>
+                    <input
+                      type="number"
+                      id="calltime"
+                      name="calltime"
+                      value={formData.calltime.toString()}
+                      onChange={handleNumberChange}
+                      min="1"
+                      className={`w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                        errors.calltime ? 'border-red-300 bg-red-50' : 'border-slate-300 hover:border-slate-400'
+                      }`}
+                      placeholder="300"
+                    />
+                    {errors.calltime && (
+                      <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1.5">
+                        <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                        </svg>
+                        {errors.calltime}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="breaktime" className="block text-sm font-medium text-slate-700 mb-2">
+                      쉬는 시간 (초)
+                    </label>
+                    <input
+                      type="number"
+                      id="breaktime"
+                      name="breaktime"
+                      value={formData.breaktime.toString()}
+                      onChange={handleNumberChange}
+                      min="0"
+                      className={`w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                        errors.breaktime ? 'border-red-300 bg-red-50' : 'border-slate-300 hover:border-slate-400'
+                      }`}
+                      placeholder="60"
+                    />
+                    {errors.breaktime && (
+                      <p className="mt-1.5 text-sm text-red-600 flex items-center gap-1.5">
+                        <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                        </svg>
+                        {errors.breaktime}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* 공지사항 및 설명 섹션 */}
+              <div className="mb-10">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </div>
+                  <h2 className="text-lg font-semibold text-slate-900">공지사항 및 설명</h2>
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div>
+                    <label htmlFor="notice" className="block text-sm font-medium text-slate-700 mb-2">
+                      공지사항
+                    </label>
+                    <textarea
+                      id="notice"
+                      name="notice"
+                      value={formData.notice}
+                      onChange={handleInputChange}
+                      rows={4}
+                      className="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 hover:border-slate-400 transition-all duration-200 resize-none"
+                      placeholder="이벤트에 대한 공지사항을 입력하세요"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="description" className="block text-sm font-medium text-slate-700 mb-2">
+                      이벤트 설명
+                    </label>
+                    <textarea
+                      id="description"
+                      name="description"
+                      value={formData.description}
+                      onChange={handleInputChange}
+                      rows={4}
+                      className="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 hover:border-slate-400 transition-all duration-200 resize-none"
+                      placeholder="이벤트에 대한 설명을 입력하세요"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 팬 목록 업로드 섹션 */}
+              <div className="mb-10">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-8 h-8 bg-rose-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                  </div>
+                  <h2 className="text-lg font-semibold text-slate-900">팬 목록 업로드</h2>
+                </div>
+                <div>
+                  <label htmlFor="fanList" className="block text-sm font-medium text-slate-700 mb-2">
+                    팬 목록 엑셀 파일 *
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="file"
+                      id="fanList"
+                      accept=".xlsx,.xls"
+                      onChange={handleFileChange}
+                      className="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 hover:border-slate-400 transition-all duration-200 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100"
+                    />
+                    {excelFile && (
+                      <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-md">
+                        <p className="text-sm text-emerald-700 flex items-center gap-1.5">
+                          <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                          </svg>
+                          선택된 파일: {excelFile.name}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-sm text-slate-500">
+                    엑셀 파일(.xlsx, .xls)만 업로드 가능합니다.
+                  </p>
+                </div>
+              </div>
+              
+              {/* 아티스트 선택 섹션 */}
+              <div className="mb-10">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-8 h-8 bg-violet-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                  </div>
+                  <h2 className="text-lg font-semibold text-slate-900">참여 아티스트 선택</h2>
+                </div>
+                {isLoadingArtists ? (
+                  <div className="flex items-center justify-center py-12">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                    <span className="ml-3 text-gray-600">아티스트 목록을 불러오는 중...</span>
+                  </div>
+                ) : artists.length === 0 ? (
+                  <div className="text-center py-12 text-gray-500">
+                    <svg className="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                    </svg>
+                    표시할 아티스트가 없습니다.
+                  </div>
                 ) : (
-                  '이벤트 생성'
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {artists.map((artist) => {
+                      const checked = selectedArtistUuids.includes(artist.uuid);
+                      return (
+                        <label
+                          key={artist.uuid}
+                          className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-all duration-200 hover:shadow-sm group ${
+                            checked 
+                              ? 'border-indigo-500 bg-indigo-50 shadow-sm' 
+                              : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 text-indigo-600 rounded focus:ring-indigo-500"
+                            checked={checked}
+                            onChange={(e) => {
+                              setSelectedArtistUuids((prev) => {
+                                if (e.target.checked) {
+                                  return [...prev, artist.uuid];
+                                }
+                                return prev.filter((id) => id !== artist.uuid);
+                              });
+                              if (artistError) setArtistError(null);
+                            }}
+                          />
+                          <div className="flex items-center gap-3 flex-1">
+                            <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-200 flex items-center justify-center ring-1 ring-slate-300">
+                              {artist.profileImg ? (
+                                <img src={artist.profileImg} alt={artist.name} className="w-full h-full object-cover" />
+                              ) : (
+                                <svg className="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5.121 17.804A13.937 13.937 0 0112 15c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                              )}
+                            </div>
+                            <div className="text-sm font-medium text-slate-800 group-hover:text-indigo-700 transition-colors">
+                              {artist.name}
+                            </div>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
                 )}
-              </button>
-            </div>
-          </form>
+                {artistError && (
+                  <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                    <p className="text-sm text-red-600 flex items-center gap-1.5">
+                      <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                      </svg>
+                      {artistError}
+                    </p>
+                  </div>
+                )}
+                {selectedArtistUuids.length > 0 && (
+                  <div className="mt-3 p-3 bg-indigo-50 border border-indigo-200 rounded-lg">
+                    <p className="text-sm text-indigo-700 flex items-center gap-1.5">
+                      <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      선택된 아티스트: {selectedArtistUuids.length}명
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* 버튼 섹션 */}
+              <div className="flex flex-col sm:flex-row justify-end gap-3 pt-6 border-t border-slate-200">
+                <Link
+                  to="/events"
+                  className="px-6 py-2.5 border border-slate-300 text-slate-700 rounded-lg font-medium hover:bg-slate-50 hover:border-slate-400 transition-all duration-200 text-center"
+                >
+                  취소
+                </Link>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                      생성 중...
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      </svg>
+                      이벤트 생성
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </main>
         </div>
       </div>
     </div>

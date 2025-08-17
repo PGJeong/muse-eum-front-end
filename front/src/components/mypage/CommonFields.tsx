@@ -95,12 +95,12 @@ const CommonFields: React.FC<CommonFieldsProps> = ({
   return (
     <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-8 mb-8 hover:shadow-2xl transition-all duration-300">
       <div className="flex items-center mb-6">
-        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mr-4">
+        <div className="w-10 h-10 bg-[#7aacff] rounded-xl flex items-center justify-center mr-4">
           <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
         </div>
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+        <h2 className="text-2xl font-bold text-black">
           기본 정보
         </h2>
       </div>
@@ -158,12 +158,12 @@ const CommonFields: React.FC<CommonFieldsProps> = ({
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={handleNicknameCheck}
-                disabled={isCheckingNickname || !nickname}
-                className="px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl text-sm font-semibold hover:from-blue-600 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-              >
+               <button
+                 type="button"
+                 onClick={handleNicknameCheck}
+                 disabled={isCheckingNickname || !nickname}
+                                  className="px-6 py-3 bg-[#7aacff] text-white rounded-xl text-sm font-semibold hover:bg-[#5a8cdf] disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+               >
                 {isCheckingNickname ? (
                   <div className="flex items-center">
                     <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

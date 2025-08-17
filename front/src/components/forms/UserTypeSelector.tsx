@@ -25,14 +25,14 @@ const UserTypeSelector: React.FC<UserTypeSelectorProps> = ({
           disabled={disabled}
           className={`p-6 rounded-xl border-2 transition-all duration-300 ${
             selectedType === 'fan'
-              ? 'border-purple-500 bg-purple-50 text-purple-700 shadow-lg scale-105'
-              : 'border-gray-300 bg-white text-gray-700 hover:border-purple-300 hover:shadow-md'
+              ? 'border-[#F56386] bg-[#feedf2] text-[#F56386] shadow-lg scale-105'
+              : 'border-gray-300 bg-white text-gray-700 hover:border-[#F56386] hover:shadow-md'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
           <div className="text-center">
-            <div className="text-2xl mb-2">🎤</div>
+            <div className="text-2xl mb-2">🎙️</div>
             <div className="text-lg font-semibold">팬</div>
-            <div className="text-sm text-gray-500 mt-1">아티스트와 영상통화</div>
+            <div className="text-sm text-gray-500 mt-1">아티스트와 소중한 추억을 남겨요.</div>
           </div>
         </button>
         <button
@@ -41,14 +41,14 @@ const UserTypeSelector: React.FC<UserTypeSelectorProps> = ({
           disabled={disabled}
           className={`p-6 rounded-xl border-2 transition-all duration-300 ${
             selectedType === 'manager'
-              ? 'border-purple-500 bg-purple-50 text-purple-700 shadow-lg scale-105'
-              : 'border-gray-300 bg-white text-gray-700 hover:border-purple-300 hover:shadow-md'
+              ? 'border-[#F56386] bg-[#feedf2] text-[#F56386] shadow-lg scale-105'
+              : 'border-gray-300 bg-white text-gray-700 hover:border-[#F56386] hover:shadow-md'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
           <div className="text-center">
             <div className="text-2xl mb-2">🎪</div>
             <div className="text-lg font-semibold">매니저</div>
-            <div className="text-sm text-gray-500 mt-1">이벤트 관리</div>
+            <div className="text-sm text-gray-500 mt-1">이벤트를 운영하고 관리해요.</div>
           </div>
         </button>
       </div>

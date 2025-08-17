@@ -32,7 +32,7 @@ const PasswordConfirmField: React.FC<PasswordConfirmFieldProps> = ({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-lg font-semibold text-gray-700 mb-2">
+      <label htmlFor={id} className="block text-lg font-semibold text-gray-700 mb-2 text-left">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <div className="relative">
@@ -51,7 +51,7 @@ const PasswordConfirmField: React.FC<PasswordConfirmFieldProps> = ({
               ? 'border-red-300 focus:ring-red-500 focus:border-red-500'
               : isPasswordMatch
               ? 'border-green-300 focus:ring-green-500 focus:border-green-500'
-              : 'border-gray-300 focus:ring-purple-500 focus:border-purple-500'
+              : 'border-gray-300 focus:ring-[#F56386] focus:border-[#F56386]'
           } ${disabled ? 'bg-gray-100 cursor-not-allowed' : ''}`}
           placeholder={placeholder}
         />

@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useAuthStore } from '@/store/useAuthStore'
-import { isManager } from '@/utils/role'
+import { isManager, isFan } from '@/utils/role'
 import { useNavigate, useLocation } from 'react-router-dom'
 import AuthButtons from '@/components/common/AuthButtons'
 import MobileMenuButton from '@/components/common/MobileMenuButton'
+import museEumBlackLogo from '@/assets/muse-eum-black.png'
 
 const Navigation: React.FC = () => {
   const navigate = useNavigate()
@@ -11,6 +12,7 @@ const Navigation: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isManagerMenuOpen, setIsManagerMenuOpen] = useState(false)
   const [showNav, setShowNav] = useState(false)
+  const [logoError, setLogoError] = useState(false)
   const { user, isAuthenticated, logout } = useAuthStore()
   const managerMenuRef = useRef<HTMLDivElement>(null)
 
@@ -126,6 +128,19 @@ const Navigation: React.FC = () => {
   }
 
   const isManagerUser = user ? isManager(user) : false
+  const isFanUser = user ? isFan(user) : false
+
+  // 디버깅을 위한 로그 (개발 환경에서만)
+  if (process.env.NODE_ENV === 'development') {
+    console.log('Navigation Debug:', {
+      user,
+      isAuthenticated,
+      userRole: user?.role,
+      userType: user?.userType,
+      isManagerUser,
+      isFanUser,
+    })
+  }
 
   // 드롭다운 메뉴 외부 클릭 감지
   useEffect(() => {
@@ -184,7 +199,7 @@ const Navigation: React.FC = () => {
     <nav
       className={`fixed top-0 left-0 right-0 z-50 font-sans transition-all duration-500 ease-in-out ${
         showNav
-          ? 'bg-white/95 backdrop-blur-md shadow-lg translate-y-0'
+          ? 'bg-white shadow-lg translate-y-0'
           : 'bg-transparent -translate-y-full'
       }`}
     >
@@ -193,11 +208,18 @@ const Navigation: React.FC = () => {
           {/* Logo */}
           <div className="flex-shrink-0">
             <button onClick={() => navigate('/')} className="flex items-center">
-              <img
-                src="/src/assets/muse-eum-black.png"
-                alt="MUSE:EUM"
-                className="h-8 w-auto"
-              />
+              {!logoError ? (
+                <img
+                  src={museEumBlackLogo}
+                  alt="MUSE:EUM"
+                  className="h-8 w-auto"
+                  onError={() => setLogoError(true)}
+                />
+              ) : (
+                <div className="text-black text-xl font-bold">
+                  MUSE:EUM
+                </div>
+              )}
             </button>
           </div>
 
@@ -205,9 +227,31 @@ const Navigation: React.FC = () => {
           <div className="hidden md:flex items-center space-x-12 ml-16">
             <NavLink to="/events">이벤트</NavLink>
 
-            {/* 팬/아티스트 전용 입장하기 메뉴 */}
-            {isAuthenticated && !isManagerUser && (
-              <NavLink to="/enter">입장하기</NavLink>
+            {/* 입장하기 메뉴 - 인증된 사용자와 비로그인 사용자 모두 표시 */}
+            {!isManagerUser && (
+              <>
+                {isAuthenticated ? (
+                  <NavLink to="/enter">입장하기</NavLink>
+                ) : (
+                  <div className="relative group">
+                    <button className="text-black hover:text-gray-600 transition-colors font-medium cursor-pointer">
+                      입장하기
+                    </button>
+                    {/* 비로그인 사용자를 위한 툴팁 */}
+                    <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-100 py-3 px-4 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                      <div className="text-sm text-gray-600 mb-3">
+                        로그인이 필요한 서비스입니다
+                      </div>
+                      <button
+                        onClick={() => navigate('/login')}
+                        className="w-full bg-[#F56386] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#e55a7a] transition-colors duration-200"
+                      >
+                        로그인 하러 가기
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
 
             {/* 매니저 전용 메뉴 */}
@@ -258,7 +302,32 @@ const Navigation: React.FC = () => {
               </>
             )}
 
-            <NavLink to="/archive">아카이브</NavLink>
+            {/* 아카이브 메뉴 - 팬 사용자와 비로그인 사용자 모두 표시 */}
+            {!isManagerUser && (
+              <>
+                {isAuthenticated && isFanUser ? (
+                  <NavLink to="/archive">아카이브</NavLink>
+                ) : !isAuthenticated ? (
+                  <div className="relative group">
+                    <button className="text-black hover:text-gray-600 transition-colors font-medium cursor-pointer">
+                      아카이브
+                    </button>
+                    {/* 비로그인 사용자를 위한 툴팁 */}
+                    <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-100 py-3 px-4 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                      <div className="text-sm text-gray-600 mb-3">
+                        로그인이 필요한 서비스입니다
+                      </div>
+                      <button
+                        onClick={() => navigate('/login')}
+                        className="w-full bg-[#F56386] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#e55a7a] transition-colors duration-200"
+                      >
+                        로그인 하러 가기
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
 
           {/* Desktop Auth Section */}
@@ -290,15 +359,34 @@ const Navigation: React.FC = () => {
                 이벤트
               </NavLink>
 
-              {/* 모바일 팬/아티스트 전용 입장하기 메뉴 */}
-              {isAuthenticated && !isManagerUser && (
-                <NavLink
-                  to="/enter"
-                  isMobile
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  입장하기
-                </NavLink>
+              {/* 모바일 입장하기 메뉴 - 인증된 사용자와 비로그인 사용자 모두 표시 */}
+              {!isManagerUser && (
+                <>
+                  {isAuthenticated ? (
+                    <NavLink
+                      to="/enter"
+                      isMobile
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      입장하기
+                    </NavLink>
+                  ) : (
+                    <div className="px-4 py-3">
+                      <div className="text-sm text-gray-600 mb-2">
+                        로그인이 필요한 서비스입니다
+                      </div>
+                      <button
+                        onClick={() => {
+                          navigate('/login')
+                          setIsMobileMenuOpen(false)
+                        }}
+                        className="w-full bg-[#F56386] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#e55a7a] transition-colors duration-200"
+                      >
+                        로그인 하러 가기
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
 
               {/* 모바일 매니저 메뉴 */}
@@ -333,13 +421,35 @@ const Navigation: React.FC = () => {
                 </>
               )}
 
-              <NavLink
-                to="/archive"
-                isMobile
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                아카이브
-              </NavLink>
+              {/* 모바일 아카이브 메뉴 - 팬 사용자와 비로그인 사용자 모두 표시 */}
+              {!isManagerUser && (
+                <>
+                  {isAuthenticated && isFanUser ? (
+                    <NavLink
+                      to="/archive"
+                      isMobile
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      아카이브
+                    </NavLink>
+                  ) : !isAuthenticated ? (
+                    <div className="px-4 py-3">
+                      <div className="text-sm text-gray-600 mb-2">
+                        로그인이 필요한 서비스입니다
+                      </div>
+                      <button
+                        onClick={() => {
+                          navigate('/login')
+                          setIsMobileMenuOpen(false)
+                        }}
+                        className="w-full bg-[#F56386] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#e55a7a] transition-colors duration-200"
+                      >
+                        로그인 하러 가기
+                      </button>
+                    </div>
+                  ) : null}
+                </>
+              )}
 
               <div className="border-t border-gray-100 pt-2 mt-2">
                 <AuthButtons

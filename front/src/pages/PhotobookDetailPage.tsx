@@ -49,10 +49,11 @@ const PhotobookDetailPage: React.FC = () => {
         setLoading(true)
         setError(null)
         
-        // 포토북 목록에서 해당 포토북의 eventId 찾기
+        // 포토북 목록에서 해당 포토북의 eventId와 eventName 찾기
         let eventId: string | null = null
+        let eventName: string | null = null
         try {
-          console.log('포토북 목록에서 eventId 찾기 시도')
+          console.log('포토북 목록에서 eventId와 eventName 찾기 시도')
           const photobooksResponse = await archiveAPI.getPaginatedPhotobooks()
           console.log('포토북 목록 (실제 API):', photobooksResponse)
 
@@ -63,7 +64,9 @@ const PhotobookDetailPage: React.FC = () => {
             
             if (targetPhotobook) {
               eventId = targetPhotobook.eventId.toString()
+              eventName = targetPhotobook.eventName
               console.log('포토북에서 찾은 eventId:', eventId)
+              console.log('포토북에서 찾은 eventName:', eventName)
             } else {
               console.log('해당 포토북을 목록에서 찾을 수 없음, 임시 eventId 사용')
               eventId = '49' // 임시 eventId
@@ -79,8 +82,8 @@ const PhotobookDetailPage: React.FC = () => {
 
         // 이벤트 상세 정보 가져오기
         let eventImageUrl: string | undefined;
-        let eventStartDate: string = '2024-01-01'; // 기본값
-        let eventTitle: string = `포토북 ${id}`; // 기본값
+        let eventStartDate: string = '2024-01-01 00:00'; // 기본값
+        let eventTitle: string = eventName || `포토북 ${id}`; // 포토북 목록에서 가져온 eventName 우선 사용
         
         if (eventId) {
           try {
@@ -90,8 +93,21 @@ const PhotobookDetailPage: React.FC = () => {
             
             if (eventResponse.isSuccess) {
               eventImageUrl = eventResponse.result.imageUrl || undefined;
-              eventStartDate = eventResponse.result.startAt || '2024-01-01';
-              eventTitle = eventResponse.result.name || `포토북 ${id}`;
+              // 이벤트 시작 날짜를 'yyyy-mm-dd hh:mm' 형식으로 변환
+              const startAt = eventResponse.result.startAt || '2024-01-01';
+              if (startAt) {
+                const date = new Date(startAt);
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                eventStartDate = `${year}-${month}-${day} ${hours}:${minutes}`;
+              }
+              // 포토북 목록에서 가져온 eventName이 없을 때만 이벤트 상세에서 가져온 이름 사용
+              if (!eventName) {
+                eventTitle = eventResponse.result.name || `포토북 ${id}`;
+              }
               console.log('이벤트 이미지 URL:', eventImageUrl);
               console.log('이벤트 시작일:', eventStartDate);
               console.log('이벤트 제목:', eventTitle);
@@ -386,7 +402,13 @@ const PhotobookDetailPage: React.FC = () => {
     setActiveSection(sectionId)
     const element = document.getElementById(sectionId)
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
+      // 멤버별 콘텐츠 박스의 높이만큼 오프셋을 추가하여 스크롤 위치 조정
+      const offset = 140 // 멤버별 콘텐츠 박스 높이 + 여백
+      const elementPosition = element.offsetTop - offset
+      window.scrollTo({
+        top: elementPosition,
+        behavior: 'smooth'
+      })
     }
   }
 
@@ -457,9 +479,9 @@ const PhotobookDetailPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#f8fcff] to-[#dce8fe] pt-nav flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#F56386] mx-auto mb-4"></div>
           <p className="text-gray-600">로딩 중...</p>
         </div>
       </div>
@@ -468,7 +490,7 @@ const PhotobookDetailPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#f8fcff] to-[#dce8fe] pt-nav flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 mb-4">
             <svg
@@ -489,12 +511,12 @@ const PhotobookDetailPage: React.FC = () => {
             오류가 발생했습니다
           </h3>
           <p className="text-gray-500 mb-4">{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-300"
-          >
-            다시 시도
-          </button>
+                     <button
+             onClick={() => window.location.reload()}
+             className="bg-[#F56386] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#e54b6b] transition-all duration-300"
+           >
+             다시 시도
+           </button>
         </div>
       </div>
     )
@@ -502,7 +524,7 @@ const PhotobookDetailPage: React.FC = () => {
 
   if (!photobookData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pt-nav flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#f8fcff] to-[#dce8fe] pt-nav flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-600">포토북을 찾을 수 없습니다.</p>
         </div>
@@ -511,7 +533,7 @@ const PhotobookDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-[#f8fcff] to-[#dce8fe] pt-nav">
                             {/* 웃음탐지 네컷사진 선택 모달 */}
         {photobookData && (
           <SmileDetectionModal
@@ -623,12 +645,12 @@ const PhotobookDetailPage: React.FC = () => {
             {/* 하단 버튼 */}
             <div className="p-6 border-t border-gray-200 flex-shrink-0">
               <div className="flex justify-center">
-                <button
-                  onClick={() => setShowFinalResult(false)}
-                  className="px-8 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition-colors"
-                >
-                  포토북 보기
-                </button>
+                                 <button
+                   onClick={() => setShowFinalResult(false)}
+                   className="px-8 py-3 bg-[#F56386] text-white rounded-lg font-semibold hover:bg-[#e54b6b] transition-colors"
+                 >
+                   포토북 보기
+                 </button>
               </div>
             </div>
           </div>
@@ -639,14 +661,14 @@ const PhotobookDetailPage: React.FC = () => {
         {/* 브레드크럼 */}
         <nav className="mb-6">
           <ol className="flex items-center space-x-2 text-sm text-gray-600">
-            <li>
-              <Link
-                to="/archive"
-                className="hover:text-purple-600 transition-colors"
-              >
-                아카이브
-              </Link>
-            </li>
+                         <li>
+               <Link
+                 to="/archive"
+                 className="hover:text-[#F56386] transition-colors"
+               >
+                 아카이브
+               </Link>
+             </li>
             <li>
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -673,9 +695,9 @@ const PhotobookDetailPage: React.FC = () => {
 
         {/* 메인 콘텐츠 영역 */}
         <div className="flex gap-8">
-          {/* 좌측 멤버 인덱스 */}
-          <div className="w-48 flex-shrink-0">
-            <div className="bg-white rounded-lg shadow-lg p-6 sticky top-8">
+                     {/* 좌측 멤버 인덱스 */}
+           <div className="w-48 flex-shrink-0">
+                           <div className="bg-white rounded-lg shadow-lg p-6 sticky top-28">
               <h2 className="text-xl font-semibold text-gray-900 mb-4">
                 멤버별 콘텐츠
               </h2>
@@ -686,24 +708,35 @@ const PhotobookDetailPage: React.FC = () => {
                      onClick={() => scrollToSection(`member-${member.id}`)}
                      className={`text-left p-3 rounded-lg transition-all duration-200 ${
                        activeSection === `member-${member.id}`
-                         ? 'bg-purple-600 text-white shadow-lg'
+                         ? 'bg-[#F56386] text-white shadow-lg'
                          : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                      }`}
                    >
                      <div className="flex items-center gap-3">
-                       {member.profileImageUrl ? (
+                       {member.profileImageUrl && !member.profileImageUrl.includes('example.com') ? (
                          <img
                            src={member.profileImageUrl}
                            alt={member.name}
                            className="w-8 h-8 rounded-full object-cover"
+                           onError={(e) => {
+                             // 이미지 로드 실패 시 기본 아이콘으로 대체
+                             const target = e.target as HTMLImageElement;
+                             target.style.display = 'none';
+                             const parent = target.parentElement;
+                             if (parent) {
+                               const fallback = parent.querySelector('.profile-fallback') as HTMLElement;
+                               if (fallback) {
+                                 fallback.style.display = 'flex';
+                               }
+                             }
+                           }}
                          />
-                       ) : (
-                         <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
-                           <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                           </svg>
-                         </div>
-                       )}
+                       ) : null}
+                       <div className={`w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center profile-fallback ${member.profileImageUrl && !member.profileImageUrl.includes('example.com') ? 'hidden' : ''}`}>
+                         <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                         </svg>
+                       </div>
                        <div className="font-medium">{member.name}</div>
                      </div>
                    </button>
@@ -722,38 +755,38 @@ const PhotobookDetailPage: React.FC = () => {
                   </h3>
 
                   {/* 탭 네비게이션 */}
-                  <div className="flex border-b border-gray-200 mb-6">
-                    <button
-                      onClick={() => setActiveTab(member.id, 'smile')}
-                      className={`px-6 py-3 font-medium transition-colors ${
-                        activeTabs[member.id] === 'smile'
-                          ? 'border-b-2 border-purple-600 text-purple-600'
-                          : 'text-gray-500 hover:text-gray-700'
-                      }`}
-                    >
-                      웃음탐지 네컷사진
-                    </button>
-                    <button
-                      onClick={() => setActiveTab(member.id, 'realtime')}
-                      className={`px-6 py-3 font-medium transition-colors ${
-                        activeTabs[member.id] === 'realtime'
-                          ? 'border-b-2 border-purple-600 text-purple-600'
-                          : 'text-gray-500 hover:text-gray-700'
-                      }`}
-                    >
-                      실시간 기념 사진
-                    </button>
-                    <button
-                      onClick={() => setActiveTab(member.id, 'video')}
-                      className={`px-6 py-3 font-medium transition-colors ${
-                        activeTabs[member.id] === 'video'
-                          ? 'border-b-2 border-purple-600 text-purple-600'
-                          : 'text-gray-500 hover:text-gray-700'
-                      }`}
-                    >
-                      전체 영상 다시보기
-                    </button>
-                  </div>
+                                     <div className="flex border-b border-gray-200 mb-6">
+                     <button
+                       onClick={() => setActiveTab(member.id, 'smile')}
+                       className={`px-6 py-3 font-medium transition-colors ${
+                         activeTabs[member.id] === 'smile'
+                           ? 'border-b-2 border-[#F56386] text-[#F56386]'
+                           : 'text-gray-500 hover:text-gray-700'
+                       }`}
+                     >
+                       웃음탐지 네컷사진
+                     </button>
+                     <button
+                       onClick={() => setActiveTab(member.id, 'realtime')}
+                       className={`px-6 py-3 font-medium transition-colors ${
+                         activeTabs[member.id] === 'realtime'
+                           ? 'border-b-2 border-[#F56386] text-[#F56386]'
+                           : 'text-gray-500 hover:text-gray-700'
+                       }`}
+                     >
+                       실시간 기념 사진
+                     </button>
+                     <button
+                       onClick={() => setActiveTab(member.id, 'video')}
+                       className={`px-6 py-3 font-medium transition-colors ${
+                         activeTabs[member.id] === 'video'
+                           ? 'border-b-2 border-[#F56386] text-[#F56386]'
+                           : 'text-gray-500 hover:text-gray-700'
+                       }`}
+                     >
+                       전체 영상 다시보기
+                     </button>
+                   </div>
 
                   {/* 탭 콘텐츠 */}
                   <div className="relative">
@@ -774,11 +807,11 @@ const PhotobookDetailPage: React.FC = () => {
                                 />
                               </div>
                             ))}
-                            <div className="mt-4 text-center">
-                              <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
-                                웃음탐지로 선택된 네컷사진
-                              </span>
-                            </div>
+                                                         <div className="mt-4 text-center">
+                               <span className="text-sm text-gray-600 bg-[#F56386]/10 px-3 py-1 rounded-full">
+                                 웃음탐지로 선택된 네컷사진
+                               </span>
+                             </div>
                           </div>
                         ) : (
                           <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
@@ -832,15 +865,15 @@ const PhotobookDetailPage: React.FC = () => {
                               {member.realtimePhotos.length > 1 && (
                                 <>
                                   {/* 이전 버튼 */}
-                                  <button
-                                    onClick={() =>
-                                      navigatePhotos(member.id, 'prev')
-                                    }
-                                    disabled={
-                                      (photoIndices[member.id] || 0) === 0
-                                    }
-                                    className="absolute left-4 top-1/2 transform -translate-y-1/2 p-3 bg-purple-600 text-white rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-700 transition-colors z-10"
-                                  >
+                                                                     <button
+                                     onClick={() =>
+                                       navigatePhotos(member.id, 'prev')
+                                     }
+                                     disabled={
+                                       (photoIndices[member.id] || 0) === 0
+                                     }
+                                     className="absolute left-4 top-1/2 transform -translate-y-1/2 p-3 bg-[#F56386] text-white rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#e54b6b] transition-colors z-10"
+                                   >
                                     <svg
                                       className="w-6 h-6"
                                       fill="none"
@@ -857,16 +890,16 @@ const PhotobookDetailPage: React.FC = () => {
                                   </button>
 
                                   {/* 다음 버튼 */}
-                                  <button
-                                    onClick={() =>
-                                      navigatePhotos(member.id, 'next')
-                                    }
-                                    disabled={
-                                      (photoIndices[member.id] || 0) ===
-                                      (member.realtimePhotos?.length || 1) - 1
-                                    }
-                                    className="absolute right-4 top-1/2 transform -translate-y-1/2 p-3 bg-purple-600 text-white rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-700 transition-colors z-10"
-                                  >
+                                                                     <button
+                                     onClick={() =>
+                                       navigatePhotos(member.id, 'next')
+                                     }
+                                     disabled={
+                                       (photoIndices[member.id] || 0) ===
+                                       (member.realtimePhotos?.length || 1) - 1
+                                     }
+                                     className="absolute right-4 top-1/2 transform -translate-y-1/2 p-3 bg-[#F56386] text-white rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#e54b6b] transition-colors z-10"
+                                   >
                                     <svg
                                       className="w-6 h-6"
                                       fill="none"
@@ -887,12 +920,12 @@ const PhotobookDetailPage: React.FC = () => {
 
                             {/* 페이지네이션 정보 */}
                             {member.realtimePhotos.length > 1 && (
-                              <div className="mt-4 text-center">
-                                <span className="text-sm text-gray-600 bg-purple-100 px-3 py-1 rounded-full">
-                                  {photoIndices[member.id] + 1 || 1} /{' '}
-                                  {member.realtimePhotos.length}
-                                </span>
-                              </div>
+                                                           <div className="mt-4 text-center">
+                               <span className="text-sm text-gray-600 bg-[#F56386]/10 px-3 py-1 rounded-full">
+                                 {photoIndices[member.id] + 1 || 1} /{' '}
+                                 {member.realtimePhotos.length}
+                               </span>
+                             </div>
                             )}
                           </div>
                         ) : (
@@ -945,12 +978,12 @@ const PhotobookDetailPage: React.FC = () => {
                                    <div className="text-sm text-gray-600">
                                      영상 {index + 1} • {Math.floor(video.duration / 60)}:{(video.duration % 60).toString().padStart(2, '0')}
                                    </div>
-                                   <button
-                                     onClick={() => handleVideoEdit(video.url)}
-                                     className="px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition-colors text-sm"
-                                   >
-                                     편집
-                                   </button>
+                                                                       <button
+                                      onClick={() => handleVideoEdit(video.url)}
+                                      className="px-4 py-2 bg-[#F56386] text-white rounded-lg font-semibold hover:bg-[#e54b6b] transition-colors text-sm"
+                                    >
+                                      편집
+                                    </button>
                                  </div>
                                </div>
                              ))}

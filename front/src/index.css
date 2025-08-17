@@ -1,3 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Lexend:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Lexend:wght@100..900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -39,7 +42,7 @@
 /* Custom base styles */
 @layer base {
   :root {
-    --nav-height: 11vh;
+    --nav-height: 75px;
   }
   
   html {
@@ -83,6 +86,22 @@
     animation: fadeIn 0.6s ease-in-out;
   }
   
+  .animate-pause {
+    animation-play-state: paused;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 1s ease-out;
+  }
+  
+  .opacity-0 {
+    opacity: 0;
+  }
+  
+  .translate-y-12 {
+    transform: translateY(3rem);
+  }
+  
   @keyframes fadeIn {
     from {
       opacity: 0;
@@ -93,6 +112,58 @@
       transform: translateY(0);
     }
   }
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* 갤러리 애니메이션 */
+@keyframes move-it {
+  0%, 90%, 100% {
+    transform: translateY(2%);
+  }
+  45% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes move-it-2 {
+  0%, 90%, 100% {
+    transform: translateY(-50%);
+  }
+  45% {
+    transform: translateY(5%);
+  }
+}
+
+/* 애니메이션 클래스들 - !important로 우선순위 설정 */
+.animate-move-it {
+  animation: move-it 60s ease alternate infinite 5s !important;
+}
+
+.animate-move-it-2 {
+  animation: move-it-2 58s ease alternate infinite 5s !important;
+}
+
+.animate-move-it-3 {
+  animation: move-it 70s ease alternate infinite 6s !important;
+}
+
+.animate-move-it-4 {
+  animation: move-it-2 65s ease alternate infinite 5.5s !important;
+}
+
+/* 호버 시 애니메이션 일시정지 */
+.hover\:animate-pause:hover {
+  animation-play-state: paused !important;
 }
 
 /* 모바일 환경 최적화 */
@@ -139,5 +210,24 @@
   
   body {
     height: -webkit-fill-available;
+  }
+}
+
+/* 애니메이티드 그라데이션 */
+.animated-gradient {
+  background: linear-gradient(-45deg, #fff7b4, #FFAEC9, #7aacff);
+  background-size: 400% 400%;
+  animation: gradient 15s ease infinite;
+}
+
+@keyframes gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
   }
 }

@@ -1,6 +1,8 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import logoImage from '../../../assets/muse-eum-black.png'
 import { useTimer } from '../../../hooks/useTimer'
+import { eventAPI } from '../../../api/event'
 
 interface HeaderProps {
   rightTopElement?: React.ReactNode
@@ -8,6 +10,26 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
   const currentTime = useTimer()
+  const [eventName, setEventName] = useState<string>('')
+  const { eventId } = useParams<{ eventId: string }>()
+
+  useEffect(() => {
+    const fetchEventName = async () => {
+      if (!eventId) {
+        console.error('eventId is not available')
+        return
+      }
+
+      try {
+        const response = await eventAPI.getEvent(eventId)
+        setEventName(response.result.name)
+      } catch (error) {
+        console.error('Failed to fetch event name:', error)
+      }
+    }
+
+    fetchEventName()
+  }, [eventId])
 
   return (
     <div
@@ -62,16 +84,18 @@ const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
             color: '#31003C'
           }}
         >
-          (251105) 더보이즈 The 10th Mini Album [a;effect] 발매 기념 2부 영상통화 팬사인회 이벤트
+          {eventName || 'Loading...'}
         </div>
         <div
           data-tutorial="timer"
           style={{
             border: '2px solid #31003C',
-            padding: '6px 16px',
+            padding: '6px 8px !important',
             fontSize: '20px',
             fontWeight: 'bold',
+            width: '100px',
             backgroundColor: 'white',
+            display: 'inline-block',
           }}
         >
           {currentTime}

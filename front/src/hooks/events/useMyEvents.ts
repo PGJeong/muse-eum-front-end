@@ -9,7 +9,6 @@ import type { Event } from '@/types/event'
 import type {
   EventFilterTab,
   SortOption,
-  PaginationState,
 } from '@/types/common'
 
 // API 에러 타입 정의
@@ -40,28 +39,28 @@ interface UseMyEventsReturn {
   handleWriteScript: (eventId: number) => void
 }
 
-const DEFAULT_PAGE_SIZE = 10
 
 export const useMyEvents = (): UseMyEventsReturn => {
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [sortBy, setSortBy] = useState<SortOption>('latest')
 
   // 페이지네이션 상태
-  const [pagination, setPagination] = useState<PaginationState>({
-    nextCursor: null,
-    hasNext: false,
-    pageSize: DEFAULT_PAGE_SIZE,
-    loading: false,
-    loadingMore: false,
-  })
+  const [loadingMore, setLoadingMore] = useState(false)
+  // const [nextCursor, setNextCursor] = useState<number | undefined>(undefined)
+  // const [hasNext, setHasNext] = useState(false)
+  
+  // 표시할 이벤트 개수 관리
+  const [displayCount, setDisplayCount] = useState(10)
 
   const navigate = useNavigate()
 
   // 필터링 훅 사용
-  const { filteredEvents, activeTab, searchQuery, setActiveTab, handleSearch } =
+  const { filteredEvents: allFilteredEvents, activeTab, searchQuery, sortBy, setActiveTab, handleSearch, handleSortChange } =
     useEventFilters({ events })
+  
+  // 표시할 이벤트만 slice
+  const filteredEvents = allFilteredEvents.slice(0, displayCount)
 
   // 에러 메시지 생성
   const getErrorMessage = (err: ApiError): string => {
@@ -78,105 +77,84 @@ export const useMyEvents = (): UseMyEventsReturn => {
     }
   }
 
-  // 이벤트 데이터 로드 (초기 로드)
-  const loadEvents = useCallback(
-    async (resetData: boolean = true) => {
-      try {
-        if (resetData) {
-          setLoading(true)
-          setEvents([])
-        } else {
-          setPagination((prev) => ({ ...prev, loadingMore: true }))
-        }
-        setError(null)
-
-        const params = {
-          sortBy,
-          pageSize: DEFAULT_PAGE_SIZE,
-          ...(resetData ? {} : { nextCursor: pagination.nextCursor || undefined }),
-        }
-
-        const response = await eventAPI.getMyEvents(params)
-
-        if (resetData) {
-          setEvents(response.result.content || [])
-        } else {
-          // 중복 제거하면서 새 데이터 추가
-          setEvents((prevEvents) => {
-            const existingIds = new Set(prevEvents.map((event) => event.id))
-            const newEvents = (response.result.content || []).filter(
-              (event) => !existingIds.has(event.id),
-            )
-            return [...prevEvents, ...newEvents]
-          })
-        }
-
-        setPagination((prev) => ({
-          ...prev,
-          nextCursor: response.result.nextCursor,
-          hasNext: response.result.hasNext,
-          loading: false,
-          loadingMore: false,
-        }))
-      } catch (err) {
-        console.error('내 이벤트 로드 실패:', err)
-
-        const apiError = err as ApiError
-        const errorMessage = getErrorMessage(apiError)
-        setError(errorMessage)
-
-        setPagination((prev) => ({
-          ...prev,
-          loading: false,
-          loadingMore: false,
-        }))
-
-        // 401 에러인 경우 로그인 페이지로 리다이렉트
-        // axios 인터셉터에서 처리된 에러도 확인
-        if (apiError?.response?.status === 401 || errorMessage.includes('로그인이 필요')) {
-          console.log('401 에러 감지, 로그인 페이지로 이동')
-          setTimeout(() => {
-            navigate('/login', { replace: true })
-          }, 2000)
-        }
-      } finally {
-        setLoading(false)
+  // 모든 페이지의 이벤트 데이터를 재귀적으로 로드
+  const loadAllEvents = useCallback(async (cursor?: number, accumulatedEvents: Event[] = []): Promise<Event[]> => {
+    try {
+      const response = await eventAPI.getMyEvents(cursor ? { nextCursor: cursor } : undefined)
+      const newEvents = [...accumulatedEvents, ...(response.result.content || [])]
+      
+      // 다음 페이지가 있으면 재귀적으로 로드
+      if (response.result.hasNext && response.result.nextCursor) {
+        return loadAllEvents(response.result.nextCursor, newEvents)
       }
-    },
-    [navigate, sortBy, pagination.nextCursor],
-  )
+      
+      return newEvents
+    } catch (err) {
+      console.error('이벤트 페이지 로드 실패:', err)
+      throw err
+    }
+  }, [])
 
-  // 정렬 변경 핸들러
-  const handleSortChange = useCallback((newSort: SortOption) => {
-    setSortBy(newSort)
-    // 정렬 변경 시 페이지네이션 리셋
-    setPagination((prev) => ({
-      ...prev,
-      nextCursor: null,
-      hasNext: false,
-    }))
+  // 이벤트 데이터 로드 (초기 로드 - 모든 페이지)
+  const loadEvents = useCallback(async () => {
+    try {
+      setLoading(true)
+      setError(null)
+
+      console.log('모든 이벤트 페이지 로드 시작...')
+      const allEvents = await loadAllEvents()
+      console.log(`총 ${allEvents.length}개의 이벤트 로드 완료`)
+      
+      setEvents(allEvents)
+      // setHasNext(false) // 모든 데이터를 이미 가져왔으므로 false
+      // setNextCursor(undefined)
+    } catch (err) {
+      console.error('내 이벤트 로드 실패:', err)
+
+      const apiError = err as ApiError
+      const errorMessage = getErrorMessage(apiError)
+      setError(errorMessage)
+
+      // 401 에러인 경우 로그인 페이지로 리다이렉트
+      if (apiError?.response?.status === 401 || errorMessage.includes('로그인이 필요')) {
+        console.log('401 에러 감지, 로그인 페이지로 이동')
+        setTimeout(() => {
+          navigate('/login', { replace: true })
+        }, 2000)
+      }
+    } finally {
+      setLoading(false)
+    }
+  }, [navigate, loadAllEvents])
+
+  // 더 많은 이벤트 표시 (displayCount 증가)
+  const loadMoreEvents = useCallback(() => {
+    setDisplayCount(prev => prev + 10)
   }, [])
 
   // 더보기 핸들러
   const handleLoadMore = useCallback(() => {
-    if (pagination.hasNext && !pagination.loadingMore) {
-      loadEvents(false)
-    }
-  }, [loadEvents, pagination.hasNext, pagination.loadingMore])
+    setLoadingMore(true)
+    // 약간의 딜레이를 주어 로딩 애니메이션 표시
+    setTimeout(() => {
+      loadMoreEvents()
+      setLoadingMore(false)
+    }, 300)
+  }, [loadMoreEvents])
 
   // 컴포넌트 마운트 시 이벤트 로드
   useEffect(() => {
-    loadEvents(true)
-  }, [sortBy]) // sortBy 변경 시에도 새로 로드
+    loadEvents()
+  }, [loadEvents])
+  
+  // 필터나 검색어 변경 시 displayCount 초기화
+  useEffect(() => {
+    setDisplayCount(10)
+  }, [activeTab, searchQuery, sortBy])
 
   // 재시도 핸들러
   const handleRetry = useCallback(() => {
-    setPagination((prev) => ({
-      ...prev,
-      nextCursor: null,
-      hasNext: false,
-    }))
-    loadEvents(true)
+    loadEvents()
   }, [loadEvents])
 
   // 아티스트용 영상통화 입장 핸들러
@@ -296,12 +274,12 @@ export const useMyEvents = (): UseMyEventsReturn => {
     events,
     filteredEvents,
     loading,
-    loadingMore: pagination.loadingMore,
+    loadingMore,
     error,
     activeTab,
     searchQuery,
     sortBy,
-    hasNext: pagination.hasNext,
+    hasNext: displayCount < allFilteredEvents.length, // 더 표시할 이벤트가 있는지 확인
     setActiveTab,
     handleSearch,
     handleSortChange,

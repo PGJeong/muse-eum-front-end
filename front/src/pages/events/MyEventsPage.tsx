@@ -48,6 +48,12 @@ const MyEventsPage: React.FC = () => {
   // 로딩 스켈레톤 (세로 레이아웃용)
   const LoadingSkeletonVertical = () => (
     <div className="space-y-4">
+      <div className="text-center py-4">
+        <div className="inline-flex items-center px-4 py-2 bg-blue-50 text-blue-600 rounded-lg">
+          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></div>
+          전체 이벤트 목록을 불러오는 중입니다...
+        </div>
+      </div>
       {Array.from({ length: 3 }).map((_, index) => (
         <div
           key={index}
@@ -71,37 +77,13 @@ const MyEventsPage: React.FC = () => {
   )
 
   // 더보기 버튼 컴포넌트
-  const LoadMoreButton = () => (
-    <div className="flex justify-center mt-8">
-      <button
-        onClick={handleLoadMore}
-        disabled={loadingMore || !hasNext}
-        className={`px-8 py-3 rounded-lg font-medium transition-all ${
-          loadingMore || !hasNext
-            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-            : 'bg-blue-500 text-white hover:bg-blue-600 active:bg-blue-700'
-        }`}
-      >
-        {loadingMore ? (
-          <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-            <span>로딩 중...</span>
-          </div>
-        ) : hasNext ? (
-          '더보기'
-        ) : (
-          '마지막 페이지입니다'
-        )}
-      </button>
-    </div>
-  )
 
   return (
-    <div className="pt-nav">
+    <div className="min-h-screen bg-gradient-to-br from-[#fffafb] to-[#fff0f3] pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* 헤더 */}
         <EventListHeader
-          title="내가 참여하는 이벤트"
+          title="나의 참여 이벤트"
           showCreateButton={false}
         />
 
@@ -129,19 +111,50 @@ const MyEventsPage: React.FC = () => {
             {/* 이벤트 목록 */}
             {!loading && filteredEvents.length > 0 && (
               <>
-                <div className="space-y-4">
+                <div className="space-y-6">
                   {filteredEvents.map((event) => (
-                    <EventDetailCard
-                      key={event.id}
-                      event={event}
-                      onJoinVideoCall={handleJoinVideoCall}
-                      onWriteScript={handleWriteScript}
-                    />
+                    <div key={event.id} className="bg-white rounded-xl shadow-lg border border-gray-100 p-6 hover:shadow-xl transition-all duration-300">
+                      <EventDetailCard
+                        event={event}
+                        onJoinVideoCall={handleJoinVideoCall}
+                        onWriteScript={handleWriteScript}
+                      />
+                    </div>
                   ))}
                 </div>
 
-                {/* 더보기 버튼 - 필터링된 결과가 전체 데이터와 같을 때만 표시 */}
-                {filteredEvents.length === events.length && <LoadMoreButton />}
+                {/* 더보기 버튼 - 항상 표시하되 상태에 따라 비활성화 */}
+                <div className="text-center mt-8">
+                  <button
+                    onClick={hasNext ? handleLoadMore : undefined}
+                    disabled={loadingMore || !hasNext}
+                    className={`inline-flex items-center px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
+                      loadingMore
+                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        : hasNext
+                        ? 'bg-[#F56386] text-white hover:bg-[#e54b6b] hover:scale-105 transform'
+                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    }`}
+                  >
+                    {loadingMore ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                        로딩 중...
+                      </>
+                    ) : hasNext ? (
+                      <>
+                        더보기
+                        <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </>
+                    ) : (
+                      <>
+                        더 이상 표시할 이벤트가 없습니다
+                      </>
+                    )}
+                  </button>
+                </div>
               </>
             )}
 

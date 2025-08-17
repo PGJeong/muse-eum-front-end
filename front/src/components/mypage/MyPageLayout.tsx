@@ -6,16 +6,16 @@ interface MyPageLayoutProps {
 
 const MyPageLayout: React.FC<MyPageLayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 pt-nav">
+         <div className="min-h-screen bg-gradient-to-br from-[#fffafb] to-[#fff0f3] pt-nav">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           {/* 현대적인 헤더 섹션 */}
           <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 via-blue-800 to-indigo-900 bg-clip-text text-transparent mb-4">
+            <h1 className="text-4xl font-bold text-black mb-4">
               마이페이지
             </h1>
             <p className="text-gray-600 text-lg">
-              프로필 정보를 관리하고 계정 설정을 변경하세요
+              회원 정보 수정 및 계정 보안 관리
             </p>
           </div>
           {children}

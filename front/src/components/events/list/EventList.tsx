@@ -13,7 +13,7 @@ import type { Event } from '@/types/event'
 import type { EventListConfig } from '@/types/common'
 
 interface EventListProps {
-  apiCall: () => Promise<{ result: { content: Event[] } }>
+  apiCall: (nextCursor?: number, pageSize?: number) => Promise<{ result: { content: Event[]; nextCursor?: number; hasNext: boolean } }>
   config: EventListConfig
   requireAuth?: boolean
 }
@@ -23,14 +23,17 @@ const EventList: React.FC<EventListProps> = ({ apiCall, config }) => {
     events,
     filteredEvents,
     loading,
+    loadingMore,
     error,
     activeTab,
     searchQuery,
     sortBy,
+    hasNext,
     setActiveTab,
     handleSearch,
     handleSortChange,
     handleRetry,
+    handleLoadMore,
     getStatusText,
   } = useEventList({ apiCall })
 
@@ -68,6 +71,9 @@ const EventList: React.FC<EventListProps> = ({ apiCall, config }) => {
           <EventGrid
             events={filteredEvents}
             loading={loading}
+            loadingMore={loadingMore}
+            hasNext={hasNext}
+            onLoadMore={handleLoadMore}
             getStatusText={getStatusText}
           />
 

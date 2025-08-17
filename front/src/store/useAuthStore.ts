@@ -6,6 +6,7 @@ import type {
   FanSignupRequest,
   ManagerSignupRequest,
   BaseUserInfo,
+  UserType,
 } from '@/types/auth'
 import { authAPI } from '@/api/auth'
 import { extractRoleFromToken, extractUUIDFromToken } from '@/utils/jwt'
@@ -58,15 +59,53 @@ const restoreTokensFromStorage = (set: any) => {
 
   if (accessToken) {
     console.log('localStorage에서 토큰 복원 중...')
-    set({
-      token: accessToken,
-      isAuthenticated: true,
-    })
-    console.log('토큰 복원 완료')
+    
+    try {
+      // 토큰에서 사용자 정보 추출
+      const roleFromToken = extractRoleFromToken(accessToken)
+      const uuidFromToken = extractUUIDFromToken(accessToken)
+      
+      // role을 기반으로 userType 결정
+      const getUserTypeFromRole = (role: string): UserType => {
+        const normalizedRole = role.toUpperCase()
+        if (normalizedRole === 'FAN' || normalizedRole === 'ROLE_FAN') return 'fan'
+        if (normalizedRole === 'ARTIST' || normalizedRole === 'ROLE_ARTIST') return 'artist'
+        if (normalizedRole === 'MANAGER' || normalizedRole === 'ROLE_MANAGER') return 'manager'
+        return 'fan' // 기본값
+      }
+
+      // 기본 사용자 정보 생성
+      const userFromToken: BaseUserInfo = {
+        uuid: uuidFromToken || 'unknown',
+        name: '사용자',
+        email: '',
+        userType: getUserTypeFromRole(roleFromToken || 'FAN'),
+        role: roleFromToken || 'FAN',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }
+
+      set({
+        user: userFromToken,
+        token: accessToken,
+        isAuthenticated: true,
+      })
+      console.log('토큰 복원 완료 - 사용자 정보:', userFromToken)
+    } catch (error) {
+      console.error('토큰에서 사용자 정보 추출 실패:', error)
+      // 토큰이 유효하지 않으면 제거
+      localStorage.removeItem('accessToken')
+      set({
+        user: null,
+        token: null,
+        isAuthenticated: false,
+      })
+    }
   } else {
     // 토큰이 없으면 인증 상태를 false로 설정
     console.log('토큰이 없음 - 인증되지 않은 상태로 설정')
     set({
+      user: null,
       token: null,
       isAuthenticated: false,
     })
@@ -122,12 +161,21 @@ export const useAuthStore = create<AuthState>()(
             uuid: uuidFromToken,
           })
 
+          // role을 기반으로 userType 결정
+          const getUserTypeFromRole = (role: string): UserType => {
+            const normalizedRole = role.toUpperCase()
+            if (normalizedRole === 'FAN' || normalizedRole === 'ROLE_FAN') return 'fan'
+            if (normalizedRole === 'ARTIST' || normalizedRole === 'ROLE_ARTIST') return 'artist'
+            if (normalizedRole === 'MANAGER' || normalizedRole === 'ROLE_MANAGER') return 'manager'
+            return 'fan' // 기본값
+          }
+
           // 토큰에서 사용자 정보 생성 (서버에서 user 정보를 제공하지 않는 경우)
           const userFromToken: BaseUserInfo = {
             uuid: uuidFromToken || 'unknown',
             name: credentials.email.split('@')[0], // 임시 이름
             email: credentials.email,
-            userType: 'fan', // 기본값
+            userType: getUserTypeFromRole(roleFromToken || 'FAN'),
             role: roleFromToken || 'FAN',
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),

@@ -32,7 +32,7 @@ const EventListHeader: React.FC<EventListHeaderProps> = ({
       {shouldShowCreateButton && (
         <Link
           to={createButtonPath}
-          className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center text-sm"
+          className="px-4 py-2 bg-[#562F54] text-white rounded-lg hover:bg-[#462444] active:bg-[#361934] transition-colors flex items-center text-sm"
         >
           <svg
             className="w-4 h-4 mr-1"
