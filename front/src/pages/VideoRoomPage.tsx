@@ -14,7 +14,7 @@ import { eventAPI } from '../api/event'
 const VideoRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
   const hasConnected = useRef(false) // 🆕 연결 여부 추적
-  const [smileDetectionEnabled, setSmileDetectionEnabled] = useState(false) // 웃음 감지 활성화 상태
+  const [smileDetectionEnabled, setSmileDetectionEnabled] = useState(true) // 웃음 감지 활성화 상태
   // const [capturedImages, setCapturedImages] = useState<string[]>([]) // 캡처된 이미지 목록
   // const [previewModalOpen, setPreviewModalOpen] = useState(false) // 미리보기 모달 상태
   const [photobookId, setPhotobookId] = useState<number | null>(null) // 포토북 ID 상태
