@@ -46,14 +46,14 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
       return
     }
 
-    if (currentStep < 5) {
+    if (currentStep < 4) {
       const nextStep = (currentStep + 1) as SettingsStep
       set({
         currentStep: nextStep,
         completedSteps: new Set([...completedSteps, currentStep]),
       })
     } else {
-      // 5단계 완료 시 모달 닫기
+      // 4단계 완료 시 모달 닫기
       set({
         isOpen: false,
         completedSteps: new Set([...completedSteps, currentStep]),

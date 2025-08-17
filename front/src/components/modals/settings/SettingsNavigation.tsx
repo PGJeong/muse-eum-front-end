@@ -79,7 +79,7 @@ const SettingsNavigation: React.FC<SettingsNavigationProps> = ({
               </div>
 
               {/* 진행 표시선 */}
-              {item.id < 5 && (
+              {item.id < 4 && (
                 <div
                   className={`absolute left-8 top-full w-0.5 h-3 ${
                     isCompleted ? 'bg-green-300' : 'bg-gray-300'

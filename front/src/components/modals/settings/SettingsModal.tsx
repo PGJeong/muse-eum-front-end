@@ -1,5 +1,5 @@
 import React from 'react'
-import { Bell, FileText, Shield, Video, Settings } from 'lucide-react'
+import { Bell, FileText, Shield, Settings } from 'lucide-react'
 import { useSettingsStore } from '../../../store/useSettingsStore'
 import SettingsNavigation from './SettingsNavigation'
 import SettingsContent from './SettingsContent'
@@ -19,13 +19,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     isOpen,
     currentStep,
     isAgreed,
-    micOn,
-    camOn,
     completedSteps,
     setCurrentStep,
     setIsAgreed,
-    setMicOn,
-    setCamOn,
     nextStep,
     previousStep,
     closeModal,
@@ -40,8 +36,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       description: '개인정보 처리 방침',
     },
     { id: 3, title: '본인인증', icon: Shield, description: '신원 확인' },
-    { id: 4, title: 'MIC/CAM 체크', icon: Video, description: '장비 테스트' },
-    { id: 5, title: '서비스 설명', icon: Settings, description: '특화 기능' },
+    { id: 4, title: '서비스 설명', icon: Settings, description: '특화 기능' },
   ]
 
   const handleComplete = () => {
@@ -68,10 +63,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             currentStep={currentStep}
             isAgreed={isAgreed}
             setIsAgreed={setIsAgreed}
-            micOn={micOn}
-            camOn={camOn}
-            setMicOn={setMicOn}
-            setCamOn={setCamOn}
             eventId={eventId} // 🆕 eventId를 SettingsContent로 전달
           />
 
