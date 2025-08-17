@@ -283,7 +283,16 @@ const ScriptPage: React.FC = () => {
                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                     }`}
                   >
-                    <div className="font-medium">{artist.artistName}</div>
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
+                        <img
+                          src={artist.profileImageUrl || `https://picsum.photos/32/32?random=${artist.artistUuid}`}
+                          alt={artist.artistName}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="font-medium">{artist.artistName}</div>
+                    </div>
                   </button>
                 ))}
               </div>
