@@ -1,17 +1,27 @@
 import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useLocation } from 'react-router-dom'
 import logoImage from '../../../assets/muse-eum-black.png'
 import { useTimer } from '../../../hooks/useTimer'
 import { eventAPI } from '../../../api/event'
+import { useArtistVideoRoomStore } from '../../../store/useArtistVideoRoomStore'
 
 interface HeaderProps {
   rightTopElement?: React.ReactNode
 }
 
 const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
-  const currentTime = useTimer()
-  const [eventName, setEventName] = useState<string>('')
+  const location = useLocation()
   const { eventId } = useParams<{ eventId: string }>()
+  const [eventName, setEventName] = useState<string>('')
+  
+  // 아티스트 페이지인지 확인
+  const isArtistPage = location.pathname.startsWith('/artist-video-room')
+  
+  // 아티스트 페이지에서는 팬 입장 여부에 따라 타이머 시작
+  const { hasFanInSession } = useArtistVideoRoomStore()
+  const shouldStartTimer = isArtistPage ? hasFanInSession : true
+  
+  const currentTime = useTimer(shouldStartTimer)
 
   useEffect(() => {
     const fetchEventName = async () => {
