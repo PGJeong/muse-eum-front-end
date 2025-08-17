@@ -393,6 +393,7 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType, onVideoR
               width: '100%',
               height: '100%',
               objectFit: 'cover',
+              transform: 'scaleX(-1)', // 모든 곳에서 좌우반전 적용 (거울 모드)
             }}
           />
         ) : (
@@ -471,6 +472,7 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType, onVideoR
             width: '100%',
             height: '100%',
             objectFit: 'cover',
+            transform: 'scaleX(-1)', // 모든 곳에서 좌우반전 적용 (거울 모드)
           }}
         />
       ) : (
