@@ -1,10 +1,11 @@
 // src/components/video/ArtistCam/ArtistCam.tsx
 import React, { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { useArtistVideoRoomStore } from '../../../store/useArtistVideoRoomStore'
 import { useVideoRoomStore } from '../../../store/useVideoRoomStore'
 import juyeonImage from '../../../assets/juyeon.jpg'
 import { Subscriber } from 'openvidu-browser'
+import { eventAPI } from '../../../api/event'
 
 interface ArtistCamProps {
   camOn?: boolean
@@ -16,6 +17,11 @@ interface ArtistCamProps {
 const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType, onVideoRef }) => {
   const videoRef = useRef<HTMLVideoElement>(null)
   const location = useLocation()
+  const { eventId } = useParams<{ eventId: string }>()
+  
+  // 그룹 이미지 상태
+  const [groupImage, setGroupImage] = useState<string | null>(null)
+  const [isLoadingImage, setIsLoadingImage] = useState(false)
 
   // 🆕 현재 페이지에 따라 올바른 스토어 사용
   const isFanPage = location.pathname.startsWith('/video-room')
@@ -38,7 +44,7 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType, onVideoR
     useState<Subscriber | null>(null)
   const [isOtherParticipantConnected, setIsOtherParticipantConnected] =
     useState(false)
-
+    
   // 페이지 타입에 따라 동작 결정
   // fan-video-room: 팬이 보는 아티스트 영상 (원격 스트림 구독)
   // artist-video-room: 아티스트가 자신의 영상을 송출 (로컬 스트림)
@@ -51,6 +57,25 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType, onVideoR
   console.log('ArtistCam - isRemoteStream:', isRemoteStream)
   console.log('ArtistCam - isLocalStream:', isLocalStream)
   console.log('ArtistCam - isWaitingRoom:', isWaitingRoom)
+
+  // 이벤트 이미지 로드
+  useEffect(() => {
+    if (isWaitingRoom && eventId && !groupImage && !isLoadingImage) {
+      setIsLoadingImage(true)
+      eventAPI.getEvent(eventId)
+        .then(response => {
+          if (response.isSuccess && response.result.imageUrl) {
+            setGroupImage(response.result.imageUrl)
+          }
+        })
+        .catch(error => {
+          console.error('이벤트 이미지 로드 실패:', error)
+        })
+        .finally(() => {
+          setIsLoadingImage(false)
+        })
+    }
+  }, [isWaitingRoom, eventId, groupImage, isLoadingImage])
 
   // 🆕 OpenVidu 세션에서 상대방 스트림 구독 (팬 페이지에서만)
   useEffect(() => {
@@ -287,15 +312,21 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType, onVideoR
           overflow: 'hidden',
         }}
       >
-        {/* 기본 아티스트 이미지 */}
+        {/* 이벤트 이미지 또는 기본 아티스트 이미지 */}
         <img
-          src={juyeonImage}
-          alt="Artist Juyeon"
+          src={groupImage || juyeonImage}
+          alt="Event Image"
           onError={(e) => {
-            e.currentTarget.style.display = 'none'
-            const fallback = e.currentTarget.nextElementSibling as HTMLElement
-            if (fallback) {
-              fallback.style.display = 'flex'
+            // 이벤트 이미지 로드 실패 시 기본 이미지로 폴백
+            if (e.currentTarget.src !== juyeonImage) {
+              e.currentTarget.src = juyeonImage
+            } else {
+              // 기본 이미지도 실패 시 텍스트 표시
+              e.currentTarget.style.display = 'none'
+              const fallback = e.currentTarget.nextElementSibling as HTMLElement
+              if (fallback) {
+                fallback.style.display = 'flex'
+              }
             }
           }}
           style={{

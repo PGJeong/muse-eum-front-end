@@ -45,7 +45,7 @@ const FanInfoSection: React.FC<FanInfoSectionProps> = ({
       >
         <div
           style={{
-            backgroundColor: 'rgba(86, 47, 84, 0.15)',
+            backgroundColor: '#CCE9FF',
             padding: '12px 16px',
             borderBottom: '1px solid #562F54',
             fontWeight: '600',
@@ -123,7 +123,7 @@ const FanInfoSection: React.FC<FanInfoSectionProps> = ({
       >
         <div
           style={{
-            backgroundColor: 'rgba(86, 47, 84, 0.15)',
+            backgroundColor: '#CCE9FF',
             padding: '12px 16px',
             borderBottom: '1px solid #562F54',
             borderTop: '1px solid #562F54',

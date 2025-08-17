@@ -88,20 +88,28 @@ function AppContent() {
         position="top-center"
         reverseOrder={false}
         gutter={8}
+        containerStyle={{
+          position: 'fixed',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          zIndex: 9999
+        }}
         toastOptions={{
           // 기본 설정
-          duration: 3000,
+          duration: 4500,
           style: {
             background: '#363636',
             color: '#fff',
             borderRadius: '8px',
-            padding: '12px 16px',
-            fontSize: '14px',
+            padding: '20px 24px',
+            fontSize: '16px',
             fontWeight: '500',
+            minHeight: '80px',
           },
           // 성공 토스트
           success: {
-            duration: 3000,
+            duration: 4500,
             style: {
               background: '#10B981',
             },
@@ -112,7 +120,7 @@ function AppContent() {
           },
           // 에러 토스트
           error: {
-            duration: 4000,
+            duration: 6000,
             style: {
               background: '#EF4444',
             },

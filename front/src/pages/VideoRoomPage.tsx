@@ -43,7 +43,7 @@ const VideoRoomPage: React.FC = () => {
     toggleCamera,
     toggleMicrophone,
     connectToVideoRoom,
-    // disconnectFromVideoRoom,
+    disconnectOpenViduSession,
   } = useVideoRoomStore()
 
   // 웃음 감지 Hook 사용
@@ -122,13 +122,14 @@ const VideoRoomPage: React.FC = () => {
     }
   }, [eventId, fanToken, isConnecting, stream, connectToVideoRoom])
 
-  // 🆕 컴포넌트 언마운트 시에만 연결 해제 (주석 처리 - 필요시 활성화)
-  // useEffect(() => {
-  //   return () => {
-  //     console.log('🔴 팬 페이지 실제 언마운트 - 연결 해제 실행')
-  //     disconnectFromVideoRoom()
-  //   }
-  // }, [])
+  // 🆕 컴포넌트 언마운트 시 OpenVidu 세션만 정리 (SSE 연결 유지)
+  useEffect(() => {
+    return () => {
+      console.log('🔴 VideoRoom 페이지 언마운트 - OpenVidu 세션만 정리')
+      // SSE는 유지하고 OpenVidu만 정리 (페이지 전환이므로)
+      disconnectOpenViduSession()
+    }
+  }, [disconnectOpenViduSession])
 
   // 마이크 토글 핸들러
   const handleMicToggle = (value: boolean) => {
