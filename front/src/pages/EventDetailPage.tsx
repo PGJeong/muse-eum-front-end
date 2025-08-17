@@ -204,7 +204,7 @@ const EventDetailPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#fefdf9] to-[#fffad0] pt-nav pb-8">
-      <div className="flex items-center justify-center min-h-[calc(100vh-theme(spacing.nav))] p-8">
+      <div className="flex items-center justify-center min-h-[calc(100vh-75px)] p-8">
         <div className="max-w-5xl w-full relative">
           {/* 겹침 레이아웃 컨테이너 */}
           <div className="relative flex items-start">
