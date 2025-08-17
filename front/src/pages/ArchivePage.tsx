@@ -102,11 +102,11 @@ const SortDropdown: React.FC<{
 SortDropdown.displayName = 'SortDropdown'
 
 // 포토북 아이템 컴포넌트 분리
-const PhotobookItem: React.FC<{
-  photobook: Photobook
-  onPhotobookClick: (photobookId: string) => void
-  isProcessingClick: boolean
-}> = React.memo(({ photobook, onPhotobookClick, isProcessingClick }) => {
+  const PhotobookItem: React.FC<{
+    photobook: Photobook
+    onPhotobookClick: (photobookId: string, releaseDate: string) => void
+    isProcessingClick: boolean
+  }> = React.memo(({ photobook, onPhotobookClick, isProcessingClick }) => {
   // 날짜 형식을 yyyy-mm-dd로 변환
   const formattedDate = new Date(photobook.releaseDate).toISOString().split('T')[0]
   // 시간을 hh:mm 형식으로 변환 (기본값 14:00)
@@ -114,14 +114,14 @@ const PhotobookItem: React.FC<{
   
   return (
     <div className="relative" style={{ zIndex: 1 }}>
-      <TicketVer2
-        photobookId={photobook.id}
-        eventTitle={photobook.eventName}
-        eventDate={formattedDate}
-        eventTime={eventTime}
-        imageUrl={photobook.coverImage}
-        onClick={() => onPhotobookClick(photobook.id)}
-      />
+             <TicketVer2
+         photobookId={photobook.id}
+         eventTitle={photobook.eventName}
+         eventDate={formattedDate}
+         eventTime={eventTime}
+         imageUrl={photobook.coverImage}
+         onClick={() => onPhotobookClick(photobook.id, photobook.releaseDate)}
+       />
       {isProcessingClick && (
         <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-lg">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
@@ -143,6 +143,7 @@ const ArchivePage: React.FC = () => {
   const [isSorting, setIsSorting] = useState(false)
   const [isProcessingClick, setIsProcessingClick] = useState(false)
   const [isInitialLoading, setIsInitialLoading] = useState(true) // 초기 로딩 상태 추가
+  const [showFutureEventPopup, setShowFutureEventPopup] = useState(false) // 미래 이벤트 팝업 상태
   
   // 페이지네이션 상태 추가
   const [currentPage, setCurrentPage] = useState(1) // 1부터 시작 (API 기본값과 맞춤)
@@ -284,23 +285,23 @@ const ArchivePage: React.FC = () => {
          if (isInitialLoading) {
            setIsInitialLoading(false)
          }
-       } else {
-         setError('아카이브를 불러오는데 실패했습니다.')
+      } else {
+        setError('아카이브를 불러오는데 실패했습니다.')
          // 에러 발생 시에도 초기 로딩 완료
          if (isInitialLoading) {
            setIsInitialLoading(false)
          }
-       }
-     } catch (err) {
-       console.error('아카이브 로딩 에러:', err)
-       setError('아카이브를 불러오는데 실패했습니다.')
+      }
+    } catch (err) {
+      console.error('아카이브 로딩 에러:', err)
+      setError('아카이브를 불러오는데 실패했습니다.')
        // 에러 발생 시에도 초기 로딩 완료
        if (isInitialLoading) {
          setIsInitialLoading(false)
        }
-     } finally {
+    } finally {
        setIsLoadingMore(false)
-     }
+    }
   }
 
   // 초기 로딩
@@ -346,16 +347,27 @@ const ArchivePage: React.FC = () => {
     }
   }, [])
 
-  // 포토북 클릭 핸들러 - 포토북 상세 페이지로 이동
-  const handlePhotobookClick = useCallback(async (photobookId: string) => {
+  // 포토북 클릭 핸들러 - 미래/과거 이벤트 구분
+  const handlePhotobookClick = useCallback(async (photobookId: string, releaseDate: string) => {
     if (isProcessingClick) return
 
     try {
       setIsProcessingClick(true)
-      // 포토북 상세 페이지로 이동
-      navigate(`/archive/${photobookId}`)
+      
+      // 현재 시간과 이벤트 날짜 비교
+      const now = new Date()
+      const eventDate = new Date(releaseDate)
+      
+      if (eventDate > now) {
+        // 미래 이벤트: 팝업 표시
+        setShowFutureEventPopup(true)
+      } else {
+        // 과거 이벤트: 상세 페이지로 이동
+        navigate(`/archive/${photobookId}`)
+      }
     } catch (err) {
       console.error('포토북 클릭 처리 중 에러:', err)
+      // 에러 발생 시에도 상세 페이지로 이동
       navigate(`/archive/${photobookId}`)
     } finally {
       setIsProcessingClick(false)
@@ -423,8 +435,8 @@ const ArchivePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#f8fcff] to-[#dce8fe] pt-nav">
       <div className="max-w-6xl mx-auto px-4 py-8">
-                                  {/* 헤더 섹션 */}
-         <div className="mb-8">
+        {/* 헤더 섹션 */}
+        <div className="mb-8">
            <h1 className="text-3xl font-bold text-gray-900 mb-4 text-left">아카이브</h1>
          </div>
 
@@ -441,8 +453,8 @@ const ArchivePage: React.FC = () => {
                  개의 아카이브
                </>
              )}
-           </div>
-           
+        </div>
+
            {/* 간격 */}
            <div className="flex-1"></div>
            
@@ -457,21 +469,21 @@ const ArchivePage: React.FC = () => {
           <div className="w-full sm:w-80">
             <form onSubmit={(e) => { e.preventDefault(); handleSearch(); }}>
               <div className="relative">
-                <input
-                  type="text"
-                  id="eventName"
-                  value={searchParams.eventName}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="어떤 추억을 찾으시나요?"
+              <input
+                type="text"
+                id="eventName"
+                value={searchParams.eventName}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                placeholder="어떤 추억을 찾으시나요?"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F56386] focus:border-[#F56386] transition-all bg-white text-gray-900 hover:border-gray-400"
-                />
-                <button
+              />
+              <button
                   type="submit"
                   className="absolute right-2 top-1/2 transform -translate-y-1/2 px-4 py-1 rounded-md transition-colors bg-[#F56386] text-white hover:bg-[#e54b6b] active:bg-[#d13a5a]"
-                >
-                  검색
-                </button>
-              </div>
+              >
+                검색
+              </button>
+            </div>
             </form>
           </div>
         </div>
@@ -486,8 +498,8 @@ const ArchivePage: React.FC = () => {
                  <p className="text-gray-600">
                    {isInitialLoading ? '아카이브를 불러오는 중...' : '정렬 중...'}
                  </p>
-               </div>
-             </div>
+          </div>
+            </div>
            ) : (
              filteredPhotobooks.map((photobook) => (
               <PhotobookItem
@@ -497,7 +509,7 @@ const ArchivePage: React.FC = () => {
                 isProcessingClick={isProcessingClick}
               />
             ))
-         )}
+          )}
         </div>
 
         {/* 더보기 버튼 */}
@@ -526,8 +538,8 @@ const ArchivePage: React.FC = () => {
                 </>
               )}
             </button>
-          </div>
-        )}
+                  </div>
+                )}
 
         {/* 검색 결과가 없을 때 */}
         {filteredPhotobooks.length === 0 && !isSorting && !isInitialLoading && !isSorting && (
@@ -543,7 +555,31 @@ const ArchivePage: React.FC = () => {
         )}
       </div>
 
-
+      {/* 미래 이벤트 팝업 */}
+      {showFutureEventPopup && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-8 max-w-md mx-4 shadow-2xl">
+            <div className="text-center">
+              <div className="text-[#F56386] mb-4">
+                <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">아직 준비 중이에요!</h3>
+              <p className="text-gray-600 mb-6 leading-relaxed">
+                아티스트와 만난 후에 아카이브가 생성돼요.<br />
+                곧 다가올 영상통화 이벤트를 기다려 주세요!
+              </p>
+              <button
+                onClick={() => setShowFutureEventPopup(false)}
+                className="w-full px-6 py-3 bg-[#F56386] text-white rounded-lg font-medium hover:bg-[#e54b6b] transition-all duration-300"
+              >
+                확인
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
