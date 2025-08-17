@@ -1,7 +1,9 @@
 // src/components/events/EventDetailCard.tsx
 
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Event } from '@/types/event'
+import { isArtist, isFan } from '@/utils/auth'
 
 interface EventDetailCardProps {
   event: Event
@@ -28,6 +30,12 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
   secondActionText = '대본 작성하기',
   isManager = false,
 }) => {
+  const navigate = useNavigate()
+  
+  // 상세 페이지로 이동
+  const handleNavigateToDetail = () => {
+    navigate(`/events/${event.id}`)
+  }
   // event가 없는 경우 방어 처리
   if (!event) {
     return (
@@ -130,15 +138,18 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
       <div className="flex flex-col lg:flex-row gap-8">
         {/* 왼쪽: 이벤트 이미지 */}
         <div className="flex-shrink-0">
-          <div className="w-full lg:w-64 aspect-[4/5] bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg overflow-hidden transition-colors">
+          <div 
+            className="w-full lg:w-64 aspect-[4/5] bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg overflow-hidden transition-colors cursor-pointer"
+            onClick={handleNavigateToDetail}
+          >
             {event.imageUrl ? (
               <img
                 src={event.imageUrl}
                 alt={event.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400">
+              <div className="w-full h-full flex items-center justify-center text-gray-400 group-hover:text-gray-500 transition-colors">
                 <svg
                   className="w-20 h-20"
                   fill="none"
@@ -162,7 +173,10 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
           {/* 이벤트 정보 */}
           <div className="mb-8">
             <div className="flex items-start justify-between mb-4">
-              <h2 className="text-2xl font-bold text-gray-900 leading-tight group-hover:text-[#F56386] transition-colors">
+              <h2 
+                className="text-2xl font-bold text-gray-900 leading-tight group-hover:text-[#F56386] transition-colors cursor-pointer hover:underline"
+                onClick={handleNavigateToDetail}
+              >
                 {event.name}
               </h2>
               <span
@@ -184,14 +198,16 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
               </p>
             </div>
 
-            {/* 이벤트 설명 또는 추가 정보 */}
-            <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-4 border border-purple-100">
-              <p className="text-gray-700 text-sm leading-relaxed">
-                {event.status === 'WAITING' && ' 곧 시작될 이벤트에 참여해 잊을 수 없는 추억을 만들어 보세요!'}
-                {event.status === 'ONGOING' && ' 지금 바로 참여해 실시간으로 아티스트와 소통해 보세요!'}
-                {event.status === 'ENDED' && ' 완료된 이벤트입니다. 다음에 꼭 만나요!'}
-              </p>
-            </div>
+            {/* 이벤트 설명 또는 추가 정보 - 팬일 때만 표시 */}
+            {isFan() && (
+              <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-4 border border-purple-100">
+                <p className="text-gray-700 text-sm leading-relaxed">
+                  {event.status === 'WAITING' && ' 곧 시작될 이벤트에 참여해 잊을 수 없는 추억을 만들어 보세요!'}
+                  {event.status === 'ONGOING' && ' 지금 바로 참여해 실시간으로 아티스트와 소통해 보세요!'}
+                  {event.status === 'ENDED' && ' 완료된 이벤트입니다. 다음에 꼭 만나요!'}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* 액션 버튼들 */}
@@ -274,8 +290,29 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
               </>
             ) : (
               <>
-                {/* 일반 사용자용 레이아웃 (팬 관점) */}
-                {/* 영상통화 관련 버튼 */}
+                {/* 일반 사용자용 레이아웃 (팬/아티스트 관점) */}
+                
+                {/* 대본 작성하기 버튼 - 팬일 때만 표시 */}
+                {!isArtist() && (
+                  <button
+                    onClick={handleSecondAction}
+                    disabled={event.status === 'ENDED'}
+                    className={`w-full py-3 px-6 rounded-lg font-medium border transition-all duration-200 ${
+                      event.status === 'ENDED'
+                        ? 'border-gray-300 text-gray-400 cursor-not-allowed'
+                        : 'border-[#F56386] text-[#F56386] hover:bg-[#feedf2] hover:border-[#F56386] hover:shadow-sm'
+                    }`}
+                  >
+                    <div className="flex items-center justify-center space-x-2">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                      <span>{secondActionText}</span>
+                    </div>
+                  </button>
+                )}
+
+                {/* 영상통화/대기실 입장 버튼 */}
                 <button
                   onClick={() => onJoinVideoCall(event.id)}
                   disabled={event.status === 'ENDED'}
@@ -300,29 +337,12 @@ const EventDetailCard: React.FC<EventDetailCardProps> = ({
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span>대기실 입장하기</span>
+                        <span>{isArtist() ? '영통팬싸 입장하기' : '대기실 입장하기'}</span>
                       </>
                     )}
                   </div>
                 </button>
 
-                {/* 두 번째 액션 버튼 */}
-                <button
-                  onClick={handleSecondAction}
-                  disabled={event.status === 'ENDED'}
-                  className={`w-full py-3 px-6 rounded-lg font-medium border transition-all duration-200 ${
-                    event.status === 'ENDED'
-                      ? 'border-gray-300 text-gray-400 cursor-not-allowed'
-                      : 'border-[#F56386] text-[#F56386] hover:bg-[#feedf2] hover:border-[#F56386] hover:shadow-sm'
-                  }`}
-                >
-                  <div className="flex items-center justify-center space-x-2">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                    <span>{secondActionText}</span>
-                  </div>
-                </button>
               </>
             )}
           </div>

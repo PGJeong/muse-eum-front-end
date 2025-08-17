@@ -57,15 +57,17 @@ const EventGrid: React.FC<EventGridProps> = ({
       </div>
 
       {/* 더 보기 버튼 */}
-      {hasNext && onLoadMore && (
+      {onLoadMore && (
         <div className="text-center mt-8">
           <button
-            onClick={onLoadMore}
-            disabled={loadingMore}
+            onClick={hasNext ? onLoadMore : undefined}
+            disabled={loadingMore || !hasNext}
             className={`inline-flex items-center px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
               loadingMore
                 ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-[#F56386] text-white hover:bg-[#e54b6b] hover:scale-105 transform'
+                : hasNext
+                ? 'bg-[#F56386] text-white hover:bg-[#e54b6b] hover:scale-105 transform'
+                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
             }`}
           >
             {loadingMore ? (
@@ -73,12 +75,16 @@ const EventGrid: React.FC<EventGridProps> = ({
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
                 로딩 중...
               </>
-            ) : (
+            ) : hasNext ? (
               <>
                 더보기
                 <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
+              </>
+            ) : (
+              <>
+                더 이상 표시할 이벤트가 없습니다
               </>
             )}
           </button>

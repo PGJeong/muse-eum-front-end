@@ -14,12 +14,12 @@ interface PhotoModeModalProps {
   resetPhotoMode: () => void
 }
 
-// 사진 설정값 (변수화)
+// 사진 설정값 (화면 프레임 비율에 맞게 수정)
 const PHOTO_CONFIG = {
   CANVAS_WIDTH: 600,      // 전체 캔버스 너비
-  CANVAS_HEIGHT: 300,     // 전체 캔버스 높이
+  CANVAS_HEIGHT: 400,     // 전체 캔버스 높이 (300 → 400으로 수정)
   FRAME_WIDTH: 300,       // 각 프레임 너비
-  FRAME_HEIGHT: 300,      // 각 프레임 높이
+  FRAME_HEIGHT: 400,      // 각 프레임 높이 (300 → 400으로 수정)
   GAP: 0,                 // 프레임 간격
   BORDER_WIDTH: 2,        // 테두리 두께
   QUALITY: 0.95           // JPEG 품질
@@ -53,7 +53,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
   const { eventId } = useParams<{ eventId: string }>()
   const artistVideoRef = useRef<HTMLVideoElement>(null)
   const fanVideoRef = useRef<HTMLVideoElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null) // 프레임 전체 DOM 요소
   
   // 현재 페이지에 따라 올바른 스토어 사용
   const isFanPage = location.pathname.startsWith('/video-room')
@@ -159,6 +159,47 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
     }
   }, [currentPhotoIndex]) // currentPhotoIndex를 의존성에 추가
 
+  // 원본 비디오에서 objectFit: 'cover'에 맞는 영역을 자르기 위한 계산 함수
+  const calculateSourceCropArea = (videoElement: HTMLVideoElement, containerWidth: number, containerHeight: number) => {
+    const videoWidth = videoElement.videoWidth
+    const videoHeight = videoElement.videoHeight
+    
+    if (!videoWidth || !videoHeight) {
+      return { 
+        sourceX: 0, 
+        sourceY: 0, 
+        sourceWidth: videoWidth || containerWidth, 
+        sourceHeight: videoHeight || containerHeight 
+      }
+    }
+    
+    const containerRatio = containerWidth / containerHeight
+    const videoRatio = videoWidth / videoHeight
+    
+    let sourceX, sourceY, sourceWidth, sourceHeight
+    
+    if (videoRatio > containerRatio) {
+      // 비디오가 더 넓은 경우 - 세로를 기준으로 하고 좌우를 자르기
+      sourceHeight = videoHeight
+      sourceWidth = sourceHeight * containerRatio  // 컴테이너 비율에 맞는 너비
+      sourceX = (videoWidth - sourceWidth) / 2     // 중앙에서 자르기
+      sourceY = 0
+    } else {
+      // 비디오가 더 높은 경우 - 가로를 기준으로 하고 상하를 자르기
+      sourceWidth = videoWidth
+      sourceHeight = sourceWidth / containerRatio  // 컴테이너 비율에 맞는 높이
+      sourceX = 0
+      sourceY = (videoHeight - sourceHeight) / 2   // 중앙에서 자르기
+    }
+    
+    return {
+      sourceX: Math.max(0, sourceX),
+      sourceY: Math.max(0, sourceY),
+      sourceWidth: Math.min(sourceWidth, videoWidth),
+      sourceHeight: Math.min(sourceHeight, videoHeight)
+    }
+  }
+
   // 사진을 서버로 업로드하는 함수
   const uploadPhotoToServer = async (photoDataUrl: string) => {
     try {
@@ -203,91 +244,104 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
       return
     }
     
-    const canvas = canvasRef.current
     const artistVideo = artistVideoRef.current
     const fanVideo = fanVideoRef.current
     
-    if (!canvas) {
-      console.error('Canvas를 찾을 수 없습니다')
-      return
-    }
-    
-    const ctx = canvas.getContext('2d')
-    if (!ctx) {
-      console.error('Canvas context를 가져올 수 없습니다')
-      return
-    }
-    
-    // Canvas 크기 설정
-    canvas.width = PHOTO_CONFIG.CANVAS_WIDTH
-    canvas.height = PHOTO_CONFIG.CANVAS_HEIGHT
-    
-    // 배경 흰색으로 초기화
-    ctx.fillStyle = 'white'
-    ctx.fillRect(0, 0, PHOTO_CONFIG.CANVAS_WIDTH, PHOTO_CONFIG.CANVAS_HEIGHT)
-    
     try {
-      // 왼쪽: 아티스트 캠
+      // 최종 합성 Canvas 생성
+      const finalCanvas = document.createElement('canvas')
+      finalCanvas.width = PHOTO_CONFIG.CANVAS_WIDTH // 600
+      finalCanvas.height = PHOTO_CONFIG.CANVAS_HEIGHT // 300
+      const finalCtx = finalCanvas.getContext('2d')
+      
+      if (!finalCtx) {
+        throw new Error('Canvas context를 생성할 수 없습니다')
+      }
+      
+      // 배경 흰색으로 초기화
+      finalCtx.fillStyle = '#fafbfc'
+      finalCtx.fillRect(0, 0, PHOTO_CONFIG.CANVAS_WIDTH, PHOTO_CONFIG.CANVAS_HEIGHT)
+      
+      const frameWidth = PHOTO_CONFIG.FRAME_WIDTH // 300
+      const frameHeight = PHOTO_CONFIG.FRAME_HEIGHT // 300
+      
+      // 왼쪽 비디오 (아티스트 또는 내 캠)
       if (isWaitingRoom) {
-        // 대기실에서는 아티스트 자리에 플레이스홀더
-        ctx.fillStyle = '#f0f0f0'
-        ctx.fillRect(0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
-        
-        // 텍스트 표시
-        ctx.fillStyle = '#666'
-        ctx.font = '16px Arial'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText('아티스트와의 영상통화 시작 전', PHOTO_CONFIG.FRAME_WIDTH / 2, PHOTO_CONFIG.FRAME_HEIGHT / 2)
+        // 대기실: 플레이스홀더
+        finalCtx.fillStyle = '#f0f0f0'
+        finalCtx.fillRect(0, 0, frameWidth, frameHeight)
+        finalCtx.fillStyle = '#666'
+        finalCtx.font = '16px Arial'
+        finalCtx.textAlign = 'center'
+        finalCtx.textBaseline = 'middle'
+        finalCtx.fillText('아티스트와의 영상통화 시작 전', frameWidth / 2, frameHeight / 2)
       } else if (isFanPage && otherParticipantSubscriber && artistVideo) {
-        ctx.drawImage(artistVideo, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
-      } else if (!isFanPage && fanVideo && stream) {
-        ctx.drawImage(fanVideo, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
-      } else {
-        // 연결되지 않은 경우 회색 배경
-        ctx.fillStyle = '#f0f0f0'
-        ctx.fillRect(0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
-        
-        // 텍스트 표시
-        ctx.fillStyle = '#666'
-        ctx.font = '16px Arial'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText('상대방을 기다리는 중...', PHOTO_CONFIG.FRAME_WIDTH / 2, PHOTO_CONFIG.FRAME_HEIGHT / 2)
-      }
-      
-      // 오른쪽: 팬 캠 (좌우반전)
-      if ((isWaitingRoom || isFanPage) && fanVideo && stream) {
-        ctx.save()
-        ctx.translate(PHOTO_CONFIG.FRAME_WIDTH * 2, 0)
-        ctx.scale(-1, 1)
-        ctx.drawImage(fanVideo, 0, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
-        ctx.restore()
-      } else if (!isFanPage && !isWaitingRoom && otherParticipantSubscriber && artistVideo) {
-        ctx.drawImage(artistVideo, PHOTO_CONFIG.FRAME_WIDTH, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
-      } else {
-        ctx.fillStyle = '#cce5ff'
-        ctx.fillRect(PHOTO_CONFIG.FRAME_WIDTH, 0, PHOTO_CONFIG.FRAME_WIDTH, PHOTO_CONFIG.FRAME_HEIGHT)
-      }
-      
-      // 중간 구분선 추가 (옵션)
-      if (PHOTO_CONFIG.GAP > 0) {
-        ctx.fillStyle = '#333'
-        ctx.fillRect(
-          PHOTO_CONFIG.FRAME_WIDTH - PHOTO_CONFIG.GAP / 2,
-          0,
-          PHOTO_CONFIG.GAP,
-          PHOTO_CONFIG.FRAME_HEIGHT
+        // 팬 페이지: 아티스트 비디오
+        const cropArea = calculateSourceCropArea(artistVideo, frameWidth, frameHeight)
+        finalCtx.drawImage(
+          artistVideo,
+          cropArea.sourceX, cropArea.sourceY, cropArea.sourceWidth, cropArea.sourceHeight,
+          0, 0, frameWidth, frameHeight
         )
+        console.log('아티스트 비디오 자르기:', cropArea)
+      } else if (!isFanPage && fanVideo && stream) {
+        // 아티스트 페이지: 내 비디오
+        const cropArea = calculateSourceCropArea(fanVideo, frameWidth, frameHeight)
+        finalCtx.drawImage(
+          fanVideo,
+          cropArea.sourceX, cropArea.sourceY, cropArea.sourceWidth, cropArea.sourceHeight,
+          0, 0, frameWidth, frameHeight
+        )
+        console.log('내 비디오 자르기:', cropArea)
+      } else {
+        // 연결 대기 상태
+        finalCtx.fillStyle = '#f0f0f0'
+        finalCtx.fillRect(0, 0, frameWidth, frameHeight)
+        finalCtx.fillStyle = '#666'
+        finalCtx.font = '16px Arial'
+        finalCtx.textAlign = 'center'
+        finalCtx.textBaseline = 'middle'
+        finalCtx.fillText('상대방을 기다리는 중...', frameWidth / 2, frameHeight / 2)
+      }
+      
+      // 오른쪽 비디오 (팬 캠)
+      if ((isWaitingRoom || isFanPage) && fanVideo && stream) {
+        // 대기실 또는 팬 페이지: 내 비디오 (모든 곳에서 좌우반전 적용)
+        const cropArea = calculateSourceCropArea(fanVideo, frameWidth, frameHeight)
+        
+        // 좌우반전 복구: 모든 화면에서 일관된 거울 모드 적용
+        finalCtx.save()
+        finalCtx.translate(frameWidth * 2, 0)
+        finalCtx.scale(-1, 1)
+        finalCtx.drawImage(
+          fanVideo,
+          cropArea.sourceX, cropArea.sourceY, cropArea.sourceWidth, cropArea.sourceHeight,
+          0, 0, frameWidth, frameHeight
+        )
+        finalCtx.restore()
+        console.log('팬 비디오 자르기 (좌우반전 적용):', cropArea)
+      } else if (!isFanPage && !isWaitingRoom && otherParticipantSubscriber && artistVideo) {
+        // 아티스트 페이지: 팬 비디오
+        const cropArea = calculateSourceCropArea(artistVideo, frameWidth, frameHeight)
+        finalCtx.drawImage(
+          artistVideo,
+          cropArea.sourceX, cropArea.sourceY, cropArea.sourceWidth, cropArea.sourceHeight,
+          frameWidth, 0, frameWidth, frameHeight
+        )
+        console.log('팬 비디오 자르기:', cropArea)
+      } else {
+        // 기본 상태
+        finalCtx.fillStyle = '#cce5ff'
+        finalCtx.fillRect(frameWidth, 0, frameWidth, frameHeight)
       }
       
       // 이미지 데이터 추출
-      const photoData = canvas.toDataURL('image/jpeg', PHOTO_CONFIG.QUALITY)
+      const photoData = finalCanvas.toDataURL('image/jpeg', PHOTO_CONFIG.QUALITY)
       
       // 촬영된 사진 저장
       setCapturedPhotos(prev => [...prev, photoData])
       
-      console.log(`사진 ${currentPhotoIndex}장 촬영 완료`)
+      console.log(`사진 ${currentPhotoIndex}장 촬영 완료 (정확한 비디오 영역 캡처)`)
       
       // 서버에 사진 업로드 (비동기로 처리)
       uploadPhotoToServer(photoData)
@@ -354,6 +408,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
       >
         {/* 2컷 사진 프레임 (5번 촬영 가능) */}
         <div
+          ref={frameRef}
           style={{
             display: 'flex',
             gap: '0',
@@ -409,6 +464,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
+                  transform: 'scaleX(-1)', // 아티스트캐 좌우반전 적용
                 }}
                 autoPlay
                 playsInline
@@ -421,6 +477,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
+                  transform: 'scaleX(-1)', // 아티스트캠 좌우반전 적용
                 }}
                 ref={(video) => {
                   if (video && stream) {
@@ -518,6 +575,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
+                  transform: 'scaleX(-1)', // 팬캠 좌우반전 적용
                 }}
                 autoPlay
                 playsInline
@@ -562,13 +620,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
           </div>
         </div>
         
-        {/* Hidden Canvas for photo capture */}
-        <canvas
-          ref={canvasRef}
-          style={{ display: 'none' }}
-          width={PHOTO_CONFIG.CANVAS_WIDTH}
-          height={PHOTO_CONFIG.CANVAS_HEIGHT}
-        />
+        {/* html2canvas를 사용하므로 숨겨진 canvas는 더 이상 필요없음 */}
 
         {/* 하단 컨트롤 영역 */}
         <div
@@ -781,7 +833,7 @@ export default PhotoModeModal
 // import React from 'react'
 // import { useWaitingRoomStore } from '../../../store/useWaitingRoomStore'
 // import { useVideoRoomStore } from '../../../store/useVideoRoomStore'
-// import juyeonImage from '../../../assets/juyeon.jpg'
+// import juyeonImage from '../../../assets/얼굴천재.jpg'
 
 // const PhotoModeModal: React.FC = () => {
 //   const {
