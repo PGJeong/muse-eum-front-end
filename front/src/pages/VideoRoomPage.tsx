@@ -14,7 +14,7 @@ import { eventAPI } from '../api/event'
 const VideoRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
   const hasConnected = useRef(false) // 🆕 연결 여부 추적
-  const [smileDetectionEnabled, setSmileDetectionEnabled] = useState(true) // 웃음 감지 활성화 상태
+  const [smileDetectionEnabled, setSmileDetectionEnabled] = useState(false) // 웃음 감지 활성화 상태
   // const [capturedImages, setCapturedImages] = useState<string[]>([]) // 캡처된 이미지 목록
   // const [previewModalOpen, setPreviewModalOpen] = useState(false) // 미리보기 모달 상태
   const [photobookId, setPhotobookId] = useState<number | null>(null) // 포토북 ID 상태
@@ -58,20 +58,26 @@ const VideoRoomPage: React.FC = () => {
     onCaptureSuccess: async (blob) => {
       // 포토북 ID와 artistUuid 확인
       const artistUuid = sessionStorage.getItem('currentArtistUuid')
-      
+
       if (photobookId && artistUuid) {
         // 서버로 웃음 탐지 사진 전송
         try {
-          console.log('웃음 탐지 사진 업로드 시작:', { photobookId, artistUuid })
+          console.log('웃음 탐지 사진 업로드 시작:', {
+            photobookId,
+            artistUuid,
+          })
           await eventAPI.uploadSmileCapture(photobookId, artistUuid, blob)
           console.log('웃음 탐지 사진 업로드 성공')
         } catch (error) {
           console.error('웃음 탐지 사진 업로드 실패:', error)
         }
       } else {
-        console.warn('포토북 ID 또는 artistUuid가 없어 업로드를 건너뜁니다.', { photobookId, artistUuid })
+        console.warn('포토북 ID 또는 artistUuid가 없어 업로드를 건너뜁니다.', {
+          photobookId,
+          artistUuid,
+        })
       }
-      
+
       // 테스트용: 미리보기를 위해 blob을 base64로 변환하여 저장
       // const reader = new FileReader()
       // reader.onloadend = () => {
@@ -90,9 +96,11 @@ const VideoRoomPage: React.FC = () => {
   useEffect(() => {
     const fetchPhotobookInfo = async () => {
       if (!eventId) return
-      
+
       try {
-        const response = await eventAPI.getPhotobookByEventId(parseInt(eventId, 10))
+        const response = await eventAPI.getPhotobookByEventId(
+          parseInt(eventId, 10),
+        )
         if (response.isSuccess && response.result) {
           setPhotobookId(response.result)
           console.log('포토북 ID 조회 성공:', response.result)
@@ -101,7 +109,7 @@ const VideoRoomPage: React.FC = () => {
         console.error('포토북 정보 조회 실패:', error)
       }
     }
-    
+
     fetchPhotobookInfo()
   }, [eventId])
 
@@ -337,11 +345,15 @@ const VideoRoomPage: React.FC = () => {
                 minWidth: '120px',
                 height: '42px',
                 letterSpacing: '0.3px',
-                backgroundColor: smileDetectionEnabled ? '#FFF3E0' : 'rgba(255, 255, 255, 0.9)',
+                backgroundColor: smileDetectionEnabled
+                  ? '#FFF3E0'
+                  : 'rgba(255, 255, 255, 0.9)',
                 backdropFilter: 'blur(10px)',
                 boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
                 color: smileDetectionEnabled ? '#E65100' : '#31003C',
-                borderColor: smileDetectionEnabled ? '#FFB74D' : 'rgba(49, 0, 60, 0.3)',
+                borderColor: smileDetectionEnabled
+                  ? '#FFB74D'
+                  : 'rgba(49, 0, 60, 0.3)',
                 textTransform: 'none',
               }}
               onClick={() => setSmileDetectionEnabled(!smileDetectionEnabled)}
@@ -351,22 +363,35 @@ const VideoRoomPage: React.FC = () => {
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'scale(1)'
-                e.currentTarget.style.borderColor = smileDetectionEnabled ? '#FFB74D' : 'rgba(49, 0, 60, 0.3)'
+                e.currentTarget.style.borderColor = smileDetectionEnabled
+                  ? '#FFB74D'
+                  : 'rgba(49, 0, 60, 0.3)'
               }}
               title="클릭하여 웃음 감지 토글"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" style={{ display: smileDetectionEnabled ? 'block' : 'none' }}/>
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM8.5 8c.83 0 1.5.67 1.5 1.5S9.33 11 8.5 11 7 10.33 7 9.5 7.67 8 8.5 8zm7 0c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm.5 9.5c-1.33-1.33-3.08-2-5-2s-3.67.67-5 2V16c1.33-1.33 3.08-2 5-2s3.67.67 5 2v1.5z" style={{ display: !smileDetectionEnabled ? 'block' : 'none' }}/>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
+                  style={{ display: smileDetectionEnabled ? 'block' : 'none' }}
+                />
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM8.5 8c.83 0 1.5.67 1.5 1.5S9.33 11 8.5 11 7 10.33 7 9.5 7.67 8 8.5 8zm7 0c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm.5 9.5c-1.33-1.33-3.08-2-5-2s-3.67.67-5 2V16c1.33-1.33 3.08-2 5-2s3.67.67 5 2v1.5z"
+                  style={{ display: !smileDetectionEnabled ? 'block' : 'none' }}
+                />
               </svg>
               <span style={{ fontSize: '11px' }}>
                 {smileDetectionEnabled && isDetecting
                   ? `웃음 감지 중 (${captureCount})`
                   : smileDetectionEnabled && !isModelLoaded
-                  ? '모델 로딩 중...'
-                  : smileDetectionEnabled
-                  ? '웃음 감지 준비'
-                  : '웃음 감지 OFF'}
+                    ? '모델 로딩 중...'
+                    : smileDetectionEnabled
+                      ? '웃음 감지 준비'
+                      : '웃음 감지 OFF'}
               </span>
             </button>
             {/* 미리보기 버튼 (캡처된 이미지가 있을 때만) */}
