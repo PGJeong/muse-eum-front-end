@@ -57,8 +57,9 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
   const [eventDate, setEventDate] = useState<string>('')
   const [frameType, setFrameType] = useState<'solid' | 'special'>('solid')
   const [specialFrameType, setSpecialFrameType] = useState<'blur' | 'gradient'>('blur')
-  const [gradientColor1, setGradientColor1] = useState<string>('#3B82F6') // 파란색
-  const [gradientColor2, setGradientColor2] = useState<string>('#8B5CF6') // 보라색
+  const [gradientColor1, setGradientColor1] = useState<string>('#F9F2C9') // 연한 노란색
+  const [gradientColor2, setGradientColor2] = useState<string>('#FFAEC9') // 연한 분홍색
+  const [gradientColor3, setGradientColor3] = useState<string>('#CCE9FF') // 연한 파란색
   const [specialFrameDateColor, setSpecialFrameDateColor] = useState<'white' | 'black'>('white')
 
   const currentMember = members[currentMemberIndex]
@@ -732,6 +733,9 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
     setShowEventDate(false)
     setEventDate('')
     setFrameType('solid')
+    setGradientColor1('#F9F2C9')
+    setGradientColor2('#FFAEC9')
+    setGradientColor3('#CCE9FF')
     // 사진 확대 모달 상태 초기화
     setShowPhotoZoom(false)
     setZoomedImageUrl('')
@@ -1075,7 +1079,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                         onClick={() => setFrameType('solid')}
                         className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
                           frameType === 'solid'
-                            ? 'border-purple-600 bg-purple-50'
+                            ? 'border-[#F56386] bg-[#feedf2]'
                             : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
@@ -1089,7 +1093,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                         onClick={() => setFrameType('special')}
                         className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
                           frameType === 'special'
-                            ? 'border-purple-600 bg-purple-50'
+                            ? 'border-[#F56386] bg-[#feedf2]'
                             : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
@@ -1110,7 +1114,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                           onClick={() => setSpecialFrameType('blur')}
                           className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
                             specialFrameType === 'blur'
-                              ? 'border-purple-600 bg-purple-50'
+                              ? 'border-[#F56386] bg-[#feedf2]'
                               : 'border-gray-200 hover:border-gray-300'
                           }`}
                         >
@@ -1136,14 +1140,14 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                           onClick={() => setSpecialFrameType('gradient')}
                           className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
                             specialFrameType === 'gradient'
-                              ? 'border-purple-600 bg-purple-50'
+                              ? 'border-[#F56386] bg-[#feedf2]'
                               : 'border-gray-200 hover:border-gray-300'
                           }`}
                         >
                           <div 
                             className="w-full h-8 rounded mb-2 flex items-center justify-center"
                             style={{
-                              background: `linear-gradient(135deg, ${gradientColor1}, ${gradientColor2})`
+                              background: `linear-gradient(135deg, ${gradientColor1}, ${gradientColor2}, ${gradientColor3})`
                             }}
                           >
                             <span className="text-xs text-white">그라데이션</span>
@@ -1177,6 +1181,15 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                             className="w-full h-10 border border-gray-300 rounded-lg cursor-pointer"
                           />
                         </div>
+                        <div className="flex-1">
+                          <label className="block text-sm text-gray-600 mb-2">세 번째 색상</label>
+                          <input
+                            type="color"
+                            value={gradientColor3}
+                            onChange={(e) => setGradientColor3(e.target.value)}
+                            className="w-full h-10 border border-gray-300 rounded-lg cursor-pointer"
+                          />
+                        </div>
                       </div>
                     </div>
                   )}
@@ -1190,7 +1203,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                           onClick={() => setFrameColor('white')}
                           className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
                             frameColor === 'white'
-                              ? 'border-purple-600 bg-purple-50'
+                              ? 'border-[#F56386] bg-[#feedf2]'
                               : 'border-gray-200 hover:border-gray-300'
                           }`}
                         >
@@ -1202,7 +1215,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                           onClick={() => setFrameColor('black')}
                           className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
                             frameColor === 'black'
-                              ? 'border-purple-600 bg-purple-50'
+                              ? 'border-[#F56386] bg-[#feedf2]'
                               : 'border-gray-200 hover:border-gray-300'
                           }`}
                         >
@@ -1221,7 +1234,10 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                         id="showEventDate"
                         checked={showEventDate}
                         onChange={(e) => setShowEventDate(e.target.checked)}
-                        className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                        className="w-4 h-4 text-[#F56386] border-gray-300 rounded focus:ring-[#F56386] checked:bg-[#F56386] checked:border-[#F56386]"
+                        style={{
+                          accentColor: '#F56386'
+                        }}
                       />
                       <label htmlFor="showEventDate" className="text-sm text-gray-700">
                         날짜 추가
@@ -1236,7 +1252,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                             onClick={() => setSpecialFrameDateColor('white')}
                             className={`flex-1 p-3 border-2 rounded-lg transition-colors ${
                               specialFrameDateColor === 'white'
-                                ? 'border-purple-600 bg-purple-50'
+                                ? 'border-[#F56386] bg-[#feedf2]'
                                 : 'border-gray-200 hover:border-gray-300'
                             }`}
                           >
@@ -1248,7 +1264,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                             onClick={() => setSpecialFrameDateColor('black')}
                             className={`flex-1 p-3 border-2 rounded-lg transition-colors ${
                               specialFrameDateColor === 'black'
-                                ? 'border-purple-600 bg-purple-50'
+                                ? 'border-[#F56386] bg-[#feedf2]'
                                 : 'border-gray-200 hover:border-gray-300'
                             }`}
                           >
@@ -1297,7 +1313,7 @@ const SmileDetectionModal: React.FC<SmileDetectionModalProps> = ({
                     <div 
                       className="absolute inset-0"
                       style={{
-                        background: `linear-gradient(135deg, ${gradientColor1}, ${gradientColor2})`
+                        background: `linear-gradient(135deg, ${gradientColor1}, ${gradientColor2}, ${gradientColor3})`
                       }}
                     />
                   )}
