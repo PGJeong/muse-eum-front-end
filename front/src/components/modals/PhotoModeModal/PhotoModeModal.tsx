@@ -833,7 +833,7 @@ export default PhotoModeModal
 // import React from 'react'
 // import { useWaitingRoomStore } from '../../../store/useWaitingRoomStore'
 // import { useVideoRoomStore } from '../../../store/useVideoRoomStore'
-// import juyeonImage from '../../../assets/juyeon.jpg'
+// import juyeonImage from '../../../assets/얼굴천재.jpg'
 
 // const PhotoModeModal: React.FC = () => {
 //   const {
