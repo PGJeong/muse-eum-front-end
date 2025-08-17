@@ -4,6 +4,7 @@ import { isManager, isFan } from '@/utils/role'
 import { useNavigate, useLocation } from 'react-router-dom'
 import AuthButtons from '@/components/common/AuthButtons'
 import MobileMenuButton from '@/components/common/MobileMenuButton'
+import LoginRequiredModal from '@/components/common/LoginRequiredModal'
 import museEumBlackLogo from '@/assets/muse-eum-black.png'
 
 const Navigation: React.FC = () => {
@@ -13,6 +14,7 @@ const Navigation: React.FC = () => {
   const [isManagerMenuOpen, setIsManagerMenuOpen] = useState(false)
   const [showNav, setShowNav] = useState(false)
   const [logoError, setLogoError] = useState(false)
+  const [showLoginModal, setShowLoginModal] = useState(false)
   const { user, isAuthenticated, logout } = useAuthStore()
   const managerMenuRef = useRef<HTMLDivElement>(null)
 
@@ -233,23 +235,12 @@ const Navigation: React.FC = () => {
                 {isAuthenticated ? (
                   <NavLink to="/enter">입장하기</NavLink>
                 ) : (
-                  <div className="relative group">
-                    <button className="text-black hover:text-gray-600 transition-colors font-medium cursor-pointer">
-                      입장하기
-                    </button>
-                    {/* 비로그인 사용자를 위한 툴팁 */}
-                    <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-100 py-3 px-4 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                      <div className="text-sm text-gray-600 mb-3">
-                        로그인이 필요한 서비스입니다
-                      </div>
-                      <button
-                        onClick={() => navigate('/login')}
-                        className="w-full bg-[#F56386] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#e55a7a] transition-colors duration-200"
-                      >
-                        로그인 하러 가기
-                      </button>
-                    </div>
-                  </div>
+                  <button 
+                    onClick={() => setShowLoginModal(true)}
+                    className="text-black hover:text-gray-600 transition-colors font-medium cursor-pointer"
+                  >
+                    입장하기
+                  </button>
                 )}
               </>
             )}
@@ -308,23 +299,12 @@ const Navigation: React.FC = () => {
                 {isAuthenticated && isFanUser ? (
                   <NavLink to="/archive">아카이브</NavLink>
                 ) : !isAuthenticated ? (
-                  <div className="relative group">
-                    <button className="text-black hover:text-gray-600 transition-colors font-medium cursor-pointer">
-                      아카이브
-                    </button>
-                    {/* 비로그인 사용자를 위한 툴팁 */}
-                    <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-100 py-3 px-4 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                      <div className="text-sm text-gray-600 mb-3">
-                        로그인이 필요한 서비스입니다
-                      </div>
-                      <button
-                        onClick={() => navigate('/login')}
-                        className="w-full bg-[#F56386] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#e55a7a] transition-colors duration-200"
-                      >
-                        로그인 하러 가기
-                      </button>
-                    </div>
-                  </div>
+                  <button 
+                    onClick={() => setShowLoginModal(true)}
+                    className="text-black hover:text-gray-600 transition-colors font-medium cursor-pointer"
+                  >
+                    아카이브
+                  </button>
                 ) : null}
               </>
             )}
@@ -371,20 +351,15 @@ const Navigation: React.FC = () => {
                       입장하기
                     </NavLink>
                   ) : (
-                    <div className="px-4 py-3">
-                      <div className="text-sm text-gray-600 mb-2">
-                        로그인이 필요한 서비스입니다
-                      </div>
-                      <button
-                        onClick={() => {
-                          navigate('/login')
-                          setIsMobileMenuOpen(false)
-                        }}
-                        className="w-full bg-[#F56386] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#e55a7a] transition-colors duration-200"
-                      >
-                        로그인 하러 가기
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => {
+                        setShowLoginModal(true)
+                        setIsMobileMenuOpen(false)
+                      }}
+                      className="block w-full text-left px-4 py-3 text-black hover:bg-gray-50 transition-colors"
+                    >
+                      입장하기
+                    </button>
                   )}
                 </>
               )}
@@ -433,20 +408,15 @@ const Navigation: React.FC = () => {
                       아카이브
                     </NavLink>
                   ) : !isAuthenticated ? (
-                    <div className="px-4 py-3">
-                      <div className="text-sm text-gray-600 mb-2">
-                        로그인이 필요한 서비스입니다
-                      </div>
-                      <button
-                        onClick={() => {
-                          navigate('/login')
-                          setIsMobileMenuOpen(false)
-                        }}
-                        className="w-full bg-[#F56386] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#e55a7a] transition-colors duration-200"
-                      >
-                        로그인 하러 가기
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => {
+                        setShowLoginModal(true)
+                        setIsMobileMenuOpen(false)
+                      }}
+                      className="block w-full text-left px-4 py-3 text-black hover:bg-gray-50 transition-colors"
+                    >
+                      아카이브
+                    </button>
                   ) : null}
                 </>
               )}
@@ -465,6 +435,12 @@ const Navigation: React.FC = () => {
           </div>
         )}
       </div>
+      
+      {/* Login Required Modal */}
+      <LoginRequiredModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+      />
     </nav>
   )
 }
