@@ -119,6 +119,12 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType, onVideoR
           setOtherParticipantSubscriber(subscriber)
           setIsOtherParticipantConnected(true)
 
+          // 🆕 아티스트 페이지에서 팬 입장 시 타이머 시작
+          if (isArtistPage && artistStore.setHasFanInSession) {
+            artistStore.setHasFanInSession(true)
+            console.log('ArtistCam - 팬 입장으로 타이머 시작')
+          }
+
           console.log('ArtistCam - 상대방 스트림 구독 성공:', subscriber)
         } catch (error) {
           console.error('ArtistCam - 스트림 구독 실패:', error)
@@ -136,6 +142,13 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType, onVideoR
       ) {
         setOtherParticipantSubscriber(null)
         setIsOtherParticipantConnected(false)
+        
+        // 🆕 아티스트 페이지에서 팬 퇴장 시 타이머 정지
+        if (isArtistPage && artistStore.setHasFanInSession) {
+          artistStore.setHasFanInSession(false)
+          console.log('ArtistCam - 팬 퇴장으로 타이머 정지')
+        }
+        
         console.log('ArtistCam - 상대방 연결 해제됨')
       }
     }
@@ -380,6 +393,7 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType, onVideoR
               width: '100%',
               height: '100%',
               objectFit: 'cover',
+              transform: 'scaleX(-1)', // 모든 곳에서 좌우반전 적용 (거울 모드)
             }}
           />
         ) : (
@@ -458,6 +472,7 @@ const ArtistCam: React.FC<ArtistCamProps> = ({ camOn, stream, pageType, onVideoR
             width: '100%',
             height: '100%',
             objectFit: 'cover',
+            transform: 'scaleX(-1)', // 모든 곳에서 좌우반전 적용 (거울 모드)
           }}
         />
       ) : (

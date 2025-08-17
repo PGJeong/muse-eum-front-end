@@ -1,10 +1,15 @@
 import { useState, useEffect } from 'react';
 
-export const useTimer = () => {
-  const [currentTime, setCurrentTime] = useState('01:30');
+export const useTimer = (shouldStart: boolean = true) => {
+  const [currentTime, setCurrentTime] = useState('01:00');
 
   useEffect(() => {
-    let seconds = 90; // 1분 30초 = 90초
+    if (!shouldStart) {
+      setCurrentTime('01:00');
+      return;
+    }
+
+    let seconds = 60; // 1분 = 60초
     const timer = setInterval(() => {
       const mins = Math.floor(seconds / 60);
       const secs = seconds % 60;
@@ -17,7 +22,7 @@ export const useTimer = () => {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [shouldStart]);
 
   return currentTime;
 };

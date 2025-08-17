@@ -6,7 +6,7 @@ import Sidebar from '../components/sidebar/Sidebar'
 import ControlBar from '../components/common/ControlBar'
 import PhotoModeModal from '../components/modals/PhotoModeModal'
 import ReportModal from '../components/modals/ReportModal'
-import CapturePreviewModal from '../components/modals/CapturePreviewModal'
+// import CapturePreviewModal from '../components/modals/CapturePreviewModal'
 import { useVideoRoomStore } from '../store/useVideoRoomStore'
 import { useSmileDetection } from '../hooks/useSmileDetection'
 import { eventAPI } from '../api/event'
@@ -15,8 +15,8 @@ const VideoRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
   const hasConnected = useRef(false) // 🆕 연결 여부 추적
   const [smileDetectionEnabled, setSmileDetectionEnabled] = useState(false) // 웃음 감지 활성화 상태
-  const [capturedImages, setCapturedImages] = useState<string[]>([]) // 캡처된 이미지 목록
-  const [previewModalOpen, setPreviewModalOpen] = useState(false) // 미리보기 모달 상태
+  // const [capturedImages, setCapturedImages] = useState<string[]>([]) // 캡처된 이미지 목록
+  // const [previewModalOpen, setPreviewModalOpen] = useState(false) // 미리보기 모달 상태
   const [photobookId, setPhotobookId] = useState<number | null>(null) // 포토북 ID 상태
 
   // 🆕 URL 파라미터에서 토큰 가져오기
@@ -73,13 +73,13 @@ const VideoRoomPage: React.FC = () => {
       }
       
       // 테스트용: 미리보기를 위해 blob을 base64로 변환하여 저장
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        const base64String = reader.result as string
-        setCapturedImages(prev => [...prev, base64String])
-        setPreviewModalOpen(true) // 자동으로 미리보기 모달 열기
-      }
-      reader.readAsDataURL(blob)
+      // const reader = new FileReader()
+      // reader.onloadend = () => {
+      //   const base64String = reader.result as string
+      //   setCapturedImages(prev => [...prev, base64String])
+      //   setPreviewModalOpen(true) // 자동으로 미리보기 모달 열기
+      // }
+      // reader.readAsDataURL(blob)
     },
     onCaptureError: (error) => {
       console.error('사진 캡처 오류:', error)
@@ -342,7 +342,7 @@ const VideoRoomPage: React.FC = () => {
                 : '웃음 감지 OFF'}
             </div>
             {/* 미리보기 버튼 (캡처된 이미지가 있을 때만) */}
-            {capturedImages.length > 0 && (
+            {/* {capturedImages.length > 0 && (
               <div
                 style={{
                   border: '1px solid #666',
@@ -359,7 +359,7 @@ const VideoRoomPage: React.FC = () => {
               >
                 📷 캡처된 사진 ({capturedImages.length})
               </div>
-            )}
+            )} */}
           </>
         }
       />
@@ -416,12 +416,12 @@ const VideoRoomPage: React.FC = () => {
       />
 
       {/* 캡처 미리보기 모달 (테스트용) */}
-      <CapturePreviewModal
+      {/* <CapturePreviewModal
         isOpen={previewModalOpen}
         images={capturedImages}
         onClose={() => setPreviewModalOpen(false)}
         onClear={() => setCapturedImages([])}
-      />
+      /> */}
     </div>
   )
 }

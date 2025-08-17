@@ -52,6 +52,10 @@ interface VideoRoomState {
   chatPeerUuid: string | null
   setChatPeerUuid: (uuid: string | null) => void
 
+  // 아티스트 타이머 제어
+  hasFanInSession: boolean
+  setHasFanInSession: (hasFan: boolean) => void
+
   // OpenVidu 복합 액션
   connectToVideoRoom: (eventId: string, providedToken?: string) => Promise<void>
   toggleCamera: () => Promise<void>
@@ -82,6 +86,9 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   // 채팅 상대 UUID 초기값
   chatPeerUuid: null,
 
+  // 아티스트 타이머 초기값
+  hasFanInSession: false,
+
   // 기본 setter들
   setMicOn: (value) => set({ micOn: value }),
   setCamOn: (value) => set({ camOn: value }),
@@ -100,6 +107,7 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   setSseConnectionStatus: (status) => set({ sseConnectionStatus: status }),
   setNextToken: (token) => set({ nextToken: token }),
   setChatPeerUuid: (uuid) => set({ chatPeerUuid: uuid }),
+  setHasFanInSession: (hasFan) => set({ hasFanInSession: hasFan }),
 
   // SSE 연결 함수 (아티스트용)
   connectToSSE: (eventId: string) => {
