@@ -275,6 +275,7 @@ const TutorialModal: React.FC<TutorialModalProps> = ({
             fontSize: '13px',
             lineHeight: '1.5',
             color: '#e2e8f0',
+            whiteSpace: 'pre-line',
           }}
         >
           {currentContent.content}
