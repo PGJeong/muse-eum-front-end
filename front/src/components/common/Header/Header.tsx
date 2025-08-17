@@ -83,6 +83,7 @@ const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
           top: '50%',
           transform: 'translate(-50%, -50%)',
           textAlign: 'center',
+          zIndex: 45,
         }}
       >
         <div
@@ -106,6 +107,8 @@ const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
             width: '100px',
             backgroundColor: 'white',
             display: 'inline-block',
+            position: 'relative',
+            zIndex: 45,
           }}
         >
           {currentTime}

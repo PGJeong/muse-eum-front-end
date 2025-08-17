@@ -188,7 +188,9 @@ const TutorialModal: React.FC<TutorialModalProps> = ({
           height: '100%',
           backgroundColor: 'rgba(0, 0, 0, 0.7)',
           zIndex: 1001,
+          cursor: 'pointer',
         }}
+        onClick={onClose}
       />
 
       {/* 스포트라이트 효과 (타겟 요소 하이라이트) */}
@@ -249,6 +251,7 @@ const TutorialModal: React.FC<TutorialModalProps> = ({
           transform: 'scale(1)',
           animation: 'tutorialFadeIn 0.3s ease-out',
         }}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* 화살표 */}
         <div style={getArrowStyle()} />

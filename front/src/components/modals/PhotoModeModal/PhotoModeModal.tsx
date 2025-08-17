@@ -383,7 +383,7 @@ const PhotoModeModal: React.FC<PhotoModeModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        zIndex: 1000,
+        zIndex: 40,
       }}
       onClick={handleBackdropClick}
     >

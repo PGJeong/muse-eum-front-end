@@ -364,6 +364,17 @@ const WaitingRoomPage: React.FC = () => {
         }
       />
 
+      {/* PhotoModeModal - Header 다음에 렌더링하여 DOM 순서 우선순위 확보 */}
+      {photoModeOpen && (
+        <PhotoModeModal
+          camOn={camOn}
+          stream={stream}
+          currentPhotoIndex={currentPhotoIndex}
+          setCurrentPhotoIndex={setCurrentPhotoIndex}
+          resetPhotoMode={resetPhotoMode}
+        />
+      )}
+
       {/* 팬용 SSE 정보 표시 */}
       {user?.role === 'FAN' && (
         <>
@@ -509,16 +520,6 @@ const WaitingRoomPage: React.FC = () => {
         />
       </div>
 
-      {/* PhotoModeModal */}
-      {photoModeOpen && (
-        <PhotoModeModal
-          camOn={camOn}
-          stream={stream}
-          currentPhotoIndex={currentPhotoIndex}
-          setCurrentPhotoIndex={setCurrentPhotoIndex}
-          resetPhotoMode={resetPhotoMode}
-        />
-      )}
 
       {/* 설정 모달에 eventId 전달 */}
       <SettingsModal eventId={eventId} onComplete={handleSettingsComplete} />
