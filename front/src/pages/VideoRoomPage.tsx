@@ -320,29 +320,55 @@ const VideoRoomPage: React.FC = () => {
                 SSE 토큰 사용
               </div>
             )} */}
-            {/* 웃음 감지 상태 표시 */}
-            <div
+            {/* 웃음 감지 상태 표시 - ControlBar 스타일 적용 */}
+            <button
               style={{
-                border: '1px solid #666',
-                padding: '4px 10px',
-                backgroundColor: smileDetectionEnabled ? '#fff3e0' : '#f5f5f5',
-                marginBottom: '3px',
-                fontSize: '12px',
-                whiteSpace: 'nowrap',
-                color: smileDetectionEnabled ? '#e65100' : '#666',
+                border: '1px solid #e5e7eb',
+                borderRadius: '4px',
+                padding: '12px 20px',
                 cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: '500',
+                transition: 'all 0.15s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                minWidth: '120px',
+                height: '42px',
+                letterSpacing: '0.3px',
+                backgroundColor: smileDetectionEnabled ? '#FFF3E0' : 'rgba(255, 255, 255, 0.9)',
+                backdropFilter: 'blur(10px)',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+                color: smileDetectionEnabled ? '#E65100' : '#31003C',
+                borderColor: smileDetectionEnabled ? '#FFB74D' : 'rgba(49, 0, 60, 0.3)',
+                textTransform: 'none',
               }}
               onClick={() => setSmileDetectionEnabled(!smileDetectionEnabled)}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.02)'
+                e.currentTarget.style.borderColor = '#31003C'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)'
+                e.currentTarget.style.borderColor = smileDetectionEnabled ? '#FFB74D' : 'rgba(49, 0, 60, 0.3)'
+              }}
               title="클릭하여 웃음 감지 토글"
             >
-              {smileDetectionEnabled && isDetecting
-                ? `웃음 감지 중 (캡처: ${captureCount})`
-                : smileDetectionEnabled && !isModelLoaded
-                ? '모델 로딩 중...'
-                : smileDetectionEnabled
-                ? '웃음 감지 준비'
-                : '웃음 감지 OFF'}
-            </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" style={{ display: smileDetectionEnabled ? 'block' : 'none' }}/>
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM8.5 8c.83 0 1.5.67 1.5 1.5S9.33 11 8.5 11 7 10.33 7 9.5 7.67 8 8.5 8zm7 0c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm.5 9.5c-1.33-1.33-3.08-2-5-2s-3.67.67-5 2V16c1.33-1.33 3.08-2 5-2s3.67.67 5 2v1.5z" style={{ display: !smileDetectionEnabled ? 'block' : 'none' }}/>
+              </svg>
+              <span style={{ fontSize: '11px' }}>
+                {smileDetectionEnabled && isDetecting
+                  ? `웃음 감지 중 (${captureCount})`
+                  : smileDetectionEnabled && !isModelLoaded
+                  ? '모델 로딩 중...'
+                  : smileDetectionEnabled
+                  ? '웃음 감지 준비'
+                  : '웃음 감지 OFF'}
+              </span>
+            </button>
             {/* 미리보기 버튼 (캡처된 이미지가 있을 때만) */}
             {/* {capturedImages.length > 0 && (
               <div
