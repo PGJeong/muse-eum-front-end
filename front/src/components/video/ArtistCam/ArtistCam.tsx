@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { useArtistVideoRoomStore } from '../../../store/useArtistVideoRoomStore'
 import { useVideoRoomStore } from '../../../store/useVideoRoomStore'
-import juyeonImage from '../../../assets/juyeon.jpg'
+import juyeonImage from '../../../assets/얼굴천재.jpg'
 import { Subscriber } from 'openvidu-browser'
 import { eventAPI } from '../../../api/event'
 

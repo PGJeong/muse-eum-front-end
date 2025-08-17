@@ -27,8 +27,8 @@ const ArtistVideoRoomPage: React.FC = () => {
     currentPhotoIndex,
     isConnecting,
     connectionError,
-    sseConnectionStatus,
-    nextToken,
+    // sseConnectionStatus,
+    // nextToken,
     // setMicOn,
     setTranslationOn,
     setSidebarOpen,
@@ -225,7 +225,8 @@ const ArtistVideoRoomPage: React.FC = () => {
       <Header
         rightTopElement={
           <>
-            <div
+            {/* 아티스트 영상통화 상태 표시 - 주석 처리 */}
+            {/* <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
@@ -236,8 +237,9 @@ const ArtistVideoRoomPage: React.FC = () => {
               }}
             >
               아티스트 영상통화
-            </div>
-            <div
+            </div> */}
+            {/* OpenVidu 연결 상태 표시 - 주석 처리 */}
+            {/* <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
@@ -249,9 +251,9 @@ const ArtistVideoRoomPage: React.FC = () => {
               }}
             >
               {connectionError ? '연결 오류' : 'OpenVidu 연결됨'}
-            </div>
-            {/* SSE 상태 표시 */}
-            <div
+            </div> */}
+            {/* SSE 상태 표시 - 주석 처리 */}
+            {/* <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
@@ -277,9 +279,9 @@ const ArtistVideoRoomPage: React.FC = () => {
               }}
             >
               SSE {sseConnectionStatus}
-            </div>
-            {/* 🆕 토큰 정보 표시 (개발 환경에서만) */}
-            {process.env.NODE_ENV === 'development' && artistToken && (
+            </div> */}
+            {/* 토큰 정보 표시 (개발 환경에서만) - 주석 처리 */}
+            {/* {process.env.NODE_ENV === 'development' && artistToken && (
               <div
                 style={{
                   border: '1px solid #666',
@@ -293,9 +295,9 @@ const ArtistVideoRoomPage: React.FC = () => {
               >
                 SSE 토큰 사용
               </div>
-            )}
-            {/* NEXT_ARTIST_TOKEN 수신 표시 (아티스트용) */}
-            {nextToken && (
+            )} */}
+            {/* NEXT_ARTIST_TOKEN 수신 표시 (아티스트용) - 주석 처리 */}
+            {/* {nextToken && (
               <div
                 style={{
                   border: '1px solid #666',
@@ -309,7 +311,7 @@ const ArtistVideoRoomPage: React.FC = () => {
               >
                 🔄 팬 전환 신호 수신 (세션 유지)
               </div>
-            )}
+            )} */}
           </>
         }
       />

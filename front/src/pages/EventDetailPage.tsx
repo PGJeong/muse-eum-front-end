@@ -1,8 +1,8 @@
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect, useCallback } from 'react'
-import toast from 'react-hot-toast'
 import { eventAPI } from '../api/event'
 import type { Event } from '../types/event'
+import { useAuthStore } from '../store/useAuthStore'
 
 // 이벤트 참여 아티스트 타입 (페이지 로컬 정의)
 interface EventParticipant {
@@ -14,6 +14,8 @@ interface EventParticipant {
 
 const EventDetailPage = () => {
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+  const { isAuthenticated, user } = useAuthStore()
   const [event, setEvent] = useState<Event | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -123,6 +125,16 @@ const EventDetailPage = () => {
     target.src =
       'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDgwMCA2MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNjAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0zMjAgMzAwQzMyMCAyNzguMTc5IDMzNy4xNzkgMjYxIDM1OSAyNjFDMzgwLjgyMSAyNjEgMzk4IDI3OC4xNzkgMzk4IDMwMEMzOTggMzIxLjgyMSAzODAuODIxIDMzOSAzNTkgMzM5QzMzNy4xNzkgMzM5IDMyMCAzMjEuODIxIDMyMCAzMDBaIiBmaWxsPSIjOUI5QkEwIi8+CjxwYXRoIGQ9Ik0zNTkgNDgwQzM4MC44MjEgNDgwIDM5OCA0OTguMTc5IDM5OCA1MjBDMzk4IDU0MS44MjEgMzgwLjgyMSA1NTkgMzU5IDU1OUMzMzcuMTc5IDU1OSAzMjAgNTQxLjgyMSAzMjAgNTIwQzMyMCA0OTguMTc5IDMzNy4xNzkgNDgwIDM1OSA0ODBaIiBmaWxsPSIjOUI5QkEwIi8+Cjwvc3ZnPgo='
     setImageAspectRatio(4 / 3) // 기본 비율 설정
+  }
+
+  const handleEventJoin = () => {
+    if (!isAuthenticated) {
+      navigate('/login')
+    } else if (user?.userType === 'manager') {
+      navigate('/manager/events')
+    } else {
+      navigate('/enter')
+    }
   }
 
   if (loading) {
@@ -385,15 +397,7 @@ const EventDetailPage = () => {
                 {/* 하단 액션 버튼 */}
                 <div className="flex gap-3 mt-6">
                   <button
-                    onClick={() =>
-                      toast('입장하기 메뉴를 통해 참여해주세요!', {
-                        icon: '⚠️',
-                        style: {
-                          background: '#F56386',
-                          color: '#fff',
-                        },
-                      })
-                    }
+                    onClick={handleEventJoin}
                     className="flex-1 bg-amber-200 text-amber-800 py-3 px-6 rounded-xl font-medium hover:bg-amber-300 transition-colors"
                   >
                     이벤트 참여하기
