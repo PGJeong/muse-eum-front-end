@@ -6,7 +6,7 @@ import Sidebar from '../components/sidebar/Sidebar'
 import ControlBar from '../components/common/ControlBar'
 import PhotoModeModal from '../components/modals/PhotoModeModal'
 import ReportModal from '../components/modals/ReportModal'
-import CapturePreviewModal from '../components/modals/CapturePreviewModal'
+// import CapturePreviewModal from '../components/modals/CapturePreviewModal'
 import { useVideoRoomStore } from '../store/useVideoRoomStore'
 import { useSmileDetection } from '../hooks/useSmileDetection'
 import { eventAPI } from '../api/event'
@@ -15,8 +15,8 @@ const VideoRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
   const hasConnected = useRef(false) // 🆕 연결 여부 추적
   const [smileDetectionEnabled, setSmileDetectionEnabled] = useState(false) // 웃음 감지 활성화 상태
-  const [capturedImages, setCapturedImages] = useState<string[]>([]) // 캡처된 이미지 목록
-  const [previewModalOpen, setPreviewModalOpen] = useState(false) // 미리보기 모달 상태
+  // const [capturedImages, setCapturedImages] = useState<string[]>([]) // 캡처된 이미지 목록
+  // const [previewModalOpen, setPreviewModalOpen] = useState(false) // 미리보기 모달 상태
   const [photobookId, setPhotobookId] = useState<number | null>(null) // 포토북 ID 상태
 
   // 🆕 URL 파라미터에서 토큰 가져오기
@@ -43,7 +43,7 @@ const VideoRoomPage: React.FC = () => {
     toggleCamera,
     toggleMicrophone,
     connectToVideoRoom,
-    // disconnectFromVideoRoom,
+    disconnectOpenViduSession,
   } = useVideoRoomStore()
 
   // 웃음 감지 Hook 사용
@@ -58,28 +58,34 @@ const VideoRoomPage: React.FC = () => {
     onCaptureSuccess: async (blob) => {
       // 포토북 ID와 artistUuid 확인
       const artistUuid = sessionStorage.getItem('currentArtistUuid')
-      
+
       if (photobookId && artistUuid) {
         // 서버로 웃음 탐지 사진 전송
         try {
-          console.log('웃음 탐지 사진 업로드 시작:', { photobookId, artistUuid })
+          console.log('웃음 탐지 사진 업로드 시작:', {
+            photobookId,
+            artistUuid,
+          })
           await eventAPI.uploadSmileCapture(photobookId, artistUuid, blob)
           console.log('웃음 탐지 사진 업로드 성공')
         } catch (error) {
           console.error('웃음 탐지 사진 업로드 실패:', error)
         }
       } else {
-        console.warn('포토북 ID 또는 artistUuid가 없어 업로드를 건너뜁니다.', { photobookId, artistUuid })
+        console.warn('포토북 ID 또는 artistUuid가 없어 업로드를 건너뜁니다.', {
+          photobookId,
+          artistUuid,
+        })
       }
-      
+
       // 테스트용: 미리보기를 위해 blob을 base64로 변환하여 저장
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        const base64String = reader.result as string
-        setCapturedImages(prev => [...prev, base64String])
-        setPreviewModalOpen(true) // 자동으로 미리보기 모달 열기
-      }
-      reader.readAsDataURL(blob)
+      // const reader = new FileReader()
+      // reader.onloadend = () => {
+      //   const base64String = reader.result as string
+      //   setCapturedImages(prev => [...prev, base64String])
+      //   setPreviewModalOpen(true) // 자동으로 미리보기 모달 열기
+      // }
+      // reader.readAsDataURL(blob)
     },
     onCaptureError: (error) => {
       console.error('사진 캡처 오류:', error)
@@ -90,9 +96,11 @@ const VideoRoomPage: React.FC = () => {
   useEffect(() => {
     const fetchPhotobookInfo = async () => {
       if (!eventId) return
-      
+
       try {
-        const response = await eventAPI.getPhotobookByEventId(parseInt(eventId, 10))
+        const response = await eventAPI.getPhotobookByEventId(
+          parseInt(eventId, 10),
+        )
         if (response.isSuccess && response.result) {
           setPhotobookId(response.result)
           console.log('포토북 ID 조회 성공:', response.result)
@@ -101,7 +109,7 @@ const VideoRoomPage: React.FC = () => {
         console.error('포토북 정보 조회 실패:', error)
       }
     }
-    
+
     fetchPhotobookInfo()
   }, [eventId])
 
@@ -122,13 +130,14 @@ const VideoRoomPage: React.FC = () => {
     }
   }, [eventId, fanToken, isConnecting, stream, connectToVideoRoom])
 
-  // 🆕 컴포넌트 언마운트 시에만 연결 해제 (주석 처리 - 필요시 활성화)
-  // useEffect(() => {
-  //   return () => {
-  //     console.log('🔴 팬 페이지 실제 언마운트 - 연결 해제 실행')
-  //     disconnectFromVideoRoom()
-  //   }
-  // }, [])
+  // 🆕 컴포넌트 언마운트 시 OpenVidu 세션만 정리 (SSE 연결 유지)
+  useEffect(() => {
+    return () => {
+      console.log('🔴 VideoRoom 페이지 언마운트 - OpenVidu 세션만 정리')
+      // SSE는 유지하고 OpenVidu만 정리 (페이지 전환이므로)
+      disconnectOpenViduSession()
+    }
+  }, [disconnectOpenViduSession])
 
   // 마이크 토글 핸들러
   const handleMicToggle = (value: boolean) => {
@@ -276,7 +285,8 @@ const VideoRoomPage: React.FC = () => {
       <Header
         rightTopElement={
           <>
-            <div
+            {/* 팬 영상통화 상태 표시 - 주석 처리 */}
+            {/* <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
@@ -287,8 +297,9 @@ const VideoRoomPage: React.FC = () => {
               }}
             >
               팬 영상통화
-            </div>
-            <div
+            </div> */}
+            {/* OpenVidu 연결 상태 표시 - 주석 처리 */}
+            {/* <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
@@ -300,9 +311,9 @@ const VideoRoomPage: React.FC = () => {
               }}
             >
               {connectionError ? '연결 오류' : 'OpenVidu 연결됨'}
-            </div>
-            {/* 토큰 정보 표시 (개발 환경에서만) */}
-            {process.env.NODE_ENV === 'development' && fanToken && (
+            </div> */}
+            {/* 토큰 정보 표시 (개발 환경에서만) - 주석 처리 */}
+            {/* {process.env.NODE_ENV === 'development' && fanToken && (
               <div
                 style={{
                   border: '1px solid #666',
@@ -316,32 +327,75 @@ const VideoRoomPage: React.FC = () => {
               >
                 SSE 토큰 사용
               </div>
-            )}
-            {/* 웃음 감지 상태 표시 */}
-            <div
+            )} */}
+            {/* 웃음 감지 상태 표시 - ControlBar 스타일 적용 */}
+            <button
               style={{
-                border: '1px solid #666',
-                padding: '4px 10px',
-                backgroundColor: smileDetectionEnabled ? '#fff3e0' : '#f5f5f5',
-                marginBottom: '3px',
-                fontSize: '12px',
-                whiteSpace: 'nowrap',
-                color: smileDetectionEnabled ? '#e65100' : '#666',
+                border: '1px solid #e5e7eb',
+                borderRadius: '4px',
+                padding: '12px 20px',
                 cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: '500',
+                transition: 'all 0.15s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                minWidth: '120px',
+                height: '42px',
+                letterSpacing: '0.3px',
+                backgroundColor: smileDetectionEnabled
+                  ? '#FFF3E0'
+                  : 'rgba(255, 255, 255, 0.9)',
+                backdropFilter: 'blur(10px)',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+                color: smileDetectionEnabled ? '#E65100' : '#31003C',
+                borderColor: smileDetectionEnabled
+                  ? '#FFB74D'
+                  : 'rgba(49, 0, 60, 0.3)',
+                textTransform: 'none',
               }}
               onClick={() => setSmileDetectionEnabled(!smileDetectionEnabled)}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.02)'
+                e.currentTarget.style.borderColor = '#31003C'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)'
+                e.currentTarget.style.borderColor = smileDetectionEnabled
+                  ? '#FFB74D'
+                  : 'rgba(49, 0, 60, 0.3)'
+              }}
               title="클릭하여 웃음 감지 토글"
             >
-              {smileDetectionEnabled && isDetecting
-                ? `웃음 감지 중 (캡처: ${captureCount})`
-                : smileDetectionEnabled && !isModelLoaded
-                ? '모델 로딩 중...'
-                : smileDetectionEnabled
-                ? '웃음 감지 준비'
-                : '웃음 감지 OFF'}
-            </div>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
+                  style={{ display: smileDetectionEnabled ? 'block' : 'none' }}
+                />
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM8.5 8c.83 0 1.5.67 1.5 1.5S9.33 11 8.5 11 7 10.33 7 9.5 7.67 8 8.5 8zm7 0c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zm.5 9.5c-1.33-1.33-3.08-2-5-2s-3.67.67-5 2V16c1.33-1.33 3.08-2 5-2s3.67.67 5 2v1.5z"
+                  style={{ display: !smileDetectionEnabled ? 'block' : 'none' }}
+                />
+              </svg>
+              <span style={{ fontSize: '11px' }}>
+                {smileDetectionEnabled && isDetecting
+                  ? `웃음 감지 중 (${captureCount})`
+                  : smileDetectionEnabled && !isModelLoaded
+                    ? '모델 로딩 중...'
+                    : smileDetectionEnabled
+                      ? '웃음 감지 준비'
+                      : '웃음 감지 OFF'}
+              </span>
+            </button>
             {/* 미리보기 버튼 (캡처된 이미지가 있을 때만) */}
-            {capturedImages.length > 0 && (
+            {/* {capturedImages.length > 0 && (
               <div
                 style={{
                   border: '1px solid #666',
@@ -358,7 +412,7 @@ const VideoRoomPage: React.FC = () => {
               >
                 📷 캡처된 사진 ({capturedImages.length})
               </div>
-            )}
+            )} */}
           </>
         }
       />
@@ -415,12 +469,12 @@ const VideoRoomPage: React.FC = () => {
       />
 
       {/* 캡처 미리보기 모달 (테스트용) */}
-      <CapturePreviewModal
+      {/* <CapturePreviewModal
         isOpen={previewModalOpen}
         images={capturedImages}
         onClose={() => setPreviewModalOpen(false)}
         onClear={() => setCapturedImages([])}
-      />
+      /> */}
     </div>
   )
 }

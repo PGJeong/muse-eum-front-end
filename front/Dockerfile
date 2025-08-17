@@ -6,6 +6,8 @@ COPY package.json pnpm-lock.yaml* ./
 RUN pnpm install
 COPY . .
 
+RUN node -v && npm -v && pnpm -v && npx tsc -v && npx vite --version
+
 # 🔥 Jenkins에서 설정한 환경변수를 빌드 시점에 받아옵니다
 ARG VITE_API_BASE_URL
 

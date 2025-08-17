@@ -79,7 +79,7 @@ const ChatSection: React.FC = () => {
     >
       <div
         style={{
-          backgroundColor: 'rgba(86, 47, 84, 0.15)',
+          backgroundColor: '#CCE9FF',
           padding: '12px 16px',
           borderBottom: '1px solid #562F54',
           fontWeight: '600',
@@ -189,13 +189,13 @@ const ChatSection: React.FC = () => {
           disabled={!input.trim() || !selectedChatId || status !== 'connected'}
           onMouseEnter={(e) => {
             if (!e.currentTarget.disabled) {
-              e.currentTarget.style.backgroundColor = '#3a1f38'
+              e.currentTarget.style.backgroundColor = '#5AAFEF'
               e.currentTarget.style.transform = 'scale(1.02)'
             }
           }}
           onMouseLeave={(e) => {
             if (!e.currentTarget.disabled) {
-              e.currentTarget.style.backgroundColor = '#562F54'
+              e.currentTarget.style.backgroundColor = '#6BBFFF'
               e.currentTarget.style.transform = 'scale(1)'
             }
           }}
@@ -203,10 +203,12 @@ const ChatSection: React.FC = () => {
             ...baseButtonStyle,
             backgroundColor:
               input.trim() && selectedChatId && status === 'connected'
-                ? '#562F54'
+                ? '#6BBFFF'
                 : '#9ca3af',
             color: '#ffffff',
-            borderColor: 'transparent',
+            borderColor: input.trim() && selectedChatId && status === 'connected'
+                ? '#5AAFEF'
+                : 'transparent',
             minWidth: '60px',
             cursor:
               input.trim() && selectedChatId && status === 'connected'

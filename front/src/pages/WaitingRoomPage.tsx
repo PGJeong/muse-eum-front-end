@@ -305,7 +305,8 @@ const WaitingRoomPage: React.FC = () => {
       <Header
         rightTopElement={
           <>
-            <div
+            {/* 대기실 연결 상태 표시 - 주석 처리 */}
+            {/* <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
@@ -316,8 +317,9 @@ const WaitingRoomPage: React.FC = () => {
               }}
             >
               대기실 연결됨
-            </div>
-            <div
+            </div> */}
+            {/* OpenVidu 연결 상태 표시 - 주석 처리 */}
+            {/* <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
@@ -329,9 +331,9 @@ const WaitingRoomPage: React.FC = () => {
               }}
             >
               {connectionError ? '연결 오류' : 'OpenVidu 연결됨'}
-            </div>
-            {/* SSE 상태 표시 추가 */}
-            <div
+            </div> */}
+            {/* SSE 상태 표시 추가 - 주석 처리 */}
+            {/* <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
@@ -357,10 +359,21 @@ const WaitingRoomPage: React.FC = () => {
               }}
             >
               SSE {sseConnectionStatus}
-            </div>
+            </div> */}
           </>
         }
       />
+
+      {/* PhotoModeModal - Header 다음에 렌더링하여 DOM 순서 우선순위 확보 */}
+      {photoModeOpen && (
+        <PhotoModeModal
+          camOn={camOn}
+          stream={stream}
+          currentPhotoIndex={currentPhotoIndex}
+          setCurrentPhotoIndex={setCurrentPhotoIndex}
+          resetPhotoMode={resetPhotoMode}
+        />
+      )}
 
       {/* 팬용 SSE 정보 표시 */}
       {user?.role === 'FAN' && (
@@ -507,16 +520,6 @@ const WaitingRoomPage: React.FC = () => {
         />
       </div>
 
-      {/* PhotoModeModal */}
-      {photoModeOpen && (
-        <PhotoModeModal
-          camOn={camOn}
-          stream={stream}
-          currentPhotoIndex={currentPhotoIndex}
-          setCurrentPhotoIndex={setCurrentPhotoIndex}
-          resetPhotoMode={resetPhotoMode}
-        />
-      )}
 
       {/* 설정 모달에 eventId 전달 */}
       <SettingsModal eventId={eventId} onComplete={handleSettingsComplete} />

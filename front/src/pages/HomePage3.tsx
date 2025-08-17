@@ -200,6 +200,9 @@ const HomePage: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isCTAVisible, setIsCTAVisible] = useState(false)
+  const [showArchiveMessage, setShowArchiveMessage] = useState(false)
+  const [showTitle, setShowTitle] = useState(false)
+  const [showContent, setShowContent] = useState(false)
   const ctaSectionRef = useRef<HTMLElement>(null)
 
   // API 호출 함수
@@ -264,6 +267,20 @@ const HomePage: React.FC = () => {
     navigate(path)
   }
 
+  const handleTicketClick = () => {
+    // 티켓 클릭 시 항상 페이드인
+    setShowArchiveMessage(true)
+    setTimeout(() => setShowTitle(true), 100)
+    setTimeout(() => setShowContent(true), 600)
+  }
+
+  const handleOverlayClick = () => {
+    // 오버레이 클릭 시 동시에 페이드아웃
+    setShowContent(false)
+    setShowTitle(false)
+    setTimeout(() => setShowArchiveMessage(false), 500)
+  }
+
   return (
     <div className="relative">
       {/* Content */}
@@ -278,6 +295,28 @@ const HomePage: React.FC = () => {
 
                  {/* Photobook Section */}
          <section className="snap-start h-screen bg-gradient-to-br from-[#eaf6ff] to-[#7aacff] font-['Fira_Sans',sans-serif] relative overflow-hidden">
+           {/* 아카이브 메시지 오버레이 */}
+           {showArchiveMessage && (
+             <div 
+               className={`absolute inset-0 bg-black transition-opacity duration-500 flex items-center justify-center z-50 cursor-pointer ${
+                 showArchiveMessage ? 'bg-opacity-50' : 'bg-opacity-0'
+               }`}
+               onClick={handleOverlayClick}
+             >
+               <div className="text-center text-white">
+                 <h3 className={`text-4xl font-bold mb-4 transition-all duration-500 ${
+                   showTitle ? 'opacity-100' : 'opacity-0'
+                 }`}>
+                   특별한 순간이 담긴 아카이브
+                 </h3>
+                 <p className={`text-xl leading-relaxed transition-all duration-500 ${
+                   showContent ? 'opacity-100' : 'opacity-0'
+                 }`}>
+                   아티스트와의 소중한 추억을 나만의 아카이브에 간직하세요
+                 </p>
+               </div>
+             </div>
+           )}
            <div className="flex flex-wrap w-full overflow-hidden max-w-[1300px] mx-auto h-full">
              {/* Strip 1 */}
              <div className="w-full md:w-1/2 lg:w-1/4 justify-center bg-transparent border-r-2 border-[#F56386] relative overflow-hidden">
@@ -291,6 +330,7 @@ const HomePage: React.FC = () => {
                          eventDate={formatDate(event.startAt)}
                          eventTime=""
                          imageUrl={event.imageUrl || undefined}
+                         onClick={handleTicketClick}
                          className="w-full"
                        />
                 </div>
@@ -311,6 +351,7 @@ const HomePage: React.FC = () => {
                          eventDate={formatDate(event.startAt)}
                          eventTime=""
                          imageUrl={event.imageUrl || undefined}
+                         onClick={handleTicketClick}
                          className="w-full"
                        />
               </div>
@@ -331,6 +372,7 @@ const HomePage: React.FC = () => {
                          eventDate={formatDate(event.startAt)}
                          eventTime=""
                          imageUrl={event.imageUrl || undefined}
+                         onClick={handleTicketClick}
                          className="w-full"
                        />
                 </div>
@@ -351,6 +393,7 @@ const HomePage: React.FC = () => {
                          eventDate={formatDate(event.startAt)}
                          eventTime=""
                          imageUrl={event.imageUrl || undefined}
+                         onClick={handleTicketClick}
                          className="w-full"
                           />
                         </div>
@@ -365,8 +408,8 @@ const HomePage: React.FC = () => {
           <section className="snap-start h-screen bg-gradient-to-b from-[#fffad0] to-[#ffe3ec] relative overflow-hidden pt-20">
           {/* Header - Absolute positioned to not interfere with gallery */}
           <div className="absolute top-32 left-0 right-0 z-20 text-center">
-             <h2 className="text-4xl font-bold text-black mb-4 drop-shadow-lg">
-               뮤즈이음에서 특별한 추억을 간직하세요
+             <h2 className="text-4xl font-bold text-[#F56386] mb-4 drop-shadow-lg">
+               아티스트와 특별한 추억을 만들어 보세요
             </h2>
             <p className="text-lg text-[#F56386] max-w-2xl mx-auto drop-shadow-sm">
               이벤트를 좌우로 드래그 할 수 있어요
@@ -453,6 +496,8 @@ const HomePage: React.FC = () => {
           </div>
         </section>
         )}
+
+
       </div>
     </div>
   )

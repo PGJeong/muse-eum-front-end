@@ -1,35 +1,45 @@
 import React, { useEffect, useState } from 'react'
+import { useParams, useLocation } from 'react-router-dom'
 import logoImage from '../../../assets/muse-eum-black.png'
 import { useTimer } from '../../../hooks/useTimer'
 import { eventAPI } from '../../../api/event'
+import { useArtistVideoRoomStore } from '../../../store/useArtistVideoRoomStore'
 
 interface HeaderProps {
   rightTopElement?: React.ReactNode
 }
 
 const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
-  const currentTime = useTimer()
+  const location = useLocation()
+  const { eventId } = useParams<{ eventId: string }>()
   const [eventName, setEventName] = useState<string>('')
+  
+  // 아티스트 페이지인지 확인
+  const isArtistPage = location.pathname.startsWith('/artist-video-room')
+  
+  // 아티스트 페이지에서는 팬 입장 여부에 따라 타이머 시작
+  const { hasFanInSession } = useArtistVideoRoomStore()
+  const shouldStartTimer = isArtistPage ? hasFanInSession : true
+  
+  const currentTime = useTimer(shouldStartTimer)
 
   useEffect(() => {
     const fetchEventName = async () => {
+      if (!eventId) {
+        console.error('eventId is not available')
+        return
+      }
+
       try {
-        const response = await eventAPI.getMyEvents()
-        if (response.result.content && response.result.content.length > 0) {
-          // ONGOING 상태인 첫 번째 이벤트를 찾고, 없으면 첫 번째 이벤트 사용
-          const ongoingEvent = response.result.content.find(
-            event => event.status === 'ONGOING'
-          )
-          const selectedEvent = ongoingEvent || response.result.content[0]
-          setEventName(selectedEvent.name)
-        }
+        const response = await eventAPI.getEvent(eventId)
+        setEventName(response.result.name)
       } catch (error) {
         console.error('Failed to fetch event name:', error)
       }
     }
 
     fetchEventName()
-  }, [])
+  }, [eventId])
 
   return (
     <div
@@ -73,6 +83,7 @@ const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
           top: '50%',
           transform: 'translate(-50%, -50%)',
           textAlign: 'center',
+          zIndex: 45,
         }}
       >
         <div
@@ -90,10 +101,14 @@ const Header: React.FC<HeaderProps> = ({ rightTopElement }) => {
           data-tutorial="timer"
           style={{
             border: '2px solid #31003C',
-            padding: '6px 16px',
+            padding: '6px 8px !important',
             fontSize: '20px',
             fontWeight: 'bold',
+            width: '100px',
             backgroundColor: 'white',
+            display: 'inline-block',
+            position: 'relative',
+            zIndex: 45,
           }}
         >
           {currentTime}

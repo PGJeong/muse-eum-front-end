@@ -52,6 +52,10 @@ interface VideoRoomState {
   chatPeerUuid: string | null
   setChatPeerUuid: (uuid: string | null) => void
 
+  // 아티스트 타이머 제어
+  hasFanInSession: boolean
+  setHasFanInSession: (hasFan: boolean) => void
+
   // OpenVidu 복합 액션
   connectToVideoRoom: (eventId: string, providedToken?: string) => Promise<void>
   toggleCamera: () => Promise<void>
@@ -79,8 +83,11 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   sseConnectionStatus: 'disconnected',
   nextToken: null,
 
-   // 채팅 상대 UUID 초기값
+  // 채팅 상대 UUID 초기값
   chatPeerUuid: null,
+
+  // 아티스트 타이머 초기값
+  hasFanInSession: false,
 
   // 기본 setter들
   setMicOn: (value) => set({ micOn: value }),
@@ -100,13 +107,11 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
   setSseConnectionStatus: (status) => set({ sseConnectionStatus: status }),
   setNextToken: (token) => set({ nextToken: token }),
   setChatPeerUuid: (uuid) => set({ chatPeerUuid: uuid }),
+  setHasFanInSession: (hasFan) => set({ hasFanInSession: hasFan }),
 
   // SSE 연결 함수 (아티스트용)
   connectToSSE: (eventId: string) => {
-    const {
-      setSseConnectionStatus,
-      setNextToken,
-    } = get()
+    const { setSseConnectionStatus, setNextToken } = get()
     const { user } = useAuthStore.getState()
 
     if (!user) {
@@ -114,12 +119,16 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
       return
     }
 
-    console.log(`[ArtistVideoRoom] SSE 연결 시작 - User: ${user.role}, Event: ${eventId}`)
+    console.log(
+      `[ArtistVideoRoom] SSE 연결 시작 - User: ${user.role}, Event: ${eventId}`,
+    )
 
     setSseConnectionStatus('connecting')
 
     // useSSEStore를 통한 연결
-    useSSEStore.getState().connect(parseInt(eventId))
+    useSSEStore
+      .getState()
+      .connect(parseInt(eventId))
       .then(() => {
         console.log('[ArtistVideoRoom] SSE 연결 성공')
         setSseConnectionStatus('connected')
@@ -135,12 +144,16 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
       sseManager.addEventListener('NEXT_ARTIST_TOKEN', (event) => {
         try {
           const payload = JSON.parse(event.data)
-          console.log('[ArtistVideoRoom] NEXT_ARTIST_TOKEN 수신 (아티스트는 세션 유지):', payload.data)
+          console.log(
+            '[ArtistVideoRoom] NEXT_ARTIST_TOKEN 수신 (아티스트는 세션 유지):',
+            payload.data,
+          )
           setNextToken(payload.data)
-          
+
           // 🔥 아티스트는 세션을 나가지 않고 현재 세션에서 다음 팬을 기다림!
-          console.log('[ArtistVideoRoom] 아티스트는 현재 세션에서 다음 팬을 기다립니다.')
-          
+          console.log(
+            '[ArtistVideoRoom] 아티스트는 현재 세션에서 다음 팬을 기다립니다.',
+          )
         } catch (error) {
           console.error('[ArtistVideoRoom] NEXT_ARTIST_TOKEN 파싱 오류:', error)
         }
@@ -156,6 +169,25 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
           console.error('[ArtistVideoRoom] 세션 제어 파싱 오류:', error)
         }
       })
+
+      // // EVENT_END SSE 이벤트 리스너 (서버 → 아티스트)
+      // sseManager.addEventListener('EVENT_END', async (event) => {
+      //   try {
+      //     console.log('[ARTIST] EVENT_END SSE 수신:', event.data)
+
+      //     // 전체 세션 정리
+      //     get().disconnectFromVideoRoom()
+
+      //     // SSE 연결도 해제
+      //     useSSEStore.getState().disconnect()
+
+      //     // 메인 페이지로 이동
+      //     console.log('[ARTIST] 메인 페이지로 이동 (EVENT_END)')
+      //     window.location.href = '/'
+      //   } catch (error) {
+      //     console.error('[ARTIST] EVENT_END 처리 오류:', error)
+      //   }
+      // })
     }
   },
 
@@ -221,12 +253,12 @@ export const useArtistVideoRoomStore = create<VideoRoomState>((set, get) => ({
       // 3. 상태 업데이트
       setSession(session)
       setPublisher(publisher)
-      
+
       // 3-1. Signal 이벤트 리스너 등록 (포토모드 동기화)
       session.on('signal:photo-mode', (event: any) => {
         console.log('포토모드 signal 수신:', event.data)
         const { setPhotoModeOpen } = get()
-        
+
         if (event.data === 'open') {
           setPhotoModeOpen(true)
           console.log('팬이 포토모드를 열었습니다')
