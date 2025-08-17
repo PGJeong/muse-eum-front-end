@@ -17,7 +17,7 @@ const WaitingRoomPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>()
   const { isAuthenticated, user } = useAuthStore()
   const navigate = useNavigate()
-  
+
   // SSE 상태 관리
   const { initialize, connect: connectSSE } = useSSEStore()
 
@@ -61,29 +61,29 @@ const WaitingRoomPage: React.FC = () => {
 
   const tutorialContents = [
     {
-      title: '실시간 번역 차단 on/off',
+      title: '실시간 번역 자막 On/Off',
       content:
-        '화면 하단의 차단 버튼을 눌러 실시간 번역 차단을 켜거나 끌 수 있습니다. 차단이 켜져 있으면 영상의 음성이 실시간으로 번역되어 화면에 표시됩니다.',
+        '화면 하단의 버튼을 눌러\r\n실시간 번역 자막을 켜거나 끌 수 있습니다.\r\n자막이 켜져 있으면\r\n영상의 음성이 실시간으로 번역되어 화면에 표시됩니다.',
     },
     {
       title: '실시간 기념사진 촬영',
       content:
-        '실시간 인생네컷 촬영 모드 버튼을 클릭하면 특별한 순간을 기념사진으로 남길 수 있습니다. 다양한 프레임과 효과를 선택해서 나만의 추억을 만들어보세요.',
+        '실시간 기념사진 촬영 모드 버튼을 클릭하면\r\n특별한 순간을 기념사진으로 남길 수 있습니다.\r\n아티스트와 함께 나만의 추억을 만들어보세요.',
     },
     {
       title: '대본',
       content:
-        '대본 탭에서 전체 영상의 스크립트를 확인할 수 있습니다. 특정 부분으로 바로 이동하거나 내용을 검색할 수 있습니다.',
+        '각 아티스트에 대해 작성한 대본을 확인할 수 있습니다.\r\n대본을 수정하고 저장할 수 있습니다.',
     },
     {
       title: '채팅',
       content:
-        '우측 패널의 채팅 기능을 통해 다른 시청자들과 실시간으로 소통할 수 있습니다. 질문이나 의견을 자유롭게 나누어 보세요.',
+        '영통팬싸가 시작되면 채팅 기능을 통해\r\n아티스트와 실시간으로 소통할 수 있습니다.',
     },
     {
-      title: '시간 확인',
+      title: '타이머',
       content:
-        '화면 상단 중앙의 타이머를 통해 현재 시간을 확인할 수 있습니다. 이벤트 진행 시간과 남은 시간을 파악하여 더 나은 시청 경험을 즐기세요.',
+        '타이머를 통해 영통팬싸 종료까지\r\n남은 시간을 확인할 수 있습니다.',
     },
   ]
 
@@ -91,7 +91,7 @@ const WaitingRoomPage: React.FC = () => {
   useEffect(() => {
     initialize()
   }, [])
-  
+
   useEffect(() => {
     if (
       eventId &&
@@ -102,7 +102,7 @@ const WaitingRoomPage: React.FC = () => {
     ) {
       console.log('[WaitingRoomPage] 페이지 로드 시 대기실 연결 시작')
       connectToWaitingRoom(eventId)
-      
+
       // SSE 연결도 시작 (useSSEStore 사용)
       connectSSE(parseInt(eventId))
     }
@@ -111,7 +111,7 @@ const WaitingRoomPage: React.FC = () => {
       // 언마운트 시 OpenVidu 연결만 해제 (SSE 연결 유지)
       if (!eventId || !isAuthenticated) {
         console.log('[WaitingRoomPage] 페이지 언마운트 시 OpenVidu 연결 해제')
-        // disconnectFromWaitingRoom()에서 SSE 해제 부분이 제거되었으므로 
+        // disconnectFromWaitingRoom()에서 SSE 해제 부분이 제거되었으므로
         // OpenVidu만 해제됨
         disconnectFromWaitingRoom()
       }
@@ -519,7 +519,6 @@ const WaitingRoomPage: React.FC = () => {
           toggleCamera={toggleCamera}
         />
       </div>
-
 
       {/* 설정 모달에 eventId 전달 */}
       <SettingsModal eventId={eventId} onComplete={handleSettingsComplete} />

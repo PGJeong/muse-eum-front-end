@@ -9,7 +9,7 @@ export interface SettingsMenuItem {
 }
 
 // 설정 단계 타입
-export type SettingsStep = 1 | 2 | 3 | 4 | 5
+export type SettingsStep = 1 | 2 | 3 | 4
 
 // 설정 모달 상태 타입
 export interface SettingsModalState {
@@ -74,11 +74,7 @@ export interface SettingsContentProps {
   currentStep: SettingsStep
   isAgreed: boolean
   setIsAgreed: (agreed: boolean) => void
-  micOn: boolean
-  camOn: boolean
-  setMicOn: (on: boolean) => void
-  setCamOn: (on: boolean) => void
-  eventId: string // 🆕 추가
+  eventId?: string // 선택적 속성으로 변경
 }
 
 // 설정 푸터 Props

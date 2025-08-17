@@ -34,8 +34,8 @@ const ServiceConfigStep: React.FC<StepComponentProps> = () => {
             <h4 className="font-semibold text-indigo-900">실시간 기념 사진</h4>
           </div>
           <p className="text-indigo-800 text-sm leading-relaxed">
-            특별한 순간을 놓치지 않도록 실시간으로 기념사진을 촬영하고 즉시
-            공유할 수 있습니다.
+            특별한 순간을 놓치지 않도록 실시간으로 기념사진을 촬영할 수
+            있습니다.
           </p>
         </div>
 
@@ -49,8 +49,8 @@ const ServiceConfigStep: React.FC<StepComponentProps> = () => {
             </h4>
           </div>
           <p className="text-indigo-800 text-sm leading-relaxed">
-            AI가 참가자들의 웃음을 자동으로 감지하여 가장 즐거운 순간을
-            네컷사진으로 만들어 드립니다.
+            아티스트의 웃음을 자동으로 감지하여 가장 즐거운 순간을 네컷사진으로
+            만들어 드립니다.
           </p>
         </div>
       </div>
@@ -61,8 +61,7 @@ const ServiceConfigStep: React.FC<StepComponentProps> = () => {
             특별한 이벤트 경험을 제공합니다
           </h5>
           <p className="text-indigo-700 text-sm">
-            AI 기술과 실시간 서비스를 통해 더욱 특별하고 즐거운 시간을 만들어
-            보세요!
+            MUSE:EUM을 통해 더욱 특별하고 즐거운 시간을 만들어 보세요!
           </p>
         </div>
       </div>

@@ -4,7 +4,6 @@ import {
   NoticeStep,
   AgreementStep,
   VerificationStep,
-  DeviceTestStep,
   ServiceConfigStep,
 } from './steps'
 
@@ -12,16 +11,11 @@ const SettingsContent: React.FC<SettingsContentProps> = ({
   currentStep,
   isAgreed,
   setIsAgreed,
-  micOn,
-  camOn,
-  setMicOn,
-  setCamOn,
-  eventId, // 🆕 eventId prop 받기
 }) => {
   const renderStepContent = () => {
     switch (currentStep) {
       case 1:
-        return <NoticeStep eventId={eventId} /> // 🆕 eventId 전달
+        return <NoticeStep />
 
       case 2:
         return <AgreementStep isAgreed={isAgreed} setIsAgreed={setIsAgreed} />
@@ -30,20 +24,10 @@ const SettingsContent: React.FC<SettingsContentProps> = ({
         return <VerificationStep />
 
       case 4:
-        return (
-          <DeviceTestStep
-            micOn={micOn}
-            camOn={camOn}
-            setMicOn={setMicOn}
-            setCamOn={setCamOn}
-          />
-        )
-
-      case 5:
         return <ServiceConfigStep />
 
       default:
-        return <NoticeStep eventId={eventId} /> // 🆕 기본값에도 eventId 전달
+        return <NoticeStep />
     }
   }
 

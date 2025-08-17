@@ -9,7 +9,7 @@ const SettingsFooter: React.FC<SettingsFooterProps> = ({
   onComplete,
 }) => {
   const isNextDisabled = currentStep === 2 && !isAgreed
-  const isLastStep = currentStep === 5
+  const isLastStep = currentStep === 4
 
   const handleNextClick = () => {
     if (isLastStep) {

@@ -190,7 +190,7 @@ const TutorialModal: React.FC<TutorialModalProps> = ({
           zIndex: 1001,
           cursor: 'pointer',
         }}
-        onClick={onClose}
+        onClick={onNext}
       />
 
       {/* 스포트라이트 효과 (타겟 요소 하이라이트) */}
@@ -275,6 +275,7 @@ const TutorialModal: React.FC<TutorialModalProps> = ({
             fontSize: '13px',
             lineHeight: '1.5',
             color: '#e2e8f0',
+            whiteSpace: 'pre-line',
           }}
         >
           {currentContent.content}
