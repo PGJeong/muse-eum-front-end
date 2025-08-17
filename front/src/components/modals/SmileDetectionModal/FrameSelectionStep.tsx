@@ -76,7 +76,7 @@ const FrameSelectionStep: React.FC<FrameSelectionStepProps> = ({
                 onClick={() => setFrameColor('white')}
                 className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
                   frameColor === 'white'
-                    ? 'border-purple-600 bg-purple-50'
+                    ? 'border-[#F56386] bg-[#feedf2]'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
@@ -88,7 +88,7 @@ const FrameSelectionStep: React.FC<FrameSelectionStepProps> = ({
                 onClick={() => setFrameColor('black')}
                 className={`flex-1 p-4 border-2 rounded-lg transition-colors ${
                   frameColor === 'black'
-                    ? 'border-purple-600 bg-purple-50'
+                    ? 'border-[#F56386] bg-[#feedf2]'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
@@ -102,12 +102,15 @@ const FrameSelectionStep: React.FC<FrameSelectionStepProps> = ({
           <div>
             <h4 className="text-md font-medium text-gray-700 mb-3">행사일 표시</h4>
             <div className="flex items-center space-x-3">
-              <input
+                            <input
                 type="checkbox"
                 id="showEventDate"
                 checked={showEventDate}
                 onChange={(e) => setShowEventDate(e.target.checked)}
-                className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                className="w-4 h-4 text-[#F56386] border-gray-300 rounded focus:ring-[#F56386] checked:bg-[#F56386] checked:border-[#F56386]"
+                style={{
+                  accentColor: '#F56386'
+                }}
               />
               <label htmlFor="showEventDate" className="text-sm text-gray-700">
                 프레임 하단에 행사일 표시
@@ -200,10 +203,10 @@ const FrameSelectionStep: React.FC<FrameSelectionStepProps> = ({
           </button>
           
           <button
-            onClick={handleComplete}
-            disabled={selectedPhotos.length !== 4}
-            className="px-6 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
+             onClick={handleComplete}
+             disabled={selectedPhotos.length !== 4}
+             className="px-6 py-2 bg-[#F56386] text-white rounded-lg font-medium hover:bg-[#e55a7a] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+           >
             완료
           </button>
         </div>
