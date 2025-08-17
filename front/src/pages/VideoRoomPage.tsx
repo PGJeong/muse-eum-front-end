@@ -277,7 +277,8 @@ const VideoRoomPage: React.FC = () => {
       <Header
         rightTopElement={
           <>
-            <div
+            {/* 팬 영상통화 상태 표시 - 주석 처리 */}
+            {/* <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
@@ -288,8 +289,9 @@ const VideoRoomPage: React.FC = () => {
               }}
             >
               팬 영상통화
-            </div>
-            <div
+            </div> */}
+            {/* OpenVidu 연결 상태 표시 - 주석 처리 */}
+            {/* <div
               style={{
                 border: '1px solid #666',
                 padding: '4px 10px',
@@ -301,9 +303,9 @@ const VideoRoomPage: React.FC = () => {
               }}
             >
               {connectionError ? '연결 오류' : 'OpenVidu 연결됨'}
-            </div>
-            {/* 토큰 정보 표시 (개발 환경에서만) */}
-            {process.env.NODE_ENV === 'development' && fanToken && (
+            </div> */}
+            {/* 토큰 정보 표시 (개발 환경에서만) - 주석 처리 */}
+            {/* {process.env.NODE_ENV === 'development' && fanToken && (
               <div
                 style={{
                   border: '1px solid #666',
@@ -317,7 +319,7 @@ const VideoRoomPage: React.FC = () => {
               >
                 SSE 토큰 사용
               </div>
-            )}
+            )} */}
             {/* 웃음 감지 상태 표시 */}
             <div
               style={{
